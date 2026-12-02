@@ -35,4 +35,13 @@ export function duration(sec: number | undefined): string {
   return h ? `${num(h)} h ${m} min` : `${m} min`
 }
 
+/** Milliseconds left -> "42 min", "5 h 12 min", "2 d 3 h" */
+export function timeLeft(ms: number): string {
+  const m = Math.max(0, Math.floor(ms / 60_000))
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h} h ${m % 60} min`
+  return `${Math.floor(h / 24)} d ${h % 24} h`
+}
+
 export const pct = (v: number, max: number): number => (max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0)

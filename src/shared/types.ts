@@ -179,6 +179,31 @@ export interface Engineer {
   rankProgress?: number
 }
 
+/**
+ * active: in progress. complete: objective done (redirected), go back and hand it in.
+ * failed: failed but still listed by the game until the next login snapshot drops it.
+ * Expiry is judged by the view against the clock, so an expired mission stays visible.
+ */
+export type MissionState = 'active' | 'complete' | 'failed'
+
+export interface Mission {
+  id: number
+  name: string
+  kind: string
+  state: MissionState
+  faction?: string
+  system?: string
+  station?: string
+  reward?: number
+  expiry?: string
+  acceptedAt?: string
+  wing?: boolean
+  redirected?: boolean
+  passengers?: { count: number; type?: string; vip?: boolean; wanted?: boolean }
+  cargo?: { commodity: string; count: number; delivered?: number }
+  kills?: { count?: number; target?: string; targetType?: string; faction?: string }
+}
+
 export interface CommanderState {
   commander: {
     name?: string
@@ -203,6 +228,7 @@ export interface CommanderState {
   storedModules: StoredModule[]
   storedModulesAt?: string
   engineers: Record<string, Engineer>
+  missions: Record<string, Mission>
   materials: Record<MaterialType, Record<string, number>>
   materialLabels: Record<string, string>
   cargo: { items: InvItem[]; count: number; at?: string }
