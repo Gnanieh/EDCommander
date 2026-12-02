@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- ED Commander app icon. Source for icon.ico / icon.png: run `npm run icon` after editing. -->
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151d26"/>
+      <stop offset="1" stop-color="#07090c"/>
+    </linearGradient>
+    <linearGradient id="hud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa45e"/>
+      <stop offset="1" stop-color="#ff7a1a"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#plate)"/>
+  <rect x="11" y="11" width="234" height="234" rx="41" fill="none" stroke="#ff7a1a" stroke-opacity=".6" stroke-width="6"/>
+  <!-- Fine detail, hidden at 32 px and below where it would only blur. -->
+  <g id="detail">
+    <polygon points="128,36 208,82 208,174 128,220 48,174 48,82" fill="none" stroke="#ff7a1a" stroke-opacity=".3" stroke-width="5"/>
+    <path d="M128 36v14M208 82l-12 7M208 174l-12-7M128 220v-14M48 174l12-7M48 82l12 7" stroke="#ff7a1a" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Shield arc -->
+  <path d="M74 98 A72 72 0 0 1 182 98" fill="none" stroke="#5cb8ff" stroke-width="12" stroke-linecap="round"/>
+  <!-- Ship -->
+  <path d="M128 98 L186 204 L128 176 L70 204 Z" fill="url(#hud)"/>
+</svg>
