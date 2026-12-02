@@ -1,0 +1,133 @@
+import { useEffect, useState } from 'react'
+import type { Snapshot } from '@shared/types'
+import { shipName } from '@shared/names'
+import { ago, credits, signed } from './format'
+import Hud from './views/Hud'
+import Ranks from './views/Ranks'
+import Fleet, { ShipDetail } from './views/Fleet'
+import Engineers from './views/Engineers'
+import Inventory from './views/Inventory'
+import Career from './views/Career'
+
+const TABS: [string, string][] = [
+  ['hud', 'Live HUD'],
+  ['ranks', 'Ranks'],
+  ['fleet', 'Fleet'],
+  ['engineers', 'Engineers'],
+  ['inventory', 'Inventory'],
+  ['career', 'Career']
+]
+
+function useHash(): string {
+  const read = () => decodeURIComponent(location.hash.slice(1)) || 'hud'
+  const [h, setH] = useState(read)
+  useEffect(() => {
+    const on = () => setH(read())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  return h
+}
+
+/** Re-render every few seconds so "x min ago" labels stay true. */
+export function useNow(ms = 10_000): number {
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), ms)
+    return () => clearInterval(t)
+  }, [ms])
+  return now
+}
+
+export default function App() {
+  const [snap, setSnap] = useState<Snapshot>()
+  const hash = useHash()
+  const now = useNow()
+
+  useEffect(() => {
+    let alive = true
+    void window.ed.getState().then((s) => alive && s && setSnap(s))
+    const off = window.ed.onState(setSnap)
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [hash])
+
+  if (!snap) return <div className="boot">Starting…</div>
+  const { state: s, meta } = snap
+
+  if (meta.error) {
+    return (
+      <div className="boot">
+        <h1>Journal folder not found</h1>
+        <p>{meta.error}</p>
+        <p className="dim">Elite Dangerous writes its journals to Saved Games\Frontier Developments\Elite Dangerous. Pick that folder, or wherever you keep a copy.</p>
+        <button className="btn primary" onClick={() => void window.ed.chooseFolder()}>Choose folder</button>
+      </div>
+    )
+  }
+  if (meta.loading && !s.commander.name) {
+    return <div className="boot"><h1>Reading journals…</h1><p className="dim">{meta.files} files in {meta.dir}</p></div>
+  }
+
+  const cur = s.currentShipId != null ? s.ships[String(s.currentShipId)] : undefined
+  const tab = hash.startsWith('ship-') ? 'fleet' : hash.split('-')[0]
+  const live = s.gameRunning && s.lastEventAt != null && now - Date.parse(s.lastEventAt) < 3 * 3600_000
+  const delta = s.commander.credits != null && s.session.startCredits != null ? s.commander.credits - s.session.startCredits : 0
+
+  let view
+  if (hash.startsWith('ship-')) view = <ShipDetail s={s} id={hash.slice(5)} />
+  else if (tab === 'ranks') view = <Ranks s={s} />
+  else if (tab === 'fleet') view = <Fleet s={s} />
+  else if (tab === 'engineers') view = <Engineers s={s} />
+  else if (tab === 'inventory') view = <Inventory s={s} sub={hash.split('-')[1] ?? 'materials'} />
+  else if (tab === 'career') view = <Career s={s} />
+  else view = <Hud s={s} now={now} />
+
+  return (
+    <>
+      <header className="top">
+        <div className="wrap hd">
+          <div>
+            <h1>CMDR {s.commander.name}</h1>
+            <p>
+              {cur ? `${cur.name ? cur.name + ' · ' : ''}${shipName(cur.type)}${cur.ident ? ' ' + cur.ident : ''}` : 'No ship'}
+              {s.location.system ? ` · ${s.location.system}` : ''}
+              {s.powerplay ? ` · ${s.powerplay.power}` : ''}
+            </p>
+          </div>
+          <div className="figs">
+            <div><b>{credits(s.commander.credits)}</b><span>Credits</span></div>
+            {delta !== 0 ? <div><b className={delta > 0 ? 'up' : 'down'}>{signed(delta)}</b><span>This session</span></div> : null}
+            <div>
+              <b className={live ? 'live' : 'off'}><i className="dot" />{live ? 'Live' : 'Offline'}</b>
+              <span>{live ? `Last event ${ago(s.lastEventAt, now)}` : `Last played ${ago(s.lastEventAt, now)}`}</span>
+            </div>
+          </div>
+        </div>
+      </header>
+      <nav aria-label="Sections">
+        <div className="wrap tabs">
+          {TABS.map(([id, label]) => (
+            <a key={id} href={`#${id}`} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined}>{label}</a>
+          ))}
+        </div>
+      </nav>
+      <main className="wrap">{view}</main>
+      <footer>
+        <div className="wrap ft">
+          <span title={meta.dir}>Journals: {meta.dir} · {meta.files} files · {s.eventsProcessed.toLocaleString('en-GB')} events</span>
+          <span className="ft-b">
+            <button className="btn sm" onClick={() => void window.ed.openFolder()}>Open folder</button>
+            <button className="btn sm" onClick={() => void window.ed.chooseFolder()}>Change folder</button>
+          </span>
+        </div>
+      </footer>
+    </>
+  )
+}

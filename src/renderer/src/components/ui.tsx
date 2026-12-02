@@ -1,0 +1,61 @@
+import type { ReactNode } from 'react'
+import type { ModuleEng } from '@shared/types'
+import { blueprintName } from '@shared/names'
+
+export function Pips({ n, max = 5 }: { n: number; max?: number }) {
+  return (
+    <span className="pips" aria-label={`Grade ${n} of ${max}`}>
+      {Array.from({ length: max }, (_, i) => <i key={i} className={i < n ? 'f' : ''} />)}
+    </span>
+  )
+}
+
+export function Bar({ value, tone = 'blue', label }: { value: number; tone?: 'blue' | 'orange' | 'red' | 'green'; label?: string }) {
+  return (
+    <div className={`bar ${tone}`} role="meter" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+      <i style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+    </div>
+  )
+}
+
+export function Fig({ value, label, sub }: { value: ReactNode; label: string; sub?: ReactNode }) {
+  return (
+    <div className="fig-n">
+      <b>{value}</b>
+      <span>{label}</span>
+      {sub ? <small>{sub}</small> : null}
+    </div>
+  )
+}
+
+export function Panel({ title, aside, children, className = '' }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`panel ${className}`}>
+      {title || aside ? (
+        <header className="ph">
+          {title ? <h3>{title}</h3> : <span />}
+          {aside}
+        </header>
+      ) : null}
+      {children}
+    </section>
+  )
+}
+
+export function EngTag({ eng }: { eng?: ModuleEng }) {
+  if (!eng) return <span className="none">Not engineered</span>
+  const q = Math.round(eng.quality * 100)
+  return (
+    <span className="eng">
+      <Pips n={eng.level} />
+      {blueprintName(eng.blueprint)} G{eng.level}
+      {q < 100 ? <span className="dim"> ({q}%)</span> : null}
+      {eng.engineer ? <span className="dim"> · {eng.engineer}</span> : null}
+      {eng.experimental ? <span className="x"> · {eng.experimental}</span> : null}
+    </span>
+  )
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="empty">{children}</p>
+}

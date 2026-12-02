@@ -1,0 +1,226 @@
+export type Vec3 = [number, number, number]
+
+export interface Rank {
+  rank: number
+  progress: number
+}
+
+export interface Modifier {
+  label: string
+  value: number
+  original: number
+  lessIsGood: boolean
+}
+
+export interface ModuleEng {
+  blueprint: string
+  level: number
+  quality: number
+  engineer?: string
+  experimental?: string
+  modifiers: Modifier[]
+}
+
+export interface ShipModule {
+  slot: string
+  item: string
+  on: boolean
+  priority?: number
+  health?: number
+  value?: number
+  ammoClip?: number
+  ammoHopper?: number
+  eng?: ModuleEng
+}
+
+export interface Ship {
+  id: number
+  type: string
+  name: string
+  ident: string
+  hullValue?: number
+  modulesValue?: number
+  rebuy?: number
+  maxJump?: number
+  cargoCap?: number
+  fuelMain?: number
+  fuelReserve?: number
+  unladenMass?: number
+  hullHealth?: number
+  modules: ShipModule[]
+  loadoutAt?: string
+  system?: string
+  station?: string
+  marketId?: number
+  inTransit?: boolean
+  arrivesAt?: string
+  hot?: boolean
+  value?: number
+}
+
+export interface SoldShip {
+  id: number
+  type: string
+  at: string
+}
+
+export interface StoredModule {
+  item: string
+  label: string
+  storageSlot: number
+  system?: string
+  marketId?: number
+  transferCost?: number
+  transferTime?: number
+  buyPrice?: number
+  hot?: boolean
+  inTransit?: boolean
+  blueprint?: string
+  level?: number
+  quality?: number
+}
+
+export interface Location {
+  system?: string
+  systemAddress?: number
+  starPos?: Vec3
+  body?: string
+  bodyType?: string
+  station?: string
+  stationType?: string
+  marketId?: number
+  docked: boolean
+  supercruise: boolean
+  onFoot: boolean
+  allegiance?: string
+  economy?: string
+  government?: string
+  security?: string
+  population?: number
+  controllingPower?: string
+  powerplayState?: string
+  faction?: string
+}
+
+export interface LiveStatus {
+  timestamp: string
+  flags: number
+  flags2: number
+  pips?: [number, number, number]
+  fireGroup?: number
+  guiFocus?: number
+  fuelMain?: number
+  fuelReservoir?: number
+  cargo?: number
+  legalState?: string
+  balance?: number
+  latitude?: number
+  longitude?: number
+  altitude?: number
+  heading?: number
+  bodyName?: string
+  destination?: string
+  oxygen?: number
+  health?: number
+  temperature?: number
+  gravity?: number
+}
+
+export interface RouteHop {
+  system: string
+  starClass: string
+  starPos: Vec3
+}
+
+export interface InvItem {
+  name: string
+  label: string
+  count: number
+  stolen?: number
+  mission?: boolean
+}
+
+export interface Locker {
+  items: InvItem[]
+  components: InvItem[]
+  consumables: InvItem[]
+  data: InvItem[]
+  at?: string
+}
+
+export interface FeedItem {
+  t: string
+  kind: 'travel' | 'combat' | 'money' | 'material' | 'mission' | 'ship' | 'alert' | 'info'
+  text: string
+}
+
+export interface Session {
+  start?: string
+  startCredits?: number
+  jumps: number
+  distance: number
+  bounties: number
+  bonds: number
+  missions: number
+  missionRewards: number
+  exploration: number
+  trade: number
+  materials: number
+  merits: number
+}
+
+export type MaterialType = 'Raw' | 'Manufactured' | 'Encoded'
+
+export interface Engineer {
+  name: string
+  id?: number
+  progress: string
+  rank?: number
+  rankProgress?: number
+}
+
+export interface CommanderState {
+  commander: {
+    name?: string
+    fid?: string
+    credits?: number
+    loan?: number
+    gameMode?: string
+    group?: string
+    odyssey?: boolean
+    horizons?: boolean
+    gameVersion?: string
+    build?: string
+  }
+  gameRunning: boolean
+  ranks: Record<string, Rank>
+  reputation: Record<string, number>
+  powerplay?: { power: string; rank: number; merits: number; timePledged?: number; joined?: string }
+  location: Location
+  currentShipId?: number
+  ships: Record<string, Ship>
+  soldShips: SoldShip[]
+  storedModules: StoredModule[]
+  storedModulesAt?: string
+  engineers: Record<string, Engineer>
+  materials: Record<MaterialType, Record<string, number>>
+  materialLabels: Record<string, string>
+  cargo: { items: InvItem[]; count: number; at?: string }
+  locker: Locker
+  backpack: Locker
+  navRoute: RouteHop[]
+  status?: LiveStatus
+  statistics?: Record<string, Record<string, number | string>>
+  systems: Record<string, [number, number, number, number]>
+  recentJumps: string[]
+  feed: FeedItem[]
+  session: Session
+  lastEventAt?: string
+  journalFile?: string
+  eventsProcessed: number
+}
+
+export interface Snapshot {
+  state: CommanderState
+  meta: { dir: string; error?: string; loading: boolean; files: number }
+}

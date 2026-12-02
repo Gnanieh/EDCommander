@@ -1,0 +1,108 @@
+import { appendFile, cp, mkdtemp, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { applyEvent, applyNavRouteFile, applyStatusFile, createState, type JEvent } from '../src/main/journal/reducer'
+import { journalKey } from '../src/main/journal/folder'
+import { JournalService } from '../src/main/journal/service'
+import { moduleName, blueprintName } from '../src/shared/names'
+import { has, FLAG, modeLabel } from '../src/shared/status'
+
+const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
+
+describe('reducer', () => {
+  it('tracks materials and respects grade caps', () => {
+    const s = createState()
+    applyEvent(s, ev('Materials', { Raw: [{ Name: 'iron', Count: 295 }], Manufactured: [], Encoded: [] }))
+    applyEvent(s, ev('MaterialCollected', { Category: 'Raw', Name: 'iron', Count: 10 }))
+    expect(s.materials.Raw.iron).toBe(300)
+    applyEvent(s, ev('EngineerCraft', { Module: 'x', Level: 1, Ingredients: [{ Name: 'iron', Count: 20 }] }))
+    expect(s.materials.Raw.iron).toBe(280)
+    applyEvent(s, ev('MaterialTrade', { Paid: { Material: 'iron', Category: 'Raw', Quantity: 6 }, Received: { Material: 'nickel', Category: 'Raw', Quantity: 2 } }))
+    expect(s.materials.Raw.iron).toBe(274)
+    expect(s.materials.Raw.nickel).toBe(2)
+  })
+
+  it('follows ships through swaps, transfers and sales', () => {
+    const s = createState()
+    applyEvent(s, ev('Docked', { StarSystem: 'Diaguandri', StationName: 'Ray Gateway', MarketID: 1 }))
+    applyEvent(s, ev('Loadout', { ShipID: 9, Ship: 'federation_dropship_mkii', Modules: [] }))
+    applyEvent(s, ev('ShipyardSwap', { ShipID: 14, ShipType: 'ferdelance', StoreShipID: 9, StoreOldShip: 'federation_dropship_mkii' }))
+    expect(s.currentShipId).toBe(14)
+    expect(s.ships['9'].station).toBe('Ray Gateway')
+    applyEvent(s, ev('ShipyardSell', { SellShipID: 9, ShipType: 'federation_dropship_mkii', ShipPrice: 1 }))
+    expect(s.ships['9']).toBeUndefined()
+    expect(s.soldShips[0].id).toBe(9)
+  })
+
+  it('consumes the nav route as you jump', () => {
+    const s = createState()
+    s.location.system = 'A'
+    applyNavRouteFile(s, ev('NavRoute', { Route: ['A', 'B', 'C'].map((n) => ({ StarSystem: n, StarClass: 'K', StarPos: [0, 0, 0] })) }))
+    expect(s.navRoute.map((h) => h.system)).toEqual(['B', 'C'])
+    applyEvent(s, ev('FSDJump', { StarSystem: 'B', StarPos: [1, 0, 0], JumpDist: 5 }))
+    expect(s.navRoute.map((h) => h.system)).toEqual(['C'])
+    expect(s.session.jumps).toBe(1)
+    expect(s.systems.B[3]).toBe(1)
+  })
+
+  it('reads Status.json flags', () => {
+    const s = createState()
+    applyStatusFile(s, ev('Status', { Flags: (1 << FLAG.Docked) | (1 << FLAG.InShip) | (1 << FLAG.ShieldsUp), Balance: 1234, Pips: [4, 4, 4] }))
+    expect(has(s.status!.flags, FLAG.Docked)).toBe(true)
+    expect(modeLabel(s.status!.flags, 0)).toBe('Docked')
+    expect(s.commander.credits).toBe(1234)
+  })
+
+  it('names modules and blueprints', () => {
+    expect(moduleName('hpt_railgun_fixed_medium')).toBe('Rail Gun (fixed, medium)')
+    expect(moduleName('$int_hyperdrive_size5_class5_name;')).toBe('5A Frame Shift Drive')
+    expect(moduleName('ferdelance_armour_grade1')).toBe('Lightweight Alloy')
+    expect(blueprintName('FSD_Shielded')).toBe('Shielded')
+    expect(blueprintName('Weapon_Unknown_Thing')).toBe('Unknown Thing')
+  })
+
+  it('sorts both journal file name formats', () => {
+    expect(journalKey('Journal.2026-11-30T182303.01.log')).toBe('2026-11-30T182303.01')
+    expect(journalKey('Journal.211130182303.01.log')).toBe('2021-11-30T182303.01')
+    expect(journalKey('Status.json')).toBe('')
+  })
+})
+
+const REAL = process.env.ED_JOURNAL_DIR ?? '/mnt/user-data/uploads/Elite Dangerous'
+
+describe.skipIf(!existsSync(REAL))('real journals', () => {
+  it('replays the whole folder', async () => {
+    const svc = new JournalService(REAL)
+    await svc.start()
+    svc.stop()
+    const s = svc.state
+    expect(svc.error).toBeUndefined()
+    expect(s.commander.name).toBeTruthy()
+    expect(Object.keys(s.ships).length).toBeGreaterThan(0)
+    console.log(JSON.stringify({
+      cmdr: s.commander, current: s.currentShipId,
+      ships: Object.values(s.ships).map((x) => [x.id, x.type, x.station ?? x.system, x.modules.length]),
+      ranks: s.ranks, materials: Object.fromEntries(Object.entries(s.materials).map(([k, v]) => [k, Object.values(v).reduce((a, b) => a + b, 0)])),
+      cargo: s.cargo, locker: s.locker.consumables.length, stored: s.storedModules.length, systems: Object.keys(s.systems).length,
+      location: s.location, feed: s.feed.slice(0, 5), session: s.session, events: s.eventsProcessed
+    }, null, 1))
+  })
+
+  it('picks up lines appended while running', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'edc-'))
+    await cp(REAL, dir, { recursive: true })
+    const svc = new JournalService(dir, { journal: 60_000, files: 60_000 })
+    await svc.start()
+    const before = svc.state.session.jumps
+    const newest = join(dir, 'Journal.2099-01-01T000000.01.log')
+    await writeFile(newest, JSON.stringify({ timestamp: '2099-01-01T00:00:00Z', event: 'Fileheader', part: 1 }) + '\r\n')
+    await svc.tick()
+    await appendFile(newest, JSON.stringify({ timestamp: '2099-01-01T00:01:00Z', event: 'FSDJump', StarSystem: 'Sol', StarPos: [0, 0, 0], JumpDist: 7.5 }) + '\r\n')
+    await svc.tick()
+    expect(svc.state.location.system).toBe('Sol')
+    expect(svc.state.session.jumps).toBe(before + 1)
+    svc.stop()
+  })
+})

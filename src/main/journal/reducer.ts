@@ -1,0 +1,613 @@
+import type {
+  CommanderState, FeedItem, InvItem, Locker, MaterialType, ModuleEng, Ship, ShipModule, StoredModule, Vec3
+} from '../../shared/types'
+import { MATERIAL_CAP, cleanSymbol, commodityName, materialInfo, microName, moduleName, shipName } from '../../shared/names'
+import { rankName, RANK_LABELS } from '../../shared/ranks'
+
+// Journal events are loosely typed JSON; read fields defensively.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type JEvent = Record<string, any> & { event: string; timestamp: string }
+
+const FEED_MAX = 80
+const RECENT_JUMPS = 60
+
+const emptyLocker = (): Locker => ({ items: [], components: [], consumables: [], data: [] })
+
+export function createState(): CommanderState {
+  return {
+    commander: {},
+    gameRunning: false,
+    ranks: {},
+    reputation: {},
+    location: { docked: false, supercruise: false, onFoot: false },
+    ships: {},
+    soldShips: [],
+    storedModules: [],
+    engineers: {},
+    materials: { Raw: {}, Manufactured: {}, Encoded: {} },
+    materialLabels: {},
+    cargo: { items: [], count: 0 },
+    locker: emptyLocker(),
+    backpack: emptyLocker(),
+    navRoute: [],
+    systems: {},
+    recentJumps: [],
+    feed: [],
+    session: newSession(),
+    eventsProcessed: 0
+  }
+}
+
+function newSession(start?: string, credits?: number): CommanderState['session'] {
+  return { start, startCredits: credits, jumps: 0, distance: 0, bounties: 0, bonds: 0, missions: 0, missionRewards: 0, exploration: 0, trade: 0, materials: 0, merits: 0 }
+}
+
+const cr = (n: number) => `${Math.round(n).toLocaleString('en-GB')} cr`
+
+function feed(s: CommanderState, e: JEvent, kind: FeedItem['kind'], text: string) {
+  s.feed.unshift({ t: e.timestamp, kind, text })
+  if (s.feed.length > FEED_MAX) s.feed.length = FEED_MAX
+}
+
+function normType(cat: unknown): MaterialType | undefined {
+  const c = String(cat ?? '').toLowerCase()
+  if (c.includes('raw')) return 'Raw'
+  if (c.includes('manufactured')) return 'Manufactured'
+  if (c.includes('encoded')) return 'Encoded'
+  return undefined
+}
+
+function addMaterial(s: CommanderState, name: string, delta: number, cat?: unknown, label?: string) {
+  if (!name) return
+  const key = name.toLowerCase()
+  const info = materialInfo(key)
+  let type = info?.type ?? normType(cat)
+  if (!type) type = (Object.keys(s.materials) as MaterialType[]).find((t) => key in s.materials[t])
+  if (!type) return
+  if (label) s.materialLabels[key] = label
+  const cap = MATERIAL_CAP[info?.grade ?? 0] ?? Infinity
+  const next = Math.max(0, Math.min(cap, (s.materials[type][key] ?? 0) + delta))
+  if (next === 0) delete s.materials[type][key]
+  else s.materials[type][key] = next
+}
+
+function readEng(raw: JEvent | undefined): ModuleEng | undefined {
+  if (!raw) return undefined
+  return {
+    blueprint: raw.BlueprintName,
+    level: raw.Level ?? 0,
+    quality: raw.Quality ?? 0,
+    engineer: raw.Engineer,
+    experimental: raw.ExperimentalEffect_Localised ?? raw.ExperimentalEffect,
+    modifiers: (raw.Modifiers ?? [])
+      .filter((m: JEvent) => typeof m.Value === 'number')
+      .map((m: JEvent) => ({ label: m.Label, value: m.Value, original: m.OriginalValue, lessIsGood: !!m.LessIsGood }))
+  }
+}
+
+function ship(s: CommanderState, id: number, type?: string): Ship {
+  const k = String(id)
+  if (!s.ships[k]) s.ships[k] = { id, type: type ?? 'unknown', name: '', ident: '', modules: [] }
+  if (type && s.ships[k].type === 'unknown') s.ships[k].type = type
+  return s.ships[k]
+}
+
+function placeAtCurrentStation(s: CommanderState, sh: Ship) {
+  sh.system = s.location.system
+  sh.station = s.location.station
+  sh.marketId = s.location.marketId
+  sh.inTransit = false
+  sh.arrivesAt = undefined
+}
+
+function inv(list: JEvent[] | undefined, namer: (sym: string, loc?: string) => string): InvItem[] {
+  return (list ?? []).map((i) => ({
+    name: String(i.Name).toLowerCase(),
+    label: namer(String(i.Name), i.Name_Localised),
+    count: i.Count ?? 0,
+    stolen: i.Stolen || undefined,
+    mission: i.MissionID ? true : undefined
+  }))
+}
+
+function setLocationFromSystem(s: CommanderState, e: JEvent) {
+  const L = s.location
+  L.system = e.StarSystem ?? L.system
+  L.systemAddress = e.SystemAddress ?? L.systemAddress
+  if (Array.isArray(e.StarPos)) L.starPos = e.StarPos as Vec3
+  L.body = e.Body
+  L.bodyType = e.BodyType
+  L.allegiance = e.SystemAllegiance
+  L.economy = e.SystemEconomy_Localised
+  L.government = e.SystemGovernment_Localised
+  L.security = e.SystemSecurity_Localised
+  L.population = e.Population
+  L.controllingPower = e.ControllingPower
+  L.powerplayState = e.PowerplayState
+  L.faction = e.SystemFaction?.Name
+}
+
+function visit(s: CommanderState, e: JEvent, count: boolean) {
+  if (!e.StarSystem || !Array.isArray(e.StarPos)) return
+  const p = e.StarPos as Vec3
+  const cur = s.systems[e.StarSystem]
+  s.systems[e.StarSystem] = [p[0], p[1], p[2], (cur?.[3] ?? 0) + (count ? 1 : 0)]
+  if (count) {
+    s.recentJumps.push(e.StarSystem)
+    if (s.recentJumps.length > RECENT_JUMPS) s.recentJumps.shift()
+  }
+}
+
+export function applyEvent(s: CommanderState, e: JEvent): void {
+  if (!e || typeof e.event !== 'string') return
+  s.eventsProcessed++
+  s.lastEventAt = e.timestamp
+  const L = s.location
+
+  switch (e.event) {
+    case 'Fileheader':
+      s.gameRunning = true
+      s.commander.gameVersion = e.gameversion
+      s.commander.build = e.build
+      break
+    case 'Shutdown':
+      s.gameRunning = false
+      feed(s, e, 'info', 'Game closed')
+      break
+    case 'Commander':
+      s.commander.name = e.Name
+      s.commander.fid = e.FID
+      break
+    case 'LoadGame':
+      s.gameRunning = true
+      Object.assign(s.commander, {
+        name: e.Commander, fid: e.FID, credits: e.Credits, loan: e.Loan, gameMode: e.GameMode,
+        group: e.Group, odyssey: e.Odyssey, horizons: e.Horizons
+      })
+      if (e.ShipID != null) {
+        s.currentShipId = e.ShipID
+        const sh = ship(s, e.ShipID, e.Ship)
+        if (e.ShipName != null) sh.name = String(e.ShipName).trim()
+        if (e.ShipIdent != null) sh.ident = String(e.ShipIdent).trim()
+      }
+      s.session = newSession(e.timestamp, e.Credits)
+      feed(s, e, 'info', `Logged in${e.GameMode ? ` (${e.GameMode})` : ''}`)
+      break
+
+    case 'Rank':
+    case 'Progress':
+      for (const [k, v] of Object.entries(e)) {
+        if (k === 'event' || k === 'timestamp' || typeof v !== 'number') continue
+        const r = (s.ranks[k] ??= { rank: 0, progress: 0 })
+        if (e.event === 'Rank') r.rank = v
+        else r.progress = v
+      }
+      break
+    case 'Promotion':
+      for (const [k, v] of Object.entries(e)) {
+        if (k === 'event' || k === 'timestamp' || typeof v !== 'number') continue
+        s.ranks[k] = { rank: v, progress: 0 }
+        feed(s, e, 'alert', `Promoted: ${RANK_LABELS[k] ?? k} ${rankName(k, v)}`)
+      }
+      break
+    case 'Reputation':
+      for (const k of ['Federation', 'Empire', 'Alliance', 'Independent']) if (typeof e[k] === 'number') s.reputation[k] = e[k]
+      break
+    case 'Statistics': {
+      const { event: _ev, timestamp: _t, ...rest } = e
+      s.statistics = rest
+      break
+    }
+
+    case 'Powerplay':
+      s.powerplay = { ...s.powerplay, power: e.Power, rank: e.Rank ?? 0, merits: e.Merits ?? 0, timePledged: e.TimePledged }
+      break
+    case 'PowerplayJoin':
+      s.powerplay = { power: e.Power, rank: 0, merits: 0, joined: e.timestamp }
+      feed(s, e, 'alert', `Pledged to ${e.Power}`)
+      break
+    case 'PowerplayLeave':
+      s.powerplay = undefined
+      feed(s, e, 'alert', `Left ${e.Power}`)
+      break
+    case 'PowerplayRank':
+      if (s.powerplay) s.powerplay.rank = e.Rank
+      break
+    case 'PowerplayMerits':
+      if (s.powerplay) s.powerplay.merits = e.TotalMerits ?? s.powerplay.merits
+      s.session.merits += e.MeritsGained ?? 0
+      break
+
+    // ---- location ----
+    case 'Location':
+      setLocationFromSystem(s, e)
+      L.docked = !!e.Docked
+      L.station = e.Docked ? e.StationName : undefined
+      L.stationType = e.Docked ? e.StationType : undefined
+      L.marketId = e.Docked ? e.MarketID : undefined
+      L.supercruise = false
+      if (e.Docked && e.StationFaction?.Name) L.faction = e.StationFaction.Name
+      visit(s, e, false)
+      break
+    case 'FSDJump':
+    case 'CarrierJump':
+      setLocationFromSystem(s, e)
+      L.docked = !!e.Docked
+      L.station = e.Docked ? e.StationName : undefined
+      L.stationType = e.Docked ? e.StationType : undefined
+      L.marketId = e.Docked ? e.MarketID : undefined
+      L.supercruise = e.event === 'FSDJump'
+      visit(s, e, true)
+      s.session.jumps++
+      s.session.distance += e.JumpDist ?? 0
+      {
+        const idx = s.navRoute.findIndex((h) => h.system === e.StarSystem)
+        if (idx >= 0) s.navRoute = s.navRoute.slice(idx + 1)
+      }
+      feed(s, e, 'travel', `Jumped to ${e.StarSystem}${e.JumpDist ? ` (${e.JumpDist.toFixed(2)} LY)` : ''}`)
+      break
+    case 'Docked':
+      L.docked = true
+      L.supercruise = false
+      L.system = e.StarSystem ?? L.system
+      L.station = e.StationName
+      L.stationType = e.StationType
+      L.marketId = e.MarketID
+      feed(s, e, 'travel', `Docked at ${e.StationName}`)
+      break
+    case 'Undocked':
+      L.docked = false
+      L.station = undefined
+      L.stationType = undefined
+      L.marketId = undefined
+      feed(s, e, 'travel', `Undocked from ${e.StationName}`)
+      break
+    case 'SupercruiseEntry':
+      L.supercruise = true
+      L.docked = false
+      L.station = undefined
+      break
+    case 'SupercruiseExit':
+      L.supercruise = false
+      L.body = e.Body
+      L.bodyType = e.BodyType
+      break
+    case 'ApproachBody':
+      L.body = e.Body
+      L.bodyType = 'Planet'
+      break
+    case 'LeaveBody':
+      L.body = undefined
+      break
+    case 'Touchdown':
+      feed(s, e, 'travel', `Touched down${e.Body ? ` on ${e.Body}` : ''}`)
+      break
+    case 'Disembark':
+      L.onFoot = true
+      break
+    case 'Embark':
+      L.onFoot = false
+      break
+    case 'NavRouteClear':
+      s.navRoute = []
+      break
+
+    // ---- ships ----
+    case 'Loadout': {
+      const sh = ship(s, e.ShipID, e.Ship)
+      sh.type = e.Ship
+      sh.name = (e.ShipName ?? sh.name).trim()
+      sh.ident = (e.ShipIdent ?? sh.ident).trim()
+      sh.hullValue = e.HullValue
+      sh.modulesValue = e.ModulesValue
+      sh.rebuy = e.Rebuy
+      sh.maxJump = e.MaxJumpRange
+      sh.cargoCap = e.CargoCapacity
+      sh.fuelMain = e.FuelCapacity?.Main
+      sh.fuelReserve = e.FuelCapacity?.Reserve
+      sh.unladenMass = e.UnladenMass
+      sh.hullHealth = e.HullHealth
+      sh.hot = !!e.Hot
+      sh.loadoutAt = e.timestamp
+      sh.modules = (e.Modules ?? []).map((m: JEvent): ShipModule => ({
+        slot: m.Slot, item: String(m.Item).toLowerCase(), on: m.On !== false, priority: m.Priority, health: m.Health,
+        value: m.Value, ammoClip: m.AmmoInClip, ammoHopper: m.AmmoInHopper, eng: readEng(m.Engineering)
+      }))
+      s.currentShipId = e.ShipID
+      placeAtCurrentStation(s, sh)
+      break
+    }
+    case 'SetUserShipName': {
+      const sh = ship(s, e.ShipID, e.Ship)
+      sh.name = String(e.UserShipName ?? sh.name).trim()
+      sh.ident = String(e.UserShipId ?? sh.ident).trim()
+      break
+    }
+    case 'ShipyardNew':
+      s.currentShipId = e.NewShipID
+      ship(s, e.NewShipID, e.ShipType)
+      feed(s, e, 'ship', `New ship: ${shipName(e.ShipType)}`)
+      break
+    case 'ShipyardBuy':
+      if (e.StoreShipID != null) placeAtCurrentStation(s, ship(s, e.StoreShipID, e.StoreOldShip))
+      if (e.SellShipID != null) sellShip(s, e.SellShipID, e.SellOldShip, e.timestamp)
+      break
+    case 'ShipyardSell':
+      sellShip(s, e.SellShipID, e.ShipType, e.timestamp)
+      feed(s, e, 'ship', `Sold ${shipName(e.ShipType)} for ${cr(e.ShipPrice ?? 0)}`)
+      break
+    case 'ShipyardSwap':
+      if (e.StoreShipID != null) placeAtCurrentStation(s, ship(s, e.StoreShipID, e.StoreOldShip))
+      s.currentShipId = e.ShipID
+      ship(s, e.ShipID, e.ShipType)
+      feed(s, e, 'ship', `Switched to ${shipName(e.ShipType)}`)
+      break
+    case 'ShipyardTransfer': {
+      const sh = ship(s, e.ShipID, e.ShipType)
+      placeAtCurrentStation(s, sh)
+      if (e.TransferTime) {
+        sh.inTransit = true
+        sh.arrivesAt = new Date(Date.parse(e.timestamp) + e.TransferTime * 1000).toISOString()
+      }
+      feed(s, e, 'ship', `Transfer ordered: ${shipName(e.ShipType)} from ${e.System}`)
+      break
+    }
+    case 'StoredShips':
+      for (const h of e.ShipsHere ?? []) {
+        const sh = ship(s, h.ShipID, h.ShipType)
+        Object.assign(sh, { system: e.StarSystem, station: e.StationName, marketId: e.MarketID, inTransit: false, value: h.Value, hot: !!h.Hot })
+        if (h.Name) sh.name = String(h.Name).trim()
+      }
+      for (const r of e.ShipsRemote ?? []) {
+        const sh = ship(s, r.ShipID, r.ShipType)
+        Object.assign(sh, { system: r.StarSystem, station: undefined, marketId: r.ShipMarketID, inTransit: !!r.InTransit, value: r.Value, hot: !!r.Hot })
+        if (r.Name) sh.name = String(r.Name).trim()
+      }
+      break
+    case 'StoredModules':
+      s.storedModules = (e.Items ?? []).map((m: JEvent): StoredModule => ({
+        item: cleanSymbol(m.Name),
+        label: moduleName(m.Name, m.Name_Localised),
+        storageSlot: m.StorageSlot,
+        system: m.StarSystem,
+        marketId: m.MarketID,
+        transferCost: m.TransferCost,
+        transferTime: m.TransferTime,
+        buyPrice: m.BuyPrice,
+        hot: !!m.Hot,
+        inTransit: !!m.InTransit,
+        blueprint: m.EngineerModifications,
+        level: m.Level,
+        quality: m.Quality
+      }))
+      s.storedModulesAt = e.timestamp
+      break
+
+    // ---- engineers & materials ----
+    case 'EngineerProgress': {
+      const list = Array.isArray(e.Engineers) ? e.Engineers : [e]
+      for (const x of list) {
+        if (!x.Engineer) continue
+        const prev = s.engineers[x.Engineer]
+        s.engineers[x.Engineer] = { name: x.Engineer, id: x.EngineerID, progress: x.Progress ?? prev?.progress ?? 'Known', rank: x.Rank ?? prev?.rank, rankProgress: x.RankProgress ?? prev?.rankProgress }
+        if (!Array.isArray(e.Engineers) && x.Rank != null && prev?.rank !== x.Rank) feed(s, e, 'alert', `${x.Engineer} grade ${x.Rank} unlocked`)
+      }
+      break
+    }
+    case 'Materials':
+      for (const t of ['Raw', 'Manufactured', 'Encoded'] as MaterialType[]) {
+        s.materials[t] = {}
+        for (const m of e[t] ?? []) {
+          const key = String(m.Name).toLowerCase()
+          s.materials[t][key] = m.Count
+          if (m.Name_Localised) s.materialLabels[key] = m.Name_Localised
+        }
+      }
+      break
+    case 'MaterialCollected':
+      addMaterial(s, e.Name, e.Count ?? 1, e.Category, e.Name_Localised)
+      s.session.materials += e.Count ?? 1
+      feed(s, e, 'material', `+${e.Count ?? 1} ${e.Name_Localised ?? materialInfo(e.Name)?.name ?? e.Name}`)
+      break
+    case 'MaterialDiscarded':
+      addMaterial(s, e.Name, -(e.Count ?? 1), e.Category)
+      break
+    case 'MaterialTrade':
+      addMaterial(s, e.Paid?.Material, -(e.Paid?.Quantity ?? 0), e.Paid?.Category)
+      addMaterial(s, e.Received?.Material, e.Received?.Quantity ?? 0, e.Received?.Category)
+      feed(s, e, 'material', `Traded ${e.Paid?.Quantity} ${e.Paid?.Material_Localised ?? e.Paid?.Material} for ${e.Received?.Quantity} ${e.Received?.Material_Localised ?? e.Received?.Material}`)
+      break
+    case 'EngineerCraft':
+      for (const i of e.Ingredients ?? []) addMaterial(s, i.Name, -(i.Count ?? 0))
+      feed(s, e, 'ship', `${e.Engineer}: ${moduleName(e.Module)} G${e.Level}${e.ApplyExperimentalEffect ? ' + experimental' : ''}`)
+      break
+    case 'Synthesis':
+      for (const i of e.Materials ?? []) addMaterial(s, i.Name, -(i.Count ?? 0))
+      feed(s, e, 'material', `Synthesised ${e.Name}`)
+      break
+    case 'TechnologyBroker':
+      for (const i of e.Materials ?? []) addMaterial(s, i.Name, -(i.Count ?? 0), i.Category)
+      break
+    case 'ScientificResearch':
+      addMaterial(s, e.Name, -(e.Count ?? 0), e.Category)
+      break
+    case 'EngineerContribution':
+      if (e.Type === 'Materials') addMaterial(s, e.Material, -(e.Quantity ?? 0))
+      break
+
+    // ---- inventory ----
+    case 'Cargo':
+      if (e.Vessel === 'Ship' && Array.isArray(e.Inventory)) applyCargoFile(s, e)
+      break
+    case 'ShipLocker':
+      if (Array.isArray(e.Items)) applyLockerFile(s, e, 'locker')
+      break
+    case 'Backpack':
+      if (Array.isArray(e.Items)) applyLockerFile(s, e, 'backpack')
+      break
+
+    // ---- money, combat, missions ----
+    case 'Bounty': {
+      const v = e.TotalReward ?? e.Reward ?? 0
+      s.session.bounties += v
+      feed(s, e, 'combat', `Bounty ${cr(v)}${e.Target_Localised || e.Target ? ` · ${e.Target_Localised ?? shipName(e.Target)}` : ''}`)
+      break
+    }
+    case 'FactionKillBond':
+      s.session.bonds += e.Reward ?? 0
+      feed(s, e, 'combat', `Combat bond ${cr(e.Reward ?? 0)} from ${e.AwardingFaction_Localised ?? e.AwardingFaction}`)
+      break
+    case 'RedeemVoucher':
+      feed(s, e, 'money', `Redeemed ${e.Type} vouchers: ${cr(e.Amount ?? 0)}`)
+      break
+    case 'MissionAccepted':
+      feed(s, e, 'mission', `Mission accepted: ${e.LocalisedName ?? e.Name}`)
+      break
+    case 'MissionCompleted':
+      s.session.missions++
+      s.session.missionRewards += e.Reward ?? 0
+      for (const r of e.MaterialsReward ?? []) addMaterial(s, r.Name, r.Count ?? 0, r.Category_Localised ?? r.Category, r.Name_Localised)
+      feed(s, e, 'mission', `Mission complete: ${e.LocalisedName ?? e.Name}${e.Reward ? ` · ${cr(e.Reward)}` : ''}`)
+      break
+    case 'MissionFailed':
+      feed(s, e, 'alert', `Mission failed: ${e.LocalisedName ?? e.Name}`)
+      break
+    case 'MissionAbandoned':
+      feed(s, e, 'mission', `Mission abandoned: ${e.LocalisedName ?? e.Name}`)
+      break
+    case 'SellExplorationData':
+      s.session.exploration += e.TotalEarnings ?? (e.BaseValue ?? 0) + (e.Bonus ?? 0)
+      feed(s, e, 'money', `Sold exploration data: ${cr(e.TotalEarnings ?? 0)}`)
+      break
+    case 'MultiSellExplorationData':
+      s.session.exploration += e.TotalEarnings ?? 0
+      feed(s, e, 'money', `Sold exploration data: ${cr(e.TotalEarnings ?? 0)}`)
+      break
+    case 'SellOrganicData': {
+      const v = (e.BioData ?? []).reduce((a: number, b: JEvent) => a + (b.Value ?? 0) + (b.Bonus ?? 0), 0)
+      s.session.exploration += v
+      feed(s, e, 'money', `Sold organic data: ${cr(v)}`)
+      break
+    }
+    case 'MarketSell': {
+      const profit = (e.TotalSale ?? 0) - (e.AvgPricePaid ?? 0) * (e.Count ?? 0)
+      s.session.trade += profit
+      feed(s, e, 'money', `Sold ${e.Count} t ${e.Type_Localised ?? commodityName(e.Type)} for ${cr(e.TotalSale ?? 0)}`)
+      break
+    }
+    case 'MarketBuy':
+      feed(s, e, 'money', `Bought ${e.Count} t ${e.Type_Localised ?? commodityName(e.Type)} for ${cr(e.TotalCost ?? 0)}`)
+      break
+    case 'Interdicted':
+      feed(s, e, 'alert', `Interdicted${e.Interdictor_Localised || e.Interdictor ? ` by ${e.Interdictor_Localised ?? e.Interdictor}` : ''}${e.Submitted ? ' (submitted)' : ''}`)
+      break
+    case 'EscapeInterdiction':
+      feed(s, e, 'travel', 'Escaped interdiction')
+      break
+    case 'Died':
+      feed(s, e, 'alert', `Ship destroyed${e.KillerName_Localised || e.KillerName ? ` by ${e.KillerName_Localised ?? e.KillerName}` : ''}`)
+      break
+    case 'Resurrect':
+      feed(s, e, 'money', `Rebuy paid: ${cr(e.Cost ?? 0)}`)
+      break
+    case 'CommitCrime':
+      feed(s, e, 'alert', `Crime: ${String(e.CrimeType ?? '').replace(/([a-z])([A-Z])/g, '$1 $2')}${e.Fine ? ` · fine ${cr(e.Fine)}` : ''}${e.Bounty ? ` · bounty ${cr(e.Bounty)}` : ''}`)
+      break
+    case 'FSSDiscoveryScan':
+      feed(s, e, 'travel', `Discovery scan: ${e.BodyCount} bodies, ${e.NonBodyCount} other signals`)
+      break
+    case 'FSSAllBodiesFound':
+      feed(s, e, 'travel', `All ${e.Count} bodies found in ${e.SystemName}`)
+      break
+    case 'SAAScanComplete':
+      feed(s, e, 'travel', `Mapped ${e.BodyName}`)
+      break
+    case 'HullDamage':
+      if (e.PlayerPilot && e.Health < 0.5) feed(s, e, 'alert', `Hull at ${Math.round(e.Health * 100)}%`)
+      break
+    case 'ShieldState':
+      feed(s, e, e.ShieldsUp ? 'info' : 'alert', e.ShieldsUp ? 'Shields back up' : 'Shields down')
+      break
+    case 'ModuleBuy':
+      feed(s, e, 'ship', `Bought ${moduleName(e.BuyItem, e.BuyItem_Localised)} for ${cr(e.BuyPrice ?? 0)}`)
+      break
+    case 'ReceiveText':
+      if (e.Channel === 'player' || e.Channel === 'wing' || e.Channel === 'friend' || e.Channel === 'squadron') feed(s, e, 'info', `${e.From_Localised ?? e.From}: ${e.Message_Localised ?? e.Message}`)
+      break
+  }
+
+  // The ship you're flying is wherever you are.
+  if (s.currentShipId != null) {
+    const cur = s.ships[String(s.currentShipId)]
+    if (cur && L.system) {
+      cur.system = L.system
+      cur.station = L.docked ? L.station : undefined
+      cur.marketId = L.docked ? L.marketId : undefined
+      cur.inTransit = false
+    }
+  }
+}
+
+function sellShip(s: CommanderState, id: number, type: string | undefined, at: string) {
+  const k = String(id)
+  const t = s.ships[k]?.type ?? type ?? 'unknown'
+  delete s.ships[k]
+  s.soldShips.unshift({ id, type: t, at })
+}
+
+// ---- companion files (Status.json, Cargo.json, ShipLocker.json, Backpack.json, NavRoute.json) ----
+
+export function applyStatusFile(s: CommanderState, j: JEvent): void {
+  if (typeof j.Flags !== 'number') {
+    s.status = { timestamp: j.timestamp, flags: 0, flags2: 0 }
+    return
+  }
+  s.status = {
+    timestamp: j.timestamp,
+    flags: j.Flags,
+    flags2: j.Flags2 ?? 0,
+    pips: Array.isArray(j.Pips) ? (j.Pips as [number, number, number]) : undefined,
+    fireGroup: j.FireGroup,
+    guiFocus: j.GuiFocus,
+    fuelMain: j.Fuel?.FuelMain,
+    fuelReservoir: j.Fuel?.FuelReservoir,
+    cargo: j.Cargo,
+    legalState: j.LegalState,
+    balance: j.Balance,
+    latitude: j.Latitude,
+    longitude: j.Longitude,
+    altitude: j.Altitude,
+    heading: j.Heading,
+    bodyName: j.BodyName,
+    destination: j.Destination?.Name_Localised ?? j.Destination?.Name,
+    oxygen: j.Oxygen,
+    health: j.Health,
+    temperature: j.Temperature,
+    gravity: j.Gravity
+  }
+  if (typeof j.Balance === 'number') s.commander.credits = j.Balance
+}
+
+export function applyCargoFile(s: CommanderState, j: JEvent): void {
+  if (j.Vessel && j.Vessel !== 'Ship') return
+  s.cargo = {
+    items: inv(j.Inventory, (sym, loc) => commodityName(sym, loc)),
+    count: j.Count ?? 0,
+    at: j.timestamp
+  }
+}
+
+export function applyLockerFile(s: CommanderState, j: JEvent, which: 'locker' | 'backpack'): void {
+  const n = (sym: string, loc?: string) => loc ?? microName(sym)
+  s[which] = { items: inv(j.Items, n), components: inv(j.Components, n), consumables: inv(j.Consumables, n), data: inv(j.Data, n), at: j.timestamp }
+}
+
+export function applyNavRouteFile(s: CommanderState, j: JEvent): void {
+  if (j.event === 'NavRouteClear' || !Array.isArray(j.Route)) {
+    s.navRoute = []
+    return
+  }
+  const route = j.Route.map((h: JEvent) => ({ system: h.StarSystem, starClass: h.StarClass, starPos: h.StarPos as Vec3 }))
+  // First hop is the system you're in.
+  s.navRoute = route.length && route[0].system === s.location.system ? route.slice(1) : route
+}
