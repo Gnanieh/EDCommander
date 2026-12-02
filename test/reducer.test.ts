@@ -55,6 +55,64 @@ describe('reducer', () => {
     expect(s.commander.credits).toBe(1234)
   })
 
+  it('tracks a mission from accept through redirect to complete', () => {
+    const s = createState()
+    applyEvent(s, ev('MissionAccepted', {
+      MissionID: 1, Name: 'Mission_Assassinate_Legal_Corporate', LocalisedName: 'Take down Known Pirate: Jammy', Faction: 'UPF',
+      DestinationSystem: 'Balante', DestinationStation: 'Laplace Ring', Target: 'Jammy', TargetType_Localised: 'Known Pirate',
+      TargetFaction: 'Jet Posse', Expiry: '2026-12-02T10:00:00Z', Reward: 671848
+    }))
+    const m = s.missions['1']
+    expect(m).toMatchObject({ name: 'Take down Known Pirate: Jammy', faction: 'UPF', system: 'Balante', station: 'Laplace Ring', reward: 671848, expiry: '2026-12-02T10:00:00Z', state: 'active' })
+    expect(m.kills).toMatchObject({ target: 'Jammy', targetType: 'Known Pirate', faction: 'Jet Posse' })
+    applyEvent(s, ev('MissionRedirected', { MissionID: 1, NewDestinationSystem: 'Diaguandri', NewDestinationStation: 'Ray Gateway', OldDestinationSystem: 'Balante', OldDestinationStation: '' }))
+    expect(s.missions['1']).toMatchObject({ system: 'Diaguandri', station: 'Ray Gateway', state: 'complete', redirected: true })
+    applyEvent(s, ev('MissionCompleted', { MissionID: 1, Reward: 671848 }))
+    expect(s.missions['1']).toBeUndefined()
+    expect(s.session.missionRewards).toBe(671848)
+  })
+
+  it('keeps passenger and cargo details', () => {
+    const s = createState()
+    applyEvent(s, ev('MissionAccepted', { MissionID: 2, Name: 'Mission_PassengerBulk', LocalisedName: '9 Tourists', PassengerCount: 9, PassengerType: 'Tourist', PassengerVIPs: false }))
+    applyEvent(s, ev('MissionAccepted', { MissionID: 3, Name: 'Mission_Delivery', Commodity: '$Gold_Name;', Commodity_Localised: 'Gold', Count: 20 }))
+    applyEvent(s, ev('CargoDepot', { MissionID: 3, UpdateType: 'Deliver', ItemsDelivered: 8, TotalItemsToDeliver: 20 }))
+    expect(s.missions['2'].passengers).toEqual({ count: 9, type: 'Tourist', vip: undefined, wanted: undefined })
+    expect(s.missions['3'].cargo).toEqual({ commodity: 'Gold', count: 20, delivered: 8 })
+  })
+
+  it('marks failed missions and drops abandoned ones', () => {
+    const s = createState()
+    applyEvent(s, ev('MissionAccepted', { MissionID: 4, Name: 'Mission_Massacre', KillCount: 9 }))
+    applyEvent(s, ev('MissionAccepted', { MissionID: 5, Name: 'Mission_Massacre_Illegal_BLOPS' }))
+    applyEvent(s, ev('MissionFailed', { MissionID: 4 }))
+    applyEvent(s, ev('MissionAbandoned', { MissionID: 5 }))
+    expect(s.missions['4'].state).toBe('failed')
+    expect(s.missions['4'].kills?.count).toBe(9)
+    expect(s.missions['5']).toBeUndefined()
+  })
+
+  it('prunes missions to the login Missions snapshot', () => {
+    const s = createState()
+    applyEvent(s, ev('MissionAccepted', { MissionID: 6, Name: 'Mission_Courier', LocalisedName: 'Courier', Expiry: '2026-12-03T10:00:00Z' }))
+    applyEvent(s, ev('MissionAccepted', { MissionID: 7, Name: 'Mission_Courier', LocalisedName: 'Gone' }))
+    applyEvent(s, ev('MissionAccepted', { MissionID: 8, Name: 'Mission_Courier', LocalisedName: 'Ran out', Expiry: '2026-12-03T10:00:00Z' }))
+    applyEvent(s, ev('Missions', {
+      Active: [
+        { MissionID: 6, Name: 'Mission_Courier_name', PassengerMission: false, Expires: 3600 },
+        { MissionID: 8, Name: 'Mission_Courier_name', PassengerMission: false, Expires: 0 },
+        { MissionID: 9, Name: 'Mission_Assassinate_Planetary_Expansion_name', PassengerMission: false, Expires: 7200 }
+      ],
+      Failed: [], Complete: []
+    }))
+    expect(Object.keys(s.missions).sort()).toEqual(['6', '8', '9'])
+    expect(s.missions['6'].expiry).toBe('2026-12-01T11:00:00.000Z')
+    expect(s.missions['8'].expiry).toBe('2026-12-01T10:00:00Z')
+    expect(s.missions['9']).toMatchObject({ name: 'Assassinate Planetary Expansion', state: 'active', expiry: '2026-12-01T12:00:00.000Z' })
+    applyEvent(s, ev('Missions', { Active: [], Failed: [], Complete: [] }))
+    expect(s.missions).toEqual({})
+  })
+
   it('names modules and blueprints', () => {
     expect(moduleName('hpt_railgun_fixed_medium')).toBe('Rail Gun (fixed, medium)')
     expect(moduleName('$int_hyperdrive_size5_class5_name;')).toBe('5A Frame Shift Drive')
@@ -86,7 +144,8 @@ describe.skipIf(!existsSync(REAL))('real journals', () => {
       ships: Object.values(s.ships).map((x) => [x.id, x.type, x.station ?? x.system, x.modules.length]),
       ranks: s.ranks, materials: Object.fromEntries(Object.entries(s.materials).map(([k, v]) => [k, Object.values(v).reduce((a, b) => a + b, 0)])),
       cargo: s.cargo, locker: s.locker.consumables.length, stored: s.storedModules.length, systems: Object.keys(s.systems).length,
-      location: s.location, feed: s.feed.slice(0, 5), session: s.session, events: s.eventsProcessed
+      location: s.location, feed: s.feed.slice(0, 5), session: s.session, events: s.eventsProcessed,
+      missions: Object.values(s.missions).map((m) => [m.id, m.name, m.state, m.system, m.expiry])
     }, null, 1))
   })
 

@@ -1,5 +1,5 @@
 import type {
-  CommanderState, FeedItem, InvItem, Locker, MaterialType, ModuleEng, Ship, ShipModule, StoredModule, Vec3
+  CommanderState, FeedItem, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, ShipModule, StoredModule, Vec3
 } from '../../shared/types'
 import { MATERIAL_CAP, cleanSymbol, commodityName, materialInfo, microName, moduleName, shipName } from '../../shared/names'
 import { rankName, RANK_LABELS } from '../../shared/ranks'
@@ -24,6 +24,7 @@ export function createState(): CommanderState {
     soldShips: [],
     storedModules: [],
     engineers: {},
+    missions: {},
     materials: { Raw: {}, Manufactured: {}, Encoded: {} },
     materialLabels: {},
     cargo: { items: [], count: 0 },
@@ -69,6 +70,62 @@ function addMaterial(s: CommanderState, name: string, delta: number, cat?: unkno
   const next = Math.max(0, Math.min(cap, (s.materials[type][key] ?? 0) + delta))
   if (next === 0) delete s.materials[type][key]
   else s.materials[type][key] = next
+}
+
+/** "Mission_Assassinate_Planetary_Expansion_name" -> "Assassinate Planetary Expansion" */
+export function missionKindName(sym: unknown): string {
+  return String(sym ?? '').replace(/^Mission_/i, '').replace(/_name$/i, '').replace(/_/g, ' ').trim() || 'Mission'
+}
+
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v : undefined)
+
+function acceptMission(s: CommanderState, e: JEvent) {
+  if (e.MissionID == null) return
+  const m: Mission = {
+    id: e.MissionID,
+    name: str(e.LocalisedName) ?? missionKindName(e.Name),
+    kind: String(e.Name ?? ''),
+    state: 'active',
+    faction: str(e.Faction),
+    system: str(e.DestinationSystem),
+    station: str(e.DestinationStation),
+    reward: typeof e.Reward === 'number' ? e.Reward : undefined,
+    expiry: str(e.Expiry),
+    acceptedAt: e.timestamp,
+    wing: e.Wing || undefined
+  }
+  if (typeof e.PassengerCount === 'number') {
+    m.passengers = { count: e.PassengerCount, type: str(e.PassengerType), vip: e.PassengerVIPs || undefined, wanted: e.PassengerWanted || undefined }
+  }
+  if (e.Commodity && typeof e.Count === 'number') {
+    m.cargo = { commodity: str(e.Commodity_Localised) ?? commodityName(e.Commodity), count: e.Count }
+  }
+  if (typeof e.KillCount === 'number' || e.Target || e.TargetType) {
+    m.kills = { count: e.KillCount, target: str(e.Target_Localised) ?? str(e.Target), targetType: str(e.TargetType_Localised), faction: str(e.TargetFaction) }
+  }
+  s.missions[String(m.id)] = m
+}
+
+/** The login `Missions` event lists every mission the game still holds; anything else is gone. */
+function applyMissionsSnapshot(s: CommanderState, e: JEvent) {
+  const seen = new Set<string>()
+  const lists: [string, MissionState][] = [['Active', 'active'], ['Complete', 'complete'], ['Failed', 'failed']]
+  for (const [key, state] of lists) {
+    for (const x of Array.isArray(e[key]) ? e[key] : []) {
+      if (x?.MissionID == null) continue
+      const k = String(x.MissionID)
+      seen.add(k)
+      const m = (s.missions[k] ??= { id: x.MissionID, name: missionKindName(x.Name), kind: String(x.Name ?? ''), state })
+      m.state = state === 'active' && m.redirected ? 'complete' : state
+      if (typeof x.Expires === 'number') {
+        // Expires is seconds left; 0 means it has run out.
+        if (x.Expires > 0) m.expiry = new Date(Date.parse(e.timestamp) + x.Expires * 1000).toISOString()
+        else if (!m.expiry || Date.parse(m.expiry) > Date.parse(e.timestamp)) m.expiry = e.timestamp
+      }
+      if (x.PassengerMission && !m.passengers) m.passengers = { count: 0 }
+    }
+  }
+  for (const k of Object.keys(s.missions)) if (!seen.has(k)) delete s.missions[k]
 }
 
 function readEng(raw: JEvent | undefined): ModuleEng | undefined {
@@ -460,21 +517,49 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     case 'RedeemVoucher':
       feed(s, e, 'money', `Redeemed ${e.Type} vouchers: ${cr(e.Amount ?? 0)}`)
       break
+    case 'Missions':
+      applyMissionsSnapshot(s, e)
+      break
     case 'MissionAccepted':
+      acceptMission(s, e)
       feed(s, e, 'mission', `Mission accepted: ${e.LocalisedName ?? e.Name}`)
       break
     case 'MissionCompleted':
       s.session.missions++
       s.session.missionRewards += e.Reward ?? 0
+      delete s.missions[String(e.MissionID)]
       for (const r of e.MaterialsReward ?? []) addMaterial(s, r.Name, r.Count ?? 0, r.Category_Localised ?? r.Category, r.Name_Localised)
       feed(s, e, 'mission', `Mission complete: ${e.LocalisedName ?? e.Name}${e.Reward ? ` · ${cr(e.Reward)}` : ''}`)
       break
-    case 'MissionFailed':
+    case 'MissionFailed': {
+      const m = s.missions[String(e.MissionID)]
+      if (m) m.state = 'failed'
       feed(s, e, 'alert', `Mission failed: ${e.LocalisedName ?? e.Name}`)
       break
+    }
     case 'MissionAbandoned':
+      delete s.missions[String(e.MissionID)]
       feed(s, e, 'mission', `Mission abandoned: ${e.LocalisedName ?? e.Name}`)
       break
+    case 'MissionRedirected': {
+      const m = s.missions[String(e.MissionID)]
+      if (m) {
+        m.system = str(e.NewDestinationSystem) ?? m.system
+        m.station = str(e.NewDestinationStation)
+        m.redirected = true
+        if (m.state === 'active') m.state = 'complete'
+      }
+      const to = str(e.NewDestinationStation) ?? str(e.NewDestinationSystem)
+      feed(s, e, 'mission', `Ready to hand in: ${e.LocalisedName ?? e.Name}${to ? ` · ${to}` : ''}`)
+      break
+    }
+    case 'CargoDepot': {
+      const m = s.missions[String(e.MissionID)]
+      if (m && typeof e.TotalItemsToDeliver === 'number') {
+        m.cargo = { commodity: m.cargo?.commodity ?? str(e.CargoType_Localised) ?? commodityName(e.CargoType ?? ''), count: e.TotalItemsToDeliver, delivered: e.ItemsDelivered ?? m.cargo?.delivered }
+      }
+      break
+    }
     case 'SellExplorationData':
       s.session.exploration += e.TotalEarnings ?? (e.BaseValue ?? 0) + (e.Bonus ?? 0)
       feed(s, e, 'money', `Sold exploration data: ${cr(e.TotalEarnings ?? 0)}`)

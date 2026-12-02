@@ -8,9 +8,11 @@ import Fleet, { ShipDetail } from './views/Fleet'
 import Engineers from './views/Engineers'
 import Inventory from './views/Inventory'
 import Career from './views/Career'
+import Missions from './views/Missions'
 
 const TABS: [string, string][] = [
   ['hud', 'Live HUD'],
+  ['missions', 'Missions'],
   ['ranks', 'Ranks'],
   ['fleet', 'Fleet'],
   ['engineers', 'Engineers'],
@@ -82,6 +84,7 @@ export default function App() {
 
   let view
   if (hash.startsWith('ship-')) view = <ShipDetail s={s} id={hash.slice(5)} />
+  else if (tab === 'missions') view = <Missions s={s} now={now} />
   else if (tab === 'ranks') view = <Ranks s={s} />
   else if (tab === 'fleet') view = <Fleet s={s} />
   else if (tab === 'engineers') view = <Engineers s={s} />

@@ -250,6 +250,14 @@ table.mods th, table.mods td { padding: 6px 12px; font-size: 14px; }
 .map .lbl.blue { fill: var(--bl); }
 .map .lbl.dim { fill: var(--dim); }
 
+/* missions */
+.mb { margin-bottom: 16px; }
+table.missions td { vertical-align: top; }
+table.missions tr.here td:first-child { box-shadow: inset 3px 0 0 var(--bl); padding-left: 10px; }
+table.missions .fig { font: 700 18px Rajdhani, sans-serif; }
+table.missions .soon { color: var(--or); font-weight: 600; }
+.chip.tiny.nom { margin-left: 0; }
+
 @media (max-width: 1000px) {
   .grid3 { grid-template-columns: minmax(0, 1fr); }
 }
