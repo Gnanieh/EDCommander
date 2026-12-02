@@ -3,6 +3,10 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
+import icon from '../../resources/icon.ico?asset'
+
+// Must match build.appId so the taskbar groups the window with the installed shortcut.
+const APP_ID = 'dev.sigis.edcommander'
 
 interface Settings { journalDir?: string; bounds?: Electron.Rectangle; maximized?: boolean }
 
@@ -47,6 +51,7 @@ function createWindow(): void {
     minHeight: 560,
     backgroundColor: '#07090c',
     title: 'ED Commander',
+    icon,
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
@@ -71,6 +76,8 @@ function createWindow(): void {
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
   else void win.loadFile(join(__dirname, '../renderer/index.html'))
 }
+
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID)
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()

@@ -11,6 +11,7 @@ v0.1 is fully offline. It makes no API calls and needs no account or key; everyt
 | **Live HUD** | Current ship, system and station facts, fuel, cargo, legal state, jump range, plotted route, this session's totals and an event log |
 | **Ranks** | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
 | **Fleet** | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
+| **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules |
 | **Career** | Earnings by activity, logbook totals and a top-down map of the systems you've visited |
@@ -31,7 +32,7 @@ npm run dev
 
 `npm install` also downloads the Electron runtime (via the `postinstall` script), so `npm run dev` works on a fresh clone.
 
-To build a Windows installer and a portable `.exe` into `dist/`:
+To build `dist/ED-Commander-Setup-<version>.exe` (installer, lets you pick the folder, adds Start menu and desktop shortcuts) and `dist/ED-Commander-Portable-<version>.exe` (runs without installing):
 
 ```powershell
 npm run dist
@@ -56,6 +57,7 @@ If your journals live elsewhere, use **Change folder** at the bottom of any view
 | `npm run typecheck` | TypeScript checks for main/preload/shared/tests and the renderer |
 | `npm run build` | Production build to `out/` |
 | `npm run dist` | Installer and portable exe to `dist/` |
+| `npm run icon` | Re-render `resources/icon.ico` and `icon.png` from `resources/icon.svg` |
 | `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs) |
 
 To have the tests also replay your own journal folder end to end:
@@ -76,12 +78,10 @@ Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdh
 
 ## Roadmap
 
-1. Missions: active list with destination, reward and expiry
-2. Stations: market, outfitting and shipyard for the docked station, visited-stations history, lookups via Spansh or EDSM
-3. Inara and EDSM sync, with API keys kept in the OS keychain
-4. Always-on-top, click-through HUD overlay
-5. Cached replay state for fast start-up with years of journals
-6. App icon
+1. Stations: market, outfitting and shipyard for the docked station, visited-stations history, lookups via Spansh or EDSM
+2. Inara and EDSM sync, with API keys kept in the OS keychain
+3. Always-on-top, click-through HUD overlay
+4. Cached replay state for fast start-up with years of journals
 
 ## Licence
 
