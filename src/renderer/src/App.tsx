@@ -9,6 +9,7 @@ import Engineers from './views/Engineers'
 import Inventory from './views/Inventory'
 import Career from './views/Career'
 import Missions from './views/Missions'
+import { keyLabel, useNow, useOverlayState } from './hooks'
 
 const TABS: [string, string][] = [
   ['hud', 'Live HUD'],
@@ -31,20 +32,11 @@ function useHash(): string {
   return h
 }
 
-/** Re-render every few seconds so "x min ago" labels stay true. */
-export function useNow(ms = 10_000): number {
-  const [now, setNow] = useState(Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), ms)
-    return () => clearInterval(t)
-  }, [ms])
-  return now
-}
-
 export default function App() {
   const [snap, setSnap] = useState<Snapshot>()
   const hash = useHash()
   const now = useNow()
+  const ov = useOverlayState()
 
   useEffect(() => {
     let alive = true
@@ -126,6 +118,16 @@ export default function App() {
         <div className="wrap ft">
           <span title={meta.dir}>Journals: {meta.dir} · {meta.files} files · {s.eventsProcessed.toLocaleString('en-GB')} events</span>
           <span className="ft-b">
+            {ov ? (
+              <>
+                <button className="btn sm" aria-pressed={ov.visible} onClick={() => void window.ed.overlay.show(!ov.visible)} title={`Shows the HUD over the game in borderless or windowed mode (exclusive fullscreen can't be overlaid). Shortcut: ${keyLabel(ov.keys.toggle)}`}>
+                  {ov.visible ? 'Hide overlay' : 'Show overlay'}
+                </button>
+                <button className="btn sm" aria-pressed={ov.editing} onClick={() => void window.ed.overlay.edit(!ov.editing)} title={`Unlocks the overlay so you can move, resize and fade it. Shortcut: ${keyLabel(ov.keys.edit)}`}>
+                  {ov.editing ? 'Lock overlay' : 'Move overlay'}
+                </button>
+              </>
+            ) : null}
             <button className="btn sm" onClick={() => void window.ed.openFolder()}>Open folder</button>
             <button className="btn sm" onClick={() => void window.ed.chooseFolder()}>Change folder</button>
           </span>
