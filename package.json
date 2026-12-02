@@ -33,6 +33,10 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "tar": "^8.0.5",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
+  },
   "build": {
     "appId": "dev.sigis.edcommander",
     "productName": "ED Commander",
