@@ -1,14 +1,23 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, globalShortcut, ipcMain, screen, shell } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
+import type { OverlayState } from '../shared/types'
 import icon from '../../resources/icon.ico?asset'
 
 // Must match build.appId so the taskbar groups the window with the installed shortcut.
 const APP_ID = 'dev.sigis.edcommander'
 
-interface Settings { journalDir?: string; bounds?: Electron.Rectangle; maximized?: boolean }
+interface OverlaySettings { bounds?: Electron.Rectangle; opacity?: number; visible?: boolean }
+interface Settings { journalDir?: string; bounds?: Electron.Rectangle; maximized?: boolean; overlay?: OverlaySettings }
+
+// Global, so they work while the game has focus. The first free one in each list wins:
+// another app may already hold the plain Ctrl+Shift chord.
+const KEYS_TOGGLE = ['CommandOrControl+Shift+O', 'CommandOrControl+Alt+Shift+O']
+const KEYS_EDIT = ['CommandOrControl+Shift+M', 'CommandOrControl+Alt+Shift+M']
+const OVERLAY_SIZE = { width: 340, height: 300 }
+const MIN_OPACITY = 0.3
 
 const settingsPath = () => join(app.getPath('userData'), 'settings.json')
 
@@ -31,14 +40,145 @@ function saveSettings(s: Settings): void {
 let win: BrowserWindow | null = null
 let service: JournalService | null = null
 let settings: Settings = {}
+let overlay: BrowserWindow | null = null
+let editing = false
+const keys: { toggle?: string; edit?: string } = {}
 
 function startService(dir: string): void {
   service?.stop()
   service = new JournalService(dir)
   service.on('snapshot', (snap) => {
-    if (win && !win.isDestroyed()) win.webContents.send('state:push', snap)
+    for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('state:push', snap)
   })
   void service.start()
+}
+
+const webPreferences = (): Electron.WebPreferences => ({
+  preload: join(__dirname, '../preload/index.js'),
+  contextIsolation: true,
+  nodeIntegration: false,
+  sandbox: true
+})
+
+function loadRoute(w: BrowserWindow, hash?: string): void {
+  if (process.env.ELECTRON_RENDERER_URL) void w.loadURL(process.env.ELECTRON_RENDERER_URL + (hash ? `#${hash}` : ''))
+  else void w.loadFile(join(__dirname, '../renderer/index.html'), hash ? { hash } : undefined)
+}
+
+// ---- overlay ----
+
+const clampOpacity = (o: unknown): number => (typeof o === 'number' && Number.isFinite(o) ? Math.min(1, Math.max(MIN_OPACITY, o)) : 1)
+
+function overlayState(): OverlayState {
+  return {
+    visible: !!overlay && !overlay.isDestroyed() && overlay.isVisible(),
+    editing,
+    opacity: clampOpacity(settings.overlay?.opacity),
+    keys: { ...keys }
+  }
+}
+
+function pushOverlayState(): void {
+  const st = overlayState()
+  for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('overlay:push', st)
+}
+
+/** Keep saved bounds on a connected display, else fall back to the top-right of the primary one. */
+function overlayBounds(): Electron.Rectangle {
+  const b = settings.overlay?.bounds
+  if (b) {
+    const area = screen.getDisplayMatching(b).workArea
+    const visible = b.x < area.x + area.width && b.x + b.width > area.x && b.y < area.y + area.height && b.y + b.height > area.y
+    if (visible) return b
+  }
+  const area = screen.getPrimaryDisplay().workArea
+  return { ...OVERLAY_SIZE, x: area.x + area.width - OVERLAY_SIZE.width - 24, y: area.y + 120 }
+}
+
+function createOverlay(): BrowserWindow {
+  const o = new BrowserWindow({
+    ...overlayBounds(),
+    minWidth: 220,
+    minHeight: 120,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    focusable: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    fullscreenable: false,
+    show: false,
+    title: 'ED Commander overlay',
+    webPreferences: webPreferences()
+  })
+  o.setAlwaysOnTop(true, 'screen-saver')
+  o.setIgnoreMouseEvents(true, { forward: true })
+  o.setOpacity(clampOpacity(settings.overlay?.opacity))
+  o.setMenu(null)
+  o.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  o.webContents.on('will-navigate', (e) => e.preventDefault())
+  o.on('show', pushOverlayState)
+  o.on('hide', pushOverlayState)
+  o.on('closed', () => {
+    overlay = null
+    editing = false
+    pushOverlayState()
+  })
+  loadRoute(o, 'overlay')
+  return o
+}
+
+function saveOverlay(): void {
+  if (!overlay || overlay.isDestroyed()) return
+  settings.overlay = { ...settings.overlay, bounds: overlay.getBounds(), visible: overlay.isVisible() }
+  saveSettings(settings)
+}
+
+function setOverlayVisible(show: boolean): void {
+  if (show) {
+    if (!overlay || overlay.isDestroyed()) overlay = createOverlay()
+    const o = overlay
+    // showInactive keeps focus with the game.
+    if (o.webContents.isLoading()) o.once('ready-to-show', () => o.showInactive())
+    else o.showInactive()
+    o.setAlwaysOnTop(true, 'screen-saver')
+  } else {
+    if (editing) setEditing(false)
+    overlay?.hide()
+  }
+  settings.overlay = { ...settings.overlay, visible: show }
+  saveSettings(settings)
+}
+
+function setEditing(on: boolean): void {
+  if (on && (!overlay || overlay.isDestroyed() || !overlay.isVisible())) setOverlayVisible(true)
+  const o = overlay
+  if (!o) return
+  editing = on
+  if (on) {
+    o.setIgnoreMouseEvents(false)
+    o.setFocusable(true)
+    o.setResizable(true)
+    o.focus()
+  } else {
+    o.setResizable(false)
+    o.setFocusable(false)
+    o.setIgnoreMouseEvents(true, { forward: true })
+    o.setAlwaysOnTop(true, 'screen-saver')
+    saveOverlay()
+  }
+  pushOverlayState()
+}
+
+const registerFirst = (list: string[], fn: () => void): string | undefined => list.find((k) => globalShortcut.register(k, fn))
+
+function registerShortcuts(): void {
+  keys.toggle = registerFirst(KEYS_TOGGLE, () => setOverlayVisible(!overlay?.isVisible()))
+  keys.edit = registerFirst(KEYS_EDIT, () => setEditing(!editing))
 }
 
 function createWindow(): void {
@@ -54,12 +194,7 @@ function createWindow(): void {
     icon,
     autoHideMenuBar: true,
     show: false,
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true
-    }
+    webPreferences: webPreferences()
   })
   if (settings.maximized) win.maximize()
   win.once('ready-to-show', () => win?.show())
@@ -69,12 +204,23 @@ function createWindow(): void {
     if (!settings.maximized) settings.bounds = win.getBounds()
     saveSettings(settings)
   })
+  // The overlay lives as long as the main window: closing the panel quits the app.
+  win.on('closed', () => {
+    win = null
+    if (overlay && !overlay.isDestroyed()) {
+      if (editing) setEditing(false)
+      const visible = overlay.isVisible()
+      saveOverlay()
+      settings.overlay = { ...settings.overlay, visible }
+      saveSettings(settings)
+      overlay.destroy()
+    }
+  })
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) void shell.openExternal(url)
     return { action: 'deny' }
   })
-  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  else void win.loadFile(join(__dirname, '../renderer/index.html'))
+  loadRoute(win)
 }
 
 if (process.platform === 'win32') app.setAppUserModelId(APP_ID)
@@ -104,9 +250,29 @@ if (!app.requestSingleInstanceLock()) {
       return true
     })
     ipcMain.handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
+    ipcMain.handle('overlay:get', () => overlayState())
+    ipcMain.handle('overlay:show', (_e, show: unknown) => setOverlayVisible(show === true))
+    ipcMain.handle('overlay:edit', (_e, on: unknown) => setEditing(on === true))
+    ipcMain.handle('overlay:opacity', (_e, o: unknown) => {
+      const v = clampOpacity(o)
+      settings.overlay = { ...settings.overlay, opacity: v }
+      overlay?.setOpacity(v)
+      saveSettings(settings)
+      pushOverlayState()
+    })
+    // Resizing from the overlay's own grip: transparent windows have no resize border on Windows.
+    ipcMain.handle('overlay:size', (_e, w: unknown, h: unknown) => {
+      if (!overlay || !editing || typeof w !== 'number' || typeof h !== 'number' || !Number.isFinite(w) || !Number.isFinite(h)) return
+      const [x, y] = overlay.getPosition()
+      overlay.setBounds({ x, y, width: Math.round(Math.min(1600, Math.max(220, w))), height: Math.round(Math.min(1200, Math.max(120, h))) })
+    })
     startService(settings.journalDir ?? defaultJournalDir())
     createWindow()
+    registerShortcuts()
+    if (settings.overlay?.visible) setOverlayVisible(true)
   })
+
+  app.on('will-quit', () => globalShortcut.unregisterAll())
 
   app.on('window-all-closed', () => {
     service?.stop()

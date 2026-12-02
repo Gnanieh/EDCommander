@@ -250,3 +250,12 @@ export interface Snapshot {
   state: CommanderState
   meta: { dir: string; error?: string; loading: boolean; files: number }
 }
+
+/** Overlay window state, owned by the main process and pushed to both windows. */
+export interface OverlayState {
+  visible: boolean
+  editing: boolean
+  opacity: number
+  /** The global shortcuts that registered; undefined when another app already holds one. */
+  keys: { toggle?: string; edit?: string }
+}

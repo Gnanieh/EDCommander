@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { Snapshot } from '../shared/types'
+import type { OverlayState, Snapshot } from '../shared/types'
 
 const api = {
   getState: (): Promise<Snapshot | undefined> => ipcRenderer.invoke('state:get'),
@@ -9,7 +9,19 @@ const api = {
     return () => ipcRenderer.removeListener('state:push', listener)
   },
   chooseFolder: (): Promise<boolean> => ipcRenderer.invoke('folder:choose'),
-  openFolder: (): Promise<string> => ipcRenderer.invoke('folder:open')
+  openFolder: (): Promise<string> => ipcRenderer.invoke('folder:open'),
+  overlay: {
+    get: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:get'),
+    on: (cb: (s: OverlayState) => void): (() => void) => {
+      const listener = (_e: IpcRendererEvent, st: OverlayState) => cb(st)
+      ipcRenderer.on('overlay:push', listener)
+      return () => ipcRenderer.removeListener('overlay:push', listener)
+    },
+    show: (show: boolean): Promise<void> => ipcRenderer.invoke('overlay:show', show),
+    edit: (on: boolean): Promise<void> => ipcRenderer.invoke('overlay:edit', on),
+    opacity: (o: number): Promise<void> => ipcRenderer.invoke('overlay:opacity', o),
+    size: (w: number, h: number): Promise<void> => ipcRenderer.invoke('overlay:size', w, h)
+  }
 }
 
 export type EdApi = typeof api

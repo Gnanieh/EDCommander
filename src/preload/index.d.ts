@@ -1,4 +1,4 @@
-import type { Snapshot } from '../shared/types'
+import type { OverlayState, Snapshot } from '../shared/types'
 
 declare global {
   interface Window {
@@ -7,6 +7,14 @@ declare global {
       onState(cb: (s: Snapshot) => void): () => void
       chooseFolder(): Promise<boolean>
       openFolder(): Promise<string>
+      overlay: {
+        get(): Promise<OverlayState>
+        on(cb: (s: OverlayState) => void): () => void
+        show(show: boolean): Promise<void>
+        edit(on: boolean): Promise<void>
+        opacity(o: number): Promise<void>
+        size(w: number, h: number): Promise<void>
+      }
     }
   }
 }
