@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { ModuleEng } from '@shared/types'
 import { blueprintName } from '@shared/names'
+import { inaraStation, inaraSystem, spanshSearch } from '../links'
 
 export function Pips({ n, max = 5 }: { n: number; max?: number }) {
   return (
@@ -52,6 +53,18 @@ export function EngTag({ eng }: { eng?: ModuleEng }) {
       {q < 100 ? <span className="dim"> ({q}%)</span> : null}
       {eng.engineer ? <span className="dim"> · {eng.engineer}</span> : null}
       {eng.experimental ? <span className="x"> · {eng.experimental}</span> : null}
+    </span>
+  )
+}
+
+/** Inara and Spansh search links for a station or a system; they open in the browser. */
+export function ExtLinks({ name, kind, className = '' }: { name?: string; kind: 'station' | 'system'; className?: string }) {
+  if (!name) return null
+  const inara = kind === 'station' ? inaraStation(name) : inaraSystem(name)
+  return (
+    <span className={`ext ${className}`}>
+      <a href={inara} target="_blank" rel="noreferrer" title={`Look up ${name} on Inara`}>Inara</a>
+      <a href={spanshSearch(name)} target="_blank" rel="noreferrer" title={`Look up ${name} on Spansh`}>Spansh</a>
     </span>
   )
 }

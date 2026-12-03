@@ -1,5 +1,5 @@
 import type {
-  CommanderState, FeedItem, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, ShipModule, StoredModule, Vec3
+  CommanderState, FeedItem, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
 } from '../../shared/types'
 import { MATERIAL_CAP, cleanSymbol, commodityName, materialInfo, microName, moduleName, shipName } from '../../shared/names'
 import { rankName, RANK_LABELS } from '../../shared/ranks'
@@ -25,6 +25,7 @@ export function createState(): CommanderState {
     storedModules: [],
     engineers: {},
     missions: {},
+    stations: {},
     materials: { Raw: {}, Manufactured: {}, Encoded: {} },
     materialLabels: {},
     cargo: { items: [], count: 0 },
@@ -126,6 +127,36 @@ function applyMissionsSnapshot(s: CommanderState, e: JEvent) {
     }
   }
   for (const k of Object.keys(s.missions)) if (!seen.has(k)) delete s.missions[k]
+}
+
+function largestPad(p: unknown): Station['pad'] {
+  if (!p || typeof p !== 'object') return undefined
+  const pads = p as Record<string, unknown>
+  const n = (k: string) => typeof pads[k] === 'number' && (pads[k] as number) > 0
+  return n('Large') ? 'L' : n('Medium') ? 'M' : n('Small') ? 'S' : undefined
+}
+
+function recordDock(s: CommanderState, e: JEvent) {
+  if (typeof e.MarketID !== 'number') return
+  const k = String(e.MarketID)
+  const prev = s.stations[k]
+  const name = str(e.StationName_Localised) ?? str(e.StationName) ?? prev?.name ?? `Market ${k}`
+  s.stations[k] = {
+    marketId: e.MarketID,
+    name,
+    type: str(e.StationType) ?? prev?.type,
+    system: str(e.StarSystem) ?? prev?.system,
+    faction: str(e.StationFaction?.Name) ?? prev?.faction,
+    economy: str(e.StationEconomy_Localised) ?? prev?.economy,
+    government: str(e.StationGovernment_Localised) ?? prev?.government,
+    allegiance: str(e.StationAllegiance) ?? prev?.allegiance,
+    services: Array.isArray(e.StationServices) ? e.StationServices.filter((x: unknown): x is string => typeof x === 'string') : prev?.services ?? [],
+    distanceLs: typeof e.DistFromStarLS === 'number' ? e.DistFromStarLS : prev?.distanceLs,
+    pad: largestPad(e.LandingPads) ?? prev?.pad,
+    firstDocked: prev?.firstDocked ?? e.timestamp,
+    lastDocked: e.timestamp,
+    docks: (prev?.docks ?? 0) + 1
+  }
 }
 
 function readEng(raw: JEvent | undefined): ModuleEng | undefined {
@@ -310,6 +341,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       L.station = e.StationName
       L.stationType = e.StationType
       L.marketId = e.MarketID
+      recordDock(s, e)
       feed(s, e, 'travel', `Docked at ${e.StationName}`)
       break
     case 'Undocked':

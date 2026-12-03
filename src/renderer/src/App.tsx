@@ -9,11 +9,13 @@ import Engineers from './views/Engineers'
 import Inventory from './views/Inventory'
 import Career from './views/Career'
 import Missions from './views/Missions'
+import Stations from './views/Stations'
 import { keyLabel, useNow, useOverlayState } from './hooks'
 
 const TABS: [string, string][] = [
   ['hud', 'Live HUD'],
   ['missions', 'Missions'],
+  ['stations', 'Stations'],
   ['ranks', 'Ranks'],
   ['fleet', 'Fleet'],
   ['engineers', 'Engineers'],
@@ -77,6 +79,7 @@ export default function App() {
   let view
   if (hash.startsWith('ship-')) view = <ShipDetail s={s} id={hash.slice(5)} />
   else if (tab === 'missions') view = <Missions s={s} now={now} />
+  else if (tab === 'stations') view = <Stations s={s} now={now} />
   else if (tab === 'ranks') view = <Ranks s={s} />
   else if (tab === 'fleet') view = <Fleet s={s} />
   else if (tab === 'engineers') view = <Engineers s={s} />

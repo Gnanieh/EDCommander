@@ -204,6 +204,25 @@ export interface Mission {
   kills?: { count?: number; target?: string; targetType?: string; faction?: string }
 }
 
+/** One record per station you have docked at, keyed by MarketID. */
+export interface Station {
+  marketId: number
+  name: string
+  type?: string
+  system?: string
+  faction?: string
+  economy?: string
+  government?: string
+  allegiance?: string
+  services: string[]
+  distanceLs?: number
+  /** Largest landing pad available: 'L', 'M' or 'S'. */
+  pad?: 'L' | 'M' | 'S'
+  firstDocked: string
+  lastDocked: string
+  docks: number
+}
+
 export interface CommanderState {
   commander: {
     name?: string
@@ -229,6 +248,7 @@ export interface CommanderState {
   storedModulesAt?: string
   engineers: Record<string, Engineer>
   missions: Record<string, Mission>
+  stations: Record<string, Station>
   materials: Record<MaterialType, Record<string, number>>
   materialLabels: Record<string, string>
   cargo: { items: InvItem[]; count: number; at?: string }
