@@ -12,6 +12,7 @@ It's fully offline. It makes no API calls and needs no account or key; everythin
 | **Ranks** | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
 | **Fleet** | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked |
+| **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules |
 | **Career** | Earnings by activity, logbook totals and a top-down map of the systems you've visited |
@@ -104,21 +105,23 @@ It doesn't commit or tag; review the diff and commit it yourself.
 - **`src/main/journal/service.ts`** replays every `Journal.*.log` in order at start-up, then tails the newest journal and polls the companion JSON files, pushing throttled snapshots to the window.
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
+- **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
 - **`src/shared`** holds the state types, rank tables, Status.json flag decoding and the name lookups.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
 
 ## Roadmap
 
-1. Stations: market, outfitting and shipyard for the docked station, visited-stations history, lookups via Spansh or EDSM
-2. Inara and EDSM sync, with API keys kept in the OS keychain
-3. Cached replay state for fast start-up with years of journals
+1. Inara and EDSM sync, with API keys kept in the OS keychain
+2. Cached replay state for fast start-up with years of journals
+
+Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them.
 
 ## Changelog
 
 ### Unreleased
 
-_Nothing yet._
+- Stations view: history of every station you've docked at, with services, dock counts and Inara/Spansh links for each station and system; the HUD location panel links the current system too
 
 ### 0.2.0 (2026-12-03)
 

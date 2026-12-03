@@ -1,7 +1,7 @@
 import type { CommanderState, Vec3 } from '@shared/types'
 import { shipName } from '@shared/names'
 import { FLAG, FLAG2, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
-import { Bar, Empty, Fig, Panel } from '../components/ui'
+import { Bar, Empty, ExtLinks, Fig, Panel } from '../components/ui'
 import { ago, clock, credits, num, pct } from '../format'
 
 const dist = (a?: Vec3, b?: Vec3) => (a && b ? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) : 0)
@@ -60,6 +60,7 @@ export default function Hud({ s, now }: { s: CommanderState; now: number }) {
       <Panel className="loc" title={<span className="tag big">{mode}</span>} aside={<span className="dim sm">Updated {ago(st?.timestamp ?? s.lastEventAt, now)}</span>}>
         <h2 className="sys">{L.system ?? 'Unknown system'}</h2>
         <p className="where">{where}{st?.destination && fresh ? <> · Target: <b>{st.destination}</b></> : null}</p>
+        <ExtLinks name={L.system} kind="system" />
         {chips.length ? <div className="chips">{chips.map((c) => <span key={c.label} className={`chip ${c.tone}`}>{c.label}</span>)}</div> : null}
         <dl className="ro facts">
           {facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

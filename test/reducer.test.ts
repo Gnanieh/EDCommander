@@ -113,6 +113,46 @@ describe('reducer', () => {
     expect(s.missions).toEqual({})
   })
 
+  it('records a station on first dock', () => {
+    const s = createState()
+    applyEvent(s, ev('Docked', {
+      StationName: 'Ray Gateway', StationType: 'Coriolis', StarSystem: 'Diaguandri', MarketID: 3223343616,
+      StationFaction: { Name: 'Diaguandri Interstellar' }, StationEconomy_Localised: 'High Tech', StationGovernment_Localised: 'Corporate',
+      StationAllegiance: 'Independent', StationServices: ['dock', 'commodities', 'outfitting', 'shipyard'], DistFromStarLS: 528.9,
+      LandingPads: { Small: 4, Medium: 4, Large: 2 }
+    }))
+    expect(s.stations['3223343616']).toEqual({
+      marketId: 3223343616, name: 'Ray Gateway', type: 'Coriolis', system: 'Diaguandri', faction: 'Diaguandri Interstellar',
+      economy: 'High Tech', government: 'Corporate', allegiance: 'Independent', services: ['dock', 'commodities', 'outfitting', 'shipyard'],
+      distanceLs: 528.9, pad: 'L', firstDocked: '2026-12-01T10:00:00Z', lastDocked: '2026-12-01T10:00:00Z', docks: 1
+    })
+  })
+
+  it('updates last docked and the count on a repeat dock', () => {
+    const s = createState()
+    const dock = { StationName: 'Ray Gateway', StationType: 'Coriolis', StarSystem: 'Diaguandri', MarketID: 1, StationServices: ['dock'] }
+    applyEvent(s, ev('Docked', dock))
+    applyEvent(s, ev('Undocked', { StationName: 'Ray Gateway', MarketID: 1 }))
+    applyEvent(s, { ...ev('Docked', { ...dock, StationServices: ['dock', 'shipyard'] }), timestamp: '2026-12-02T08:30:00Z' })
+    const st = s.stations['1']
+    expect(st.docks).toBe(2)
+    expect(st.firstDocked).toBe('2026-12-01T10:00:00Z')
+    expect(st.lastDocked).toBe('2026-12-02T08:30:00Z')
+    expect(st.services).toEqual(['dock', 'shipyard'])
+    expect(Object.keys(s.stations)).toEqual(['1'])
+  })
+
+  it('keeps a station with missing optional fields', () => {
+    const s = createState()
+    applyEvent(s, ev('Docked', { StationName: 'X7Z-B2K', MarketID: 3700000000 }))
+    expect(s.stations['3700000000']).toMatchObject({ name: 'X7Z-B2K', services: [], docks: 1 })
+    expect(s.stations['3700000000'].system).toBeUndefined()
+    expect(s.stations['3700000000'].pad).toBeUndefined()
+    // No MarketID: nothing to key on, so nothing is recorded.
+    applyEvent(s, ev('Docked', { StationName: 'Nowhere' }))
+    expect(Object.keys(s.stations)).toEqual(['3700000000'])
+  })
+
   it('names modules and blueprints', () => {
     expect(moduleName('hpt_railgun_fixed_medium')).toBe('Rail Gun (fixed, medium)')
     expect(moduleName('$int_hyperdrive_size5_class5_name;')).toBe('5A Frame Shift Drive')

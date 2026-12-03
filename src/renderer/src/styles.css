@@ -258,10 +258,23 @@ table.missions .fig { font: 700 18px Rajdhani, sans-serif; }
 table.missions .soon { color: var(--or); font-weight: 600; }
 .chip.tiny.nom { margin-left: 0; }
 
+/* stations */
+.ext { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.ext a { color: var(--or); font-size: 14px; text-decoration: underline; text-decoration-color: var(--or2); text-underline-offset: 3px; }
+.ext a::after { content: ' \2197'; font-size: 0.85em; }
+.ext a:hover { text-decoration-color: var(--or); }
+.ext.sm a { font-size: 13px; }
+.stn-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.stn-links { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: baseline; margin-top: 12px; }
+table.stations td { vertical-align: top; }
+table.stations .fig { font: 700 18px Rajdhani, sans-serif; }
+.loc .ext { margin-top: 8px; }
+
 @media (max-width: 1000px) {
   .grid3 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
+  .stn-top { grid-template-columns: minmax(0, 1fr); }
   .hud { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'loc' 'shipp' 'route' 'sess' 'feed'; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
   .mod { grid-template-columns: 6.5em minmax(0, 1fr) 3em; }
