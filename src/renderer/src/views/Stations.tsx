@@ -62,6 +62,7 @@ export function serviceLabels(list: string[]): string[] {
 }
 
 const PAD: Record<string, string> = { L: 'Large', M: 'Medium', S: 'Small' }
+const PAGE = 15
 const times = (n: number) => `${num(n)} time${n === 1 ? '' : 's'}`
 
 function heading(list: Station[]): string {
@@ -76,6 +77,7 @@ function heading(list: Station[]): string {
 
 export default function Stations({ s, now }: { s: CommanderState; now: number }) {
   const [q, setQ] = useState('')
+  const [page, setPage] = useState(0)
   const list = Object.values(s.stations).sort((a, b) => Date.parse(b.lastDocked) - Date.parse(a.lastDocked))
   if (!list.length) {
     return (
@@ -92,6 +94,9 @@ export default function Stations({ s, now }: { s: CommanderState; now: number })
   const rest = list.filter((x) => x !== cur)
   const t = q.trim().toLowerCase()
   const shown = rest.filter((x) => !t || [x.name, x.system, x.faction, x.economy, stationType(x.type)].some((v) => v?.toLowerCase().includes(t)))
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE))
+  const pg = Math.min(page, pages - 1)
+  const visible = shown.slice(pg * PAGE, pg * PAGE + PAGE)
   const systems = new Set(list.map((x) => x.system).filter(Boolean)).size
   const docks = list.reduce((a, x) => a + x.docks, 0)
   const chips = serviceLabels(cur.services)
@@ -139,7 +144,7 @@ export default function Stations({ s, now }: { s: CommanderState; now: number })
             <h3>Earlier stations</h3>
             <label className="search">
               Filter by station, system, faction or type
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter stations" autoComplete="off" />
+              <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(0) }} placeholder="Filter stations" autoComplete="off" />
             </label>
           </div>
           <Panel className="scroll">
@@ -147,7 +152,7 @@ export default function Stations({ s, now }: { s: CommanderState; now: number })
               <table className="stations">
                 <thead><tr><th>Station</th><th>System</th><th>Last docked</th><th className="r">Docks</th><th className="r">From star</th><th>Pad</th></tr></thead>
                 <tbody>
-                  {shown.map((x) => (
+                  {visible.map((x) => (
                     <tr key={x.marketId}>
                       <td>
                         <b>{x.name}</b>
@@ -167,6 +172,13 @@ export default function Stations({ s, now }: { s: CommanderState; now: number })
               </table>
             ) : <Empty>No station matches “{q}”.</Empty>}
           </Panel>
+          {pages > 1 ? (
+            <nav className="pager" aria-label="Station pages">
+              <button className="btn sm" onClick={() => setPage(pg - 1)} disabled={pg === 0}>Newer</button>
+              <span className="dim sm">Page {pg + 1} of {pages} · {num(shown.length)} stations</span>
+              <button className="btn sm" onClick={() => setPage(pg + 1)} disabled={pg >= pages - 1}>Older</button>
+            </nav>
+          ) : null}
         </>
       ) : null}
       <p className="cap">Built from the Docked events in your journals. Market prices, outfitting and shipyard stock live on Inara and Spansh; the links open there in your browser.</p>

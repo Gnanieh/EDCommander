@@ -12,7 +12,7 @@ It's fully offline. It makes no API calls and needs no account or key; everythin
 | **Ranks** | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
 | **Fleet** | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked |
-| **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
+| **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules |
 | **Career** | Earnings by activity, logbook totals and a top-down map of the systems you've visited |
