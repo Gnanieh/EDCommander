@@ -269,6 +269,8 @@ table.missions .soon { color: var(--or); font-weight: 600; }
 table.stations td { vertical-align: top; }
 table.stations .fig { font: 700 18px Rajdhani, sans-serif; }
 .loc .ext { margin-top: 8px; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.btn:disabled { opacity: 0.4; cursor: default; border-color: var(--line); }
 
 @media (max-width: 1000px) {
   .grid3 { grid-template-columns: minmax(0, 1fr); }
