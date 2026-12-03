@@ -4,3 +4,4 @@ dist/
 *.log
 !test/fixtures/*.log
 .DS_Store
+CLAUDE.md

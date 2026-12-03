@@ -2,7 +2,7 @@
 
 A desktop companion for Elite Dangerous. It reads the journal files the game writes on your PC and turns them into a live, navigable commander panel: HUD, ranks, fleet loadouts, engineers, inventory and career stats.
 
-v0.1 is fully offline. It makes no API calls and needs no account or key; everything comes from the files in your journal folder.
+It's fully offline. It makes no API calls and needs no account or key; everything comes from the files in your journal folder.
 
 ## What it shows
 
@@ -17,6 +17,19 @@ v0.1 is fully offline. It makes no API calls and needs no account or key; everyt
 | **Career** | Earnings by activity, logbook totals and a top-down map of the systems you've visited |
 
 While the game is running, the panel updates live as the game writes to the journal, `Status.json`, `Cargo.json`, `ShipLocker.json`, `Backpack.json` and `NavRoute.json`.
+
+### In-game overlay
+
+A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked) and the mission that expires soonest. It's click-through, so it never takes the mouse or focus from the game.
+
+| Shortcut | Does |
+| --- | --- |
+| `Ctrl+Shift+O` | Show or hide the overlay |
+| `Ctrl+Shift+M` | Unlock it to move, resize and fade it; press again to lock it in place |
+
+The **Show overlay** and **Move overlay** buttons in the panel do the same. If another program already uses a shortcut, the app falls back to `Ctrl+Alt+Shift+O` / `M`; hover the buttons to see which one is active. Position, size and opacity are remembered.
+
+The overlay works when the game runs in **borderless** or **windowed** mode. Nothing can draw over exclusive fullscreen.
 
 ## Install and run
 
@@ -57,6 +70,7 @@ If your journals live elsewhere, use **Change folder** at the bottom of any view
 | `npm run typecheck` | TypeScript checks for main/preload/shared/tests and the renderer |
 | `npm run build` | Production build to `out/` |
 | `npm run dist` | Installer and portable exe to `dist/` |
+| `npm run release -- <patch\|minor\|major>` | Checks, version bump, changelog and installer in one go (see below) |
 | `npm run icon` | Re-render `resources/icon.ico` and `icon.png` from `resources/icon.svg` |
 | `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs) |
 
@@ -66,12 +80,30 @@ To have the tests also replay your own journal folder end to end:
 $env:ED_JOURNAL_DIR = "$env:USERPROFILE\Saved Games\Frontier Developments\Elite Dangerous"; npm test
 ```
 
+### Releasing
+
+Every finished change gets a line under **Unreleased** in the [changelog](#changelog) below. When it's time to ship:
+
+```powershell
+npm run release -- minor
+```
+
+Use `patch` for fixes and small changes, `minor` for new features, `major` for breaking changes. The script:
+
+1. stops if **Unreleased** is empty
+2. runs typecheck and tests (set `$env:ED_JOURNAL_DIR` first to include the real-journal replay)
+3. bumps the version in `package.json` and `package-lock.json`
+4. moves the **Unreleased** lines under a new `### <version> (<date>)` heading
+5. clears `dist/` and builds the installer and portable exe for the new version
+
+It doesn't commit or tag; review the diff and commit it yourself.
+
 ### How it fits together
 
 - **`src/main/journal/reducer.ts`** is a pure state machine: `applyEvent(state, event)` folds journal events into one `CommanderState`. It has no Electron or file-system imports, so it's easy to test and reuse.
 - **`src/main/journal/service.ts`** replays every `Journal.*.log` in order at start-up, then tails the newest journal and polls the companion JSON files, pushing throttled snapshots to the window.
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off.
-- **`src/renderer`** is a React app with one file per view under `views/`.
+- **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **`src/shared`** holds the state types, rank tables, Status.json flag decoding and the name lookups.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
@@ -80,8 +112,27 @@ Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdh
 
 1. Stations: market, outfitting and shipyard for the docked station, visited-stations history, lookups via Spansh or EDSM
 2. Inara and EDSM sync, with API keys kept in the OS keychain
-3. Always-on-top, click-through HUD overlay
-4. Cached replay state for fast start-up with years of journals
+3. Cached replay state for fast start-up with years of journals
+
+## Changelog
+
+### Unreleased
+
+_Nothing yet._
+
+### 0.2.0 (2026-12-03)
+
+- Missions view: active missions sorted by time left, with reward and destination, and missions for your current system marked
+- In-game HUD overlay: click-through, always on top, with shortcuts to show, move, resize and fade it
+- App icon, and an installer that lets you choose the folder and adds Start menu and desktop shortcuts
+- Smaller package: React and fonts are bundled once instead of also being copied as modules
+- Build tools patched: `npm audit` reports no vulnerabilities
+- `npm run release` pipeline: checks, version bump, changelog and installer in one command
+
+### 0.1.0 (2026-12-02)
+
+- First version: live HUD, ranks, fleet and loadouts, engineers, inventory and career views, read from your local journals
+- `npm install` downloads the Electron runtime, so `npm run dev` works on a fresh clone
 
 ## Licence
 
