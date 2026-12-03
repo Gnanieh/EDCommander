@@ -121,6 +121,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.3.0 (2026-12-03)
+
 - Stations view: history of every station you've docked at, with services, dock counts and Inara/Spansh links for each station and system; the HUD location panel links the current system too
 
 ### 0.2.0 (2026-12-03)
