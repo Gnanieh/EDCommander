@@ -8,6 +8,7 @@ import { journalKey } from '../src/main/journal/folder'
 import { JournalService } from '../src/main/journal/service'
 import { moduleName, blueprintName } from '../src/shared/names'
 import { has, FLAG, modeLabel } from '../src/shared/status'
+import { unbankedTotals } from '../src/shared/unbanked'
 
 const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
 
@@ -153,6 +154,74 @@ describe('reducer', () => {
     expect(Object.keys(s.stations)).toEqual(['3700000000'])
   })
 
+  it('holds bounty vouchers and combat bonds until redeemed per faction', () => {
+    const s = createState()
+    applyEvent(s, ev('Bounty', { Rewards: [{ Faction: 'UPF', Reward: 1000 }, { Faction: 'Alliance', Reward: 500 }], TotalReward: 1500, Target: 'cobramkiii' }))
+    applyEvent(s, ev('Bounty', { Rewards: [{ Faction: 'UPF', Reward: 200 }], TotalReward: 200 }))
+    applyEvent(s, ev('FactionKillBond', { Reward: 30000, AwardingFaction: '$faction_Federation;', AwardingFaction_Localised: 'Federation', VictimFaction: 'Empire' }))
+    applyEvent(s, ev('CapShipBond', { Reward: 50000, AwardingFaction: 'Federation' }))
+    expect(s.unbanked.bounties).toEqual({ UPF: 1200, Alliance: 500 })
+    expect(s.unbanked.bonds).toEqual({ Federation: 80000 })
+    applyEvent(s, ev('RedeemVoucher', { Type: 'bounty', Amount: 1200, Factions: [{ Faction: 'UPF', Amount: 1200 }] }))
+    expect(s.unbanked.bounties).toEqual({ Alliance: 500 })
+    applyEvent(s, ev('RedeemVoucher', { Type: 'CombatBond', Amount: 80000, Faction: 'Federation' }))
+    expect(s.unbanked.bonds).toEqual({})
+    // Interstellar Factors pays out with a broker cut: the vouchers are still gone.
+    applyEvent(s, ev('RedeemVoucher', { Type: 'bounty', Amount: 375, Factions: [{ Faction: 'Alliance', Amount: 375 }], BrokerPercentage: 25 }))
+    expect(unbankedTotals(s.unbanked).total).toBe(0)
+  })
+
+  it('tracks unsold exploration data by system and learns the payout per system', () => {
+    const s = createState()
+    const scan = (sys: string, id: number, rest: Record<string, unknown> = {}) => applyEvent(s, ev('Scan', { ScanType: 'Detailed', StarSystem: sys, BodyName: `${sys} ${id}`, BodyID: id, ...rest }))
+    scan('A', 0, { WasDiscovered: false })
+    scan('A', 1)
+    scan('A', 1) // a rescan isn't new data
+    scan('B', 0, { ScanType: 'AutoScan', WasDiscovered: true })
+    scan('C', 0, { ScanType: 'NavBeaconDetail' })
+    let t = unbankedTotals(s.unbanked)
+    expect([t.systems, t.bodies, t.firstDiscoveries]).toEqual([2, 3, 1])
+    expect(t.exploration).toBeUndefined() // no sales yet to estimate from
+    applyEvent(s, ev('MultiSellExplorationData', { Discovered: [{ SystemName: 'A', NumBodies: 2 }], BaseValue: 9000, Bonus: 1000, TotalEarnings: 10000 }))
+    expect(Object.keys(s.unbanked.exploration)).toEqual(['B'])
+    t = unbankedTotals(s.unbanked)
+    expect(t.perSystem).toBe(10000)
+    expect(t.exploration).toBe(10000)
+    applyEvent(s, ev('SellExplorationData', { Systems: ['B'], Discovered: [], BaseValue: 2000, Bonus: 0, TotalEarnings: 2000 }))
+    expect(s.unbanked.exploration).toEqual({})
+    expect(s.unbanked.explorationSold).toEqual({ systems: 2, credits: 12000 })
+  })
+
+  it('counts analysed organic samples and prices them from past sales', () => {
+    const s = createState()
+    const analyse = (species: string, name: string) => applyEvent(s, ev('ScanOrganic', { ScanType: 'Analyse', Genus: '$Codex_Ent_Bacterial_Genus_Name;', Species: species, Species_Localised: name, SystemAddress: 1, Body: 2 }))
+    applyEvent(s, ev('ScanOrganic', { ScanType: 'Log', Species: '$Codex_Ent_Bacterial_12_Name;' }))
+    analyse('$Codex_Ent_Bacterial_12_Name;', 'Bacterium Cerbrus')
+    analyse('$Codex_Ent_Stratum_02_Name;', 'Stratum Paleas')
+    expect(s.unbanked.organic.map((x) => x.name)).toEqual(['Bacterium Cerbrus', 'Stratum Paleas'])
+    applyEvent(s, ev('SellOrganicData', { MarketID: 1, BioData: [{ Species: '$Codex_Ent_Bacterial_12_Name;', Value: 1689800, Bonus: 0 }] }))
+    expect(s.unbanked.organic.map((x) => x.name)).toEqual(['Stratum Paleas'])
+    expect(s.session.exploration).toBe(1689800)
+    analyse('$Codex_Ent_Bacterial_12_Name;', 'Bacterium Cerbrus')
+    const t = unbankedTotals(s.unbanked)
+    expect([t.samples, t.organic, t.organicUnpriced]).toEqual([2, 1689800, 1])
+  })
+
+  it('loses everything unbanked when the ship is destroyed, but keeps what it learned', () => {
+    const s = createState()
+    applyEvent(s, ev('Bounty', { Rewards: [{ Faction: 'UPF', Reward: 1000 }], TotalReward: 1000 }))
+    applyEvent(s, ev('Scan', { ScanType: 'AutoScan', StarSystem: 'A', BodyID: 0 }))
+    applyEvent(s, ev('MultiSellExplorationData', { Discovered: [{ SystemName: 'A', NumBodies: 1 }], TotalEarnings: 5000 }))
+    applyEvent(s, ev('Scan', { ScanType: 'AutoScan', StarSystem: 'B', BodyID: 0 }))
+    applyEvent(s, ev('ScanOrganic', { ScanType: 'Analyse', Species: 'x', Species_Localised: 'X' }))
+    applyEvent(s, ev('Died', { KillerName: 'Pirate' }))
+    expect(s.unbanked.bounties).toEqual({})
+    expect(s.unbanked.exploration).toEqual({})
+    expect(s.unbanked.organic).toEqual([])
+    expect(s.unbanked.explorationSold).toEqual({ systems: 1, credits: 5000 })
+    expect(s.feed[1].text).toBe('Lost 1,000 cr in vouchers, data from 1 system, 1 organic sample')
+  })
+
   it('names modules and blueprints', () => {
     expect(moduleName('hpt_railgun_fixed_medium')).toBe('Rail Gun (fixed, medium)')
     expect(moduleName('$int_hyperdrive_size5_class5_name;')).toBe('5A Frame Shift Drive')
@@ -185,7 +254,8 @@ describe.skipIf(!existsSync(REAL))('real journals', () => {
       ranks: s.ranks, materials: Object.fromEntries(Object.entries(s.materials).map(([k, v]) => [k, Object.values(v).reduce((a, b) => a + b, 0)])),
       cargo: s.cargo, locker: s.locker.consumables.length, stored: s.storedModules.length, systems: Object.keys(s.systems).length,
       location: s.location, feed: s.feed.slice(0, 5), session: s.session, events: s.eventsProcessed,
-      missions: Object.values(s.missions).map((m) => [m.id, m.name, m.state, m.system, m.expiry])
+      missions: Object.values(s.missions).map((m) => [m.id, m.name, m.state, m.system, m.expiry]),
+      unbanked: { ...unbankedTotals(s.unbanked), bounties: s.unbanked.bounties, bonds: s.unbanked.bonds, systems: Object.keys(s.unbanked.exploration) }
     }, null, 1))
   })
 

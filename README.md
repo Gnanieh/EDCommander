@@ -8,9 +8,10 @@ It's fully offline. It makes no API calls and needs no account or key; everythin
 
 | View | What's in it |
 | --- | --- |
-| **Live HUD** | Current ship, system and station facts, fuel, cargo, legal state, jump range, plotted route, this session's totals and an event log |
+| **Live HUD** | Current ship, system and station facts, fuel, cargo, legal state, jump range, plotted route, this session's totals, what you're carrying unbanked, and an event log |
 | **Ranks** | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
 | **Fleet** | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
+| **Unbanked** (on the HUD) | Bounty vouchers and combat bonds by faction, unsold exploration data (systems, bodies, first discoveries) and analysed organic samples, against your current rebuy. All of it is lost if the ship is destroyed. Exploration value is estimated from your own average payout per system, because the journal gives no value per body. Organic samples are priced from what Vista Genomics last paid you for that species |
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked |
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
@@ -21,7 +22,7 @@ While the game is running, the panel updates live as the game writes to the jour
 
 ### In-game overlay
 
-A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked) and the mission that expires soonest. It's click-through, so it never takes the mouse or focus from the game.
+A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked) the mission that expires soonest, and your unbanked total when you have one. It's click-through, so it never takes the mouse or focus from the game.
 
 | Shortcut | Does |
 | --- | --- |
@@ -122,6 +123,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 _Nothing yet._
+
+### 0.4.0 (2026-12-03)
+
+- Unbanked panel on the HUD: bounty vouchers, combat bonds, unsold exploration data and organic samples against your rebuy, plus a line on the overlay. A ship loss logs what was lost.
 
 ### 0.3.1 (2026-12-03)
 

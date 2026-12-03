@@ -1,5 +1,5 @@
 import type {
-  CommanderState, FeedItem, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
+  CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
 } from '../../shared/types'
 import { MATERIAL_CAP, cleanSymbol, commodityName, materialInfo, microName, moduleName, shipName } from '../../shared/names'
 import { rankName, RANK_LABELS } from '../../shared/ranks'
@@ -26,6 +26,7 @@ export function createState(): CommanderState {
     engineers: {},
     missions: {},
     stations: {},
+    unbanked: emptyUnbanked(),
     materials: { Raw: {}, Manufactured: {}, Encoded: {} },
     materialLabels: {},
     cargo: { items: [], count: 0 },
@@ -37,6 +38,45 @@ export function createState(): CommanderState {
     feed: [],
     session: newSession(),
     eventsProcessed: 0
+  }
+}
+
+const emptyUnbanked = (): Unbanked => ({ bounties: {}, bonds: {}, exploration: {}, organic: [], explorationSold: { systems: 0, credits: 0 }, organicPrices: {} })
+
+const factionName = (o: JEvent | undefined, key = 'Faction'): string => str(o?.[`${key}_Localised`]) ?? str(o?.[key]) ?? 'Unknown faction'
+
+function addVoucher(r: Record<string, number>, faction: string, v: unknown) {
+  if (typeof v === 'number' && v > 0) r[faction] = (r[faction] ?? 0) + v
+}
+
+/** Vouchers are redeemed per faction, all at once; an empty faction name redeems the lot. */
+function redeem(r: Record<string, number>, factions: string[]) {
+  for (const f of factions) {
+    if (!f) {
+      for (const k of Object.keys(r)) delete r[k]
+      return
+    }
+    delete r[f]
+  }
+}
+
+function recordScan(s: CommanderState, e: JEvent) {
+  // Nav beacon data is already public and isn't sold.
+  if (e.ScanType === 'NavBeaconDetail') return
+  const sys = str(e.StarSystem)
+  if (!sys || typeof e.BodyID !== 'number') return
+  const x = (s.unbanked.exploration[sys] ??= { bodies: [], firstDiscoveries: 0, since: e.timestamp })
+  if (x.bodies.includes(e.BodyID)) return
+  x.bodies.push(e.BodyID)
+  if (e.WasDiscovered === false) x.firstDiscoveries++
+}
+
+function sellExploration(s: CommanderState, systems: string[], credits: number) {
+  const u = s.unbanked
+  for (const n of systems) delete u.exploration[n]
+  if (systems.length && credits > 0) {
+    u.explorationSold.systems += systems.length
+    u.explorationSold.credits += credits
   }
 }
 
@@ -539,16 +579,25 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     case 'Bounty': {
       const v = e.TotalReward ?? e.Reward ?? 0
       s.session.bounties += v
+      if (Array.isArray(e.Rewards) && e.Rewards.length) for (const r of e.Rewards) addVoucher(s.unbanked.bounties, factionName(r), r?.Reward)
+      else addVoucher(s.unbanked.bounties, factionName(e), v)
       feed(s, e, 'combat', `Bounty ${cr(v)}${e.Target_Localised || e.Target ? ` · ${e.Target_Localised ?? shipName(e.Target)}` : ''}`)
       break
     }
     case 'FactionKillBond':
+    case 'CapShipBond':
       s.session.bonds += e.Reward ?? 0
+      addVoucher(s.unbanked.bonds, factionName(e, 'AwardingFaction'), e.Reward)
       feed(s, e, 'combat', `Combat bond ${cr(e.Reward ?? 0)} from ${e.AwardingFaction_Localised ?? e.AwardingFaction}`)
       break
-    case 'RedeemVoucher':
+    case 'RedeemVoucher': {
+      const type = String(e.Type ?? '').toLowerCase()
+      const factions: string[] = Array.isArray(e.Factions) ? e.Factions.map((f: JEvent) => String(f?.Faction ?? '')) : [String(e.Faction ?? '')]
+      if (type === 'bounty') redeem(s.unbanked.bounties, factions)
+      else if (type === 'combatbond') redeem(s.unbanked.bonds, factions)
       feed(s, e, 'money', `Redeemed ${e.Type} vouchers: ${cr(e.Amount ?? 0)}`)
       break
+    }
     case 'Missions':
       applyMissionsSnapshot(s, e)
       break
@@ -594,14 +643,24 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     }
     case 'SellExplorationData':
       s.session.exploration += e.TotalEarnings ?? (e.BaseValue ?? 0) + (e.Bonus ?? 0)
+      sellExploration(s, Array.isArray(e.Systems) ? e.Systems.map(String) : [], e.TotalEarnings ?? (e.BaseValue ?? 0) + (e.Bonus ?? 0))
       feed(s, e, 'money', `Sold exploration data: ${cr(e.TotalEarnings ?? 0)}`)
       break
     case 'MultiSellExplorationData':
       s.session.exploration += e.TotalEarnings ?? 0
+      sellExploration(s, Array.isArray(e.Discovered) ? e.Discovered.map((d: JEvent) => String(d?.SystemName ?? '')).filter(Boolean) : [], e.TotalEarnings ?? 0)
       feed(s, e, 'money', `Sold exploration data: ${cr(e.TotalEarnings ?? 0)}`)
       break
     case 'SellOrganicData': {
-      const v = (e.BioData ?? []).reduce((a: number, b: JEvent) => a + (b.Value ?? 0) + (b.Bonus ?? 0), 0)
+      const bio: JEvent[] = Array.isArray(e.BioData) ? e.BioData : []
+      const v = bio.reduce((a: number, b: JEvent) => a + (b.Value ?? 0) + (b.Bonus ?? 0), 0)
+      const u = s.unbanked
+      for (const b of bio) {
+        const sp = String(b?.Species ?? '')
+        if (typeof b?.Value === 'number') u.organicPrices[sp] = b.Value
+        const i = u.organic.findIndex((x) => x.species === sp)
+        if (i >= 0) u.organic.splice(i, 1)
+      }
       s.session.exploration += v
       feed(s, e, 'money', `Sold organic data: ${cr(v)}`)
       break
@@ -621,9 +680,27 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     case 'EscapeInterdiction':
       feed(s, e, 'travel', 'Escaped interdiction')
       break
-    case 'Died':
+    case 'Scan':
+      recordScan(s, e)
+      break
+    case 'ScanOrganic':
+      // Log and Sample are the first two of three samples; Analyse completes it.
+      if (e.ScanType === 'Analyse' && e.Species) {
+        s.unbanked.organic.push({ species: String(e.Species), name: str(e.Species_Localised) ?? str(e.Genus_Localised) ?? 'Unknown species', at: e.timestamp })
+      }
+      break
+    case 'Died': {
+      const u = s.unbanked
+      const lost = Object.values(u.bounties).reduce((a, b) => a + b, 0) + Object.values(u.bonds).reduce((a, b) => a + b, 0)
+      const systems = Object.keys(u.exploration).length
+      if (lost || systems || u.organic.length) {
+        const parts = [lost ? `${cr(lost)} in vouchers` : '', systems ? `data from ${systems} system${systems === 1 ? '' : 's'}` : '', u.organic.length ? `${u.organic.length} organic sample${u.organic.length === 1 ? '' : 's'}` : ''].filter(Boolean)
+        feed(s, e, 'alert', `Lost ${parts.join(', ')}`)
+      }
+      s.unbanked = { ...emptyUnbanked(), explorationSold: u.explorationSold, organicPrices: u.organicPrices }
       feed(s, e, 'alert', `Ship destroyed${e.KillerName_Localised || e.KillerName ? ` by ${e.KillerName_Localised ?? e.KillerName}` : ''}`)
       break
+    }
     case 'Resurrect':
       feed(s, e, 'money', `Rebuy paid: ${cr(e.Cost ?? 0)}`)
       break

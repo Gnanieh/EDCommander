@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import type { CommanderState, OverlayState, Snapshot } from '@shared/types'
 import { FLAG, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
+import { unbankedTotals } from '@shared/unbanked'
 import { Bar } from '../components/ui'
-import { num, pct, timeLeft } from '../format'
+import { credits, num, pct, timeLeft } from '../format'
 import { keyLabel, useNow, useOverlayState } from '../hooks'
 
 /** Root of the `#overlay` window: no header or nav, transparent page. */
@@ -57,6 +58,8 @@ function OverlayHud({ s, now }: { s: CommanderState; now: number }) {
   const cargo = st.cargo ?? s.cargo.count
   const legal = st.legalState ? st.legalState.replace(/([a-z])([A-Z])/g, '$1 $2') : undefined
 
+  const unb = unbankedTotals(s.unbanked)
+  const atRisk = !!cur?.rebuy && unb.total > cur.rebuy
   const next = s.navRoute[0]
   const scoop = next ? SCOOPABLE.has(next.starClass?.[0]) : false
 
@@ -115,6 +118,15 @@ function OverlayHud({ s, now }: { s: CommanderState; now: number }) {
             ) : <span className="dim">None active</span>}
           </dd>
         </div>
+        {unb.total ? (
+          <div>
+            <dt>Unbanked</dt>
+            <dd>
+              <span className={atRisk ? 'warn' : ''}>{credits(unb.total)}</span>
+              {cur?.rebuy ? <span className="dim"> · rebuy {credits(cur.rebuy)}</span> : null}
+            </dd>
+          </div>
+        ) : null}
       </dl>
     </section>
   )

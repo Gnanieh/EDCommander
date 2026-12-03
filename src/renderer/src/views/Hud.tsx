@@ -1,6 +1,7 @@
 import type { CommanderState, Vec3 } from '@shared/types'
 import { shipName } from '@shared/names'
 import { FLAG, FLAG2, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
+import { unbankedTotals } from '@shared/unbanked'
 import { Bar, Empty, ExtLinks, Fig, Panel } from '../components/ui'
 import { ago, clock, credits, num, pct } from '../format'
 
@@ -131,6 +132,8 @@ export default function Hud({ s, now }: { s: CommanderState; now: number }) {
         </div>
       </Panel>
 
+      <UnbankedPanel s={s} rebuy={cur?.rebuy} />
+
       <Panel className="feed" title="Event log" aside={<span className="dim sm">Newest first</span>}>
         {s.feed.length ? (
           <ul className="feedl">
@@ -155,5 +158,49 @@ function Gauge({ label, value, text, tone }: { label: string; value: number; tex
       <div className="gl"><span>{label}</span><b>{text}</b></div>
       <Bar value={value} tone={tone} label={label} />
     </div>
+  )
+}
+
+const plural = (n: number, w: string, many = `${w}s`) => `${num(n)} ${n === 1 ? w : many}`
+
+function UnbankedPanel({ s, rebuy }: { s: CommanderState; rebuy?: number }) {
+  const t = unbankedTotals(s.unbanked)
+  const factions = (r: Record<string, number>) => Object.keys(r).length
+  const rows: [string, string, string?][] = []
+  if (t.bounties) rows.push(['Bounty vouchers', credits(t.bounties), plural(factions(s.unbanked.bounties), 'faction')])
+  if (t.bonds) rows.push(['Combat bonds', credits(t.bonds), plural(factions(s.unbanked.bonds), 'faction')])
+  if (t.systems) {
+    const what = `${plural(t.systems, 'system')}, ${plural(t.bodies, 'body', 'bodies')}${t.firstDiscoveries ? `, ${num(t.firstDiscoveries)} first discovered` : ''}`
+    rows.push(['Exploration data', t.exploration != null ? `≈ ${credits(t.exploration)}` : 'Value unknown', what])
+  }
+  if (t.samples) {
+    const known = t.samples - t.organicUnpriced
+    const value = known ? credits(t.organic) + (t.organicUnpriced ? ' +' : '') : 'Value unknown'
+    rows.push(['Organic samples', value, `${plural(t.samples, 'sample')}${t.organicUnpriced ? `, ${num(t.organicUnpriced)} never sold before` : ''}`])
+  }
+  const over = rebuy != null && rebuy > 0 && t.total > rebuy
+  const heading = !t.total
+    ? rows.length ? 'Unsold data, value not known yet' : 'Nothing unbanked'
+    : rebuy
+      ? `You're carrying ${credits(t.total)} unbanked, ${over ? 'more than' : `${Math.round((t.total / rebuy) * 100)}% of`} your ${credits(rebuy)} rebuy`
+      : `You're carrying ${credits(t.total)} unbanked`
+  return (
+    <Panel className="unb" title="Unbanked" aside={t.total ? <span className={`tag${over ? ' warn' : ''}`}>{credits(t.total)}</span> : null}>
+      <p className={`unb-h${over ? ' warn' : ''}`}>{heading}</p>
+      {rows.length ? (
+        <dl className="ro">
+          {rows.map(([k, v, sub]) => <div key={k}><dt>{k}</dt><dd>{v}{sub ? <span className="dim sm"> · {sub}</span> : null}</dd></div>)}
+        </dl>
+      ) : (
+        <Empty>Bounty vouchers, combat bonds, unsold exploration data and organic samples show here until you cash them in. All of it is lost if your ship is destroyed.</Empty>
+      )}
+      {t.systems ? (
+        <p className="dim sm unb-note">
+          {t.perSystem != null
+            ? `Exploration is estimated at your average of ${credits(Math.round(t.perSystem))} per system over ${plural(s.unbanked.explorationSold.systems, 'system')} sold. The journal doesn't give a value per body.`
+            : "Exploration value shows once you've sold some data: it's estimated from your own payouts."}
+        </p>
+      ) : null}
+    </Panel>
   )
 }

@@ -134,12 +134,17 @@ tr.muted td { color: var(--dim); }
 .inline-bar { display: grid; grid-template-columns: minmax(0, 1fr) 3em; gap: 10px; align-items: center; }
 
 /* HUD */
-.hud { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-areas: 'loc shipp' 'route sess' 'feed feed'; gap: 16px; align-items: start; }
+.hud { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-areas: 'loc shipp' 'route sess' 'route unb' 'feed feed'; gap: 16px; align-items: start; }
 .loc { grid-area: loc; align-self: stretch; }
 .shipp { grid-area: shipp; align-self: stretch; }
 .route { grid-area: route; align-self: stretch; }
 .sess { grid-area: sess; align-self: stretch; }
 .feed { grid-area: feed; }
+.unb { grid-area: unb; }
+.unb-h { margin: 0 0 10px; font: 600 18px Rajdhani, sans-serif; }
+.unb-h.warn { color: var(--bad); }
+.tag.warn { color: var(--bad); border-color: var(--bad); }
+.unb-note { margin: 10px 0 0; }
 .sys { font-size: clamp(36px, 5vw, 56px); color: var(--ink); margin-top: 4px; overflow-wrap: anywhere; }
 .where { margin: 6px 0 0; color: var(--dim); font-size: 17px; }
 .where b { color: var(--ink); font-weight: 500; }
@@ -277,7 +282,7 @@ table.stations .fig { font: 700 18px Rajdhani, sans-serif; }
 }
 @media (max-width: 900px) {
   .stn-top { grid-template-columns: minmax(0, 1fr); }
-  .hud { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'loc' 'shipp' 'route' 'sess' 'feed'; }
+  .hud { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'loc' 'shipp' 'route' 'sess' 'unb' 'feed'; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
   .mod { grid-template-columns: 6.5em minmax(0, 1fr) 3em; }
   .mod .eng, .mod .none { grid-column: 2 / 4; }

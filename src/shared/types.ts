@@ -223,6 +223,40 @@ export interface Station {
   docks: number
 }
 
+/** Exploration data scanned in one system and not sold yet. */
+export interface UnsoldSystem {
+  /** BodyIDs scanned (nav beacon data excluded: it can't be sold). */
+  bodies: number[]
+  /** Bodies nobody had discovered before you. */
+  firstDiscoveries: number
+  since: string
+}
+
+/** An exobiology sample analysed and not sold yet. */
+export interface OrganicSample {
+  species: string
+  name: string
+  at: string
+}
+
+/**
+ * Earnings you're carrying but haven't cashed in: lost if the ship is destroyed.
+ * Persists across logins; cleared by selling/redeeming, or by `Died`.
+ */
+export interface Unbanked {
+  /** Bounty vouchers, by faction. */
+  bounties: Record<string, number>
+  /** Combat bonds, by awarding faction. */
+  bonds: Record<string, number>
+  /** Unsold cartographic data, by system name. */
+  exploration: Record<string, UnsoldSystem>
+  organic: OrganicSample[]
+  /** Running totals of your own data sales, for the per-system estimate. The journal gives no per-body value. */
+  explorationSold: { systems: number; credits: number }
+  /** Vista Genomics price last paid per species symbol (bonus excluded), learned from your sales. */
+  organicPrices: Record<string, number>
+}
+
 export interface CommanderState {
   commander: {
     name?: string
@@ -249,6 +283,7 @@ export interface CommanderState {
   engineers: Record<string, Engineer>
   missions: Record<string, Mission>
   stations: Record<string, Station>
+  unbanked: Unbanked
   materials: Record<MaterialType, Record<string, number>>
   materialLabels: Record<string, string>
   cargo: { items: InvItem[]; count: number; at?: string }
