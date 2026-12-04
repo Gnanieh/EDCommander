@@ -222,6 +222,23 @@ describe('reducer', () => {
     expect(s.feed[1].text).toBe('Lost 1,000 cr in vouchers, data from 1 system, 1 organic sample')
   })
 
+  it('tracks the wing you are in until you leave or log out', () => {
+    const s = createState()
+    applyEvent(s, ev('WingJoin', { Others: [] }))
+    applyEvent(s, ev('WingAdd', { Name: 'Sub0' }))
+    applyEvent(s, ev('WingAdd', { Name: 'Sub0' })) // repeated adds don't duplicate
+    expect(s.wing?.members).toEqual(['Sub0'])
+    applyEvent(s, ev('WingLeave'))
+    expect(s.wing).toBeUndefined()
+    applyEvent(s, ev('WingJoin', { Others: ['Sub0', 'Nova'] }))
+    expect(s.wing?.members).toEqual(['Sub0', 'Nova'])
+    applyEvent(s, ev('Shutdown'))
+    expect(s.wing).toBeUndefined()
+    applyEvent(s, ev('WingJoin', { Others: ['Sub0'] }))
+    applyEvent(s, ev('LoadGame', { Commander: 'X', Credits: 1 }))
+    expect(s.wing).toBeUndefined()
+  })
+
   it('names modules and blueprints', () => {
     expect(moduleName('hpt_railgun_fixed_medium')).toBe('Rail Gun (fixed, medium)')
     expect(moduleName('$int_hyperdrive_size5_class5_name;')).toBe('5A Frame Shift Drive')
@@ -255,6 +272,7 @@ describe.skipIf(!existsSync(REAL))('real journals', () => {
       cargo: s.cargo, locker: s.locker.consumables.length, stored: s.storedModules.length, systems: Object.keys(s.systems).length,
       location: s.location, feed: s.feed.slice(0, 5), session: s.session, events: s.eventsProcessed,
       missions: Object.values(s.missions).map((m) => [m.id, m.name, m.state, m.system, m.expiry]),
+      wing: s.wing,
       unbanked: { ...unbankedTotals(s.unbanked), bounties: s.unbanked.bounties, bonds: s.unbanked.bonds, systems: Object.keys(s.unbanked.exploration) }
     }, null, 1))
   })

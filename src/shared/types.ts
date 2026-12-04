@@ -282,6 +282,8 @@ export interface CommanderState {
   storedModulesAt?: string
   engineers: Record<string, Engineer>
   missions: Record<string, Mission>
+  /** The wing you're in this session; undefined when not in one. Cleared on login, logout and leaving. */
+  wing?: { members: string[]; since: string }
   stations: Record<string, Station>
   unbanked: Unbanked
   materials: Record<MaterialType, Record<string, number>>

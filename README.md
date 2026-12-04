@@ -12,7 +12,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Ranks** | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
 | **Fleet** | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
 | **Unbanked** (on the HUD) | Bounty vouchers and combat bonds by faction, unsold exploration data (systems, bodies, first discoveries) and analysed organic samples, against your current rebuy. All of it is lost if the ship is destroyed. Exploration value is estimated from your own average payout per system, because the journal gives no value per body. Organic samples are priced from what Vista Genomics last paid you for that species |
-| **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
+| **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. In a wing, it names your wingmates and notes that missions they share with you can't be listed: the game only writes those to the journal of the wingmate who took them. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules |
@@ -151,6 +151,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 _Nothing yet._
+
+### 0.6.1 (2026-12-04)
+
+- Missions shows who's in your wing and explains why missions a wingmate shares with you don't appear (the game never writes them to your journal). Joining and leaving a wing shows in the HUD event log.
 
 ### 0.6.0 (2026-12-04)
 

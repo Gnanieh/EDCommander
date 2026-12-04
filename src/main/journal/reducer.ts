@@ -280,6 +280,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       break
     case 'Shutdown':
       s.gameRunning = false
+      s.wing = undefined
       feed(s, e, 'info', 'Game closed')
       break
     case 'Commander':
@@ -299,6 +300,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
         if (e.ShipIdent != null) sh.ident = String(e.ShipIdent).trim()
       }
       s.session = newSession(e.timestamp, e.Credits)
+      s.wing = undefined
       feed(s, e, 'info', `Logged in${e.GameMode ? ` (${e.GameMode})` : ''}`)
       break
 
@@ -600,6 +602,25 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     }
     case 'Missions':
       applyMissionsSnapshot(s, e)
+      break
+    case 'WingJoin': {
+      const others: string[] = Array.isArray(e.Others) ? e.Others.map((x: unknown) => str(x)).filter((x: string | undefined): x is string => !!x) : []
+      s.wing = { members: [...new Set(others)], since: e.timestamp }
+      feed(s, e, 'info', others.length ? `Joined a wing with ${others.join(', ')}` : 'Joined a wing')
+      break
+    }
+    case 'WingAdd': {
+      const name = str(e.Name)
+      const w = (s.wing ??= { members: [], since: e.timestamp })
+      if (name && !w.members.includes(name)) {
+        w.members.push(name)
+        feed(s, e, 'info', `${name} joined your wing`)
+      }
+      break
+    }
+    case 'WingLeave':
+      if (s.wing) feed(s, e, 'info', 'Left the wing')
+      s.wing = undefined
       break
     case 'MissionAccepted':
       acceptMission(s, e)

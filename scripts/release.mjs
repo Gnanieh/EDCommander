@@ -11,7 +11,7 @@
 // 5. Builds dist/ED-Commander-Setup-<version>.exe and dist/ED-Commander-Portable-<version>.exe.
 // Committing stays with you. Pushing a v<version> tag publishes it (.github/workflows/release.yml).
 import { execSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -70,7 +70,16 @@ console.log(`\nREADME changelog: Unreleased -> ${version} (${date}), ${entries.l
 
 // Old installers would otherwise pile up next to the new ones.
 const dist = join(root, 'dist')
-if (existsSync(dist)) rmSync(dist, { recursive: true, force: true })
+// A running exe from dist/ is locked on Windows: leave it, clear the rest.
+if (existsSync(dist)) {
+  for (const f of readdirSync(dist)) {
+    try {
+      rmSync(join(dist, f), { recursive: true, force: true })
+    } catch {
+      console.warn(`  Left dist/${f} in place: it's in use (close the app running from dist/ to remove it).`)
+    }
+  }
+}
 run('npm run dist')
 
 console.log(`\nReleased ${version}:`)

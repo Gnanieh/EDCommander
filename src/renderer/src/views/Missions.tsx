@@ -62,6 +62,20 @@ export default function MissionsPage({ s, now, sub }: { s: CommanderState; now: 
   )
 }
 
+/** Missions a wingmate shares belong to them: the game never writes them to your journal. */
+function WingNote({ s }: { s: CommanderState }) {
+  if (!s.wing || !s.gameRunning) return null
+  const who = s.wing.members
+  const names = who.length ? who.join(', ') : 'your wing'
+  return (
+    <p className="wingnote" role="note">
+      <span className="chip info tiny nom">Wing</span>
+      {who.length ? <>In a wing with <b>{names}</b>. </> : <>In a wing. </>}
+      Missions {who.length === 1 ? `${names} shares` : 'wingmates share'} with you aren't written to your journal, so they can't show here. Missions you accept yourself, wing missions included, do.
+    </p>
+  )
+}
+
 function Missions({ s, now }: { s: CommanderState; now: number }) {
   const sys = s.location.system
   const rows: Row[] = Object.values(s.missions)
@@ -77,6 +91,7 @@ function Missions({ s, now }: { s: CommanderState; now: number }) {
   return (
     <>
       <h2 className="title">{heading(rows)}</h2>
+      <WingNote s={s} />
       {rows.length ? (
         <>
           <Panel className="mb">
