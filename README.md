@@ -43,6 +43,8 @@ Under **Missions → Personal quests** you can plan a goal with any AI assistant
 
 The reply ends in a JSON block the app reads into a checklist. Steps about materials, engineer grades, ranks, credits, ships or cargo tick themselves off as your journals change; the rest you tick by hand. The app still makes no API calls: you do the copying. Quests are saved in `quests.json` next to the app's settings.
 
+Your quests are listed in a table, 6 to a page, under **Active**, **Completed** and **All** tabs, with a progress bar and the next step for each. You can filter by template and sort by newest, most progress or least progress. Click a quest to open its checklist beside the table.
+
 ## Install and run
 
 You need [Node.js](https://nodejs.org/) 22.12 or newer on Windows.
@@ -151,6 +153,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 _Nothing yet._
+
+### 0.8.0 (2026-12-04)
+
+- Personal quests: quests are now a paged table (6 a page) with Active, Completed and All tabs, a template filter and sorting by date or progress. Clicking one opens its checklist beside the table.
 
 ### 0.7.0 (2026-12-04)
 

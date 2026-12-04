@@ -62,17 +62,124 @@ export default function Quests({ s }: { s: CommanderState }) {
         </div>
       ) : null}
 
-      <div className="qlist">
-        {list.map((q) => (
-          <QuestCard
-            key={q.id}
-            q={q}
-            s={s}
-            onChange={(next) => save(list.map((x) => (x.id === q.id ? next : x)))}
-            onDelete={() => save(list.filter((x) => x.id !== q.id))}
-          />
-        ))}
+      {list.length ? (
+        <QuestBoard
+          list={list}
+          s={s}
+          onChange={(next) => save(list.map((x) => (x.id === next.id ? next : x)))}
+          onDelete={(id) => save(list.filter((x) => x.id !== id))}
+        />
+      ) : null}
+    </>
+  )
+}
+
+const PAGE = 6
+type Tab = 'active' | 'done' | 'all'
+type Sort = 'new' | 'most' | 'least'
+const TABS: [Tab, string][] = [['active', 'Active'], ['done', 'Completed'], ['all', 'All']]
+
+function QuestBoard({ list, s, onChange, onDelete }: { list: Quest[]; s: CommanderState; onChange: (q: Quest) => void; onDelete: (id: string) => void }) {
+  const [tab, setTab] = useState<Tab>('active')
+  const [tpl, setTpl] = useState('')
+  const [sort, setSort] = useState<Sort>('new')
+  const [page, setPage] = useState(0)
+  const [sel, setSel] = useState<string>()
+
+  const rows = list.map((q) => {
+    const done = q.steps.map((st) => stepDone(st, s))
+    const count = done.filter(Boolean).length
+    const next = done.indexOf(false)
+    return { q, count, next, complete: next < 0, share: count / q.steps.length }
+  })
+  const byTab: Record<Tab, typeof rows> = { active: rows.filter((r) => !r.complete), done: rows.filter((r) => r.complete), all: rows }
+  // Only templates the player actually has quests for.
+  const usedTemplates = QUEST_TEMPLATES.filter((t) => list.some((q) => q.template === t.id))
+  const filtered = byTab[tab].filter((r) => !tpl || r.q.template === tpl)
+  const sorted = [...filtered].sort((a, b) =>
+    sort === 'most' ? b.share - a.share : sort === 'least' ? a.share - b.share : b.q.createdAt.localeCompare(a.q.createdAt)
+  )
+  const pages = Math.max(1, Math.ceil(sorted.length / PAGE))
+  const pg = Math.min(page, pages - 1)
+  const visible = sorted.slice(pg * PAGE, pg * PAGE + PAGE)
+  // Keep the picked quest if it's still listed, otherwise show the first one on the page.
+  const picked = sorted.find((r) => r.q.id === sel) ?? visible[0]
+
+  const reset = () => setPage(0)
+
+  return (
+    <>
+      <div className="qbar">
+        <div className="qtabs" role="tablist" aria-label="Quest status">
+          {TABS.map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => { setTab(id); reset() }}>
+              {label} <span className="dim sm">{byTab[id].length}</span>
+            </button>
+          ))}
+        </div>
+        <div className="qfilters">
+          {usedTemplates.length > 1 ? (
+            <label>
+              Template
+              <select value={tpl} onChange={(e) => { setTpl(e.target.value); reset() }}>
+                <option value="">All templates</option>
+                {usedTemplates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
+            </label>
+          ) : null}
+          <label>
+            Sort
+            <select value={sort} onChange={(e) => { setSort(e.target.value as Sort); reset() }}>
+              <option value="new">Newest first</option>
+              <option value="most">Most progress</option>
+              <option value="least">Least progress</option>
+            </select>
+          </label>
+        </div>
       </div>
+
+      {sorted.length ? (
+        <div className="qboard">
+          <section className="panel qtable">
+            <div className="scroll">
+              <table className="quests">
+                <thead><tr><th>Quest</th><th className="qprog">Progress</th><th>Next step</th><th className="r">Added</th></tr></thead>
+                <tbody>
+                  {visible.map((r) => {
+                    const on = r.q.id === picked?.q.id
+                    return (
+                      <tr key={r.q.id} className={on ? 'on' : ''} onClick={() => setSel(r.q.id)}>
+                        <td>
+                          <button className="qrow" aria-pressed={on} onClick={(e) => { e.stopPropagation(); setSel(r.q.id) }}>{r.q.title}</button>
+                          <div className="dim sm">{QUEST_TEMPLATES.find((t) => t.id === r.q.template)?.title ?? 'Personal quest'}</div>
+                        </td>
+                        <td>
+                          <div className="inline-bar">
+                            <Bar value={r.share * 100} tone={r.complete ? 'green' : 'orange'} label={`${r.q.title} progress`} />
+                            <b className="fig">{r.count} / {r.q.steps.length}</b>
+                          </div>
+                        </td>
+                        <td className="sm">{r.complete ? <span className="good">Complete</span> : r.q.steps[r.next].title}</td>
+                        <td className="r nowrap dim sm">{dateTime(r.q.createdAt)}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {pages > 1 ? (
+              <nav className="pager" aria-label="Quest pages">
+                <button className="btn sm" onClick={() => setPage(pg - 1)} disabled={pg === 0}>Newer</button>
+                <span className="dim sm">Page {pg + 1} of {pages} · {plural(sorted.length, 'quest')}</span>
+                <button className="btn sm" onClick={() => setPage(pg + 1)} disabled={pg >= pages - 1}>Older</button>
+              </nav>
+            ) : null}
+          </section>
+          {picked ? <QuestCard key={picked.q.id} q={picked.q} s={s} onChange={onChange} onDelete={() => onDelete(picked.q.id)} /> : null}
+        </div>
+      ) : (
+        <Empty>{tpl ? 'No quest in this tab uses that template.' : tab === 'done' ? 'No quest is complete yet.' : 'Every quest is complete.'}</Empty>
+      )}
     </>
   )
 }

@@ -344,7 +344,30 @@ html.ov #root { height: 100%; }
 .qnotice { margin-bottom: 16px; border-color: var(--or2); }
 .qnotice p { margin: 0 0 6px; }
 .qnotice ul { margin: 0 0 10px; padding-left: 20px; color: var(--dim); font-size: 14px; }
-.qlist { display: grid; gap: 16px; }
+.qbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.qtabs { display: flex; gap: 2px; }
+.qtabs button { min-height: 44px; padding: 0 16px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--dim); font: 600 15px Saira, sans-serif; cursor: pointer; }
+.qtabs button:hover { color: var(--ink); }
+.qtabs button.on { color: var(--ink); border-bottom-color: var(--or); }
+.qtabs .sm { margin-left: 4px; }
+.qfilters { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-bottom: 8px; }
+.qfilters label { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; }
+.qfilters select { min-height: 36px; padding: 0 10px; font: 14px Saira, sans-serif; color: var(--ink); background: var(--panel); border: 1px solid var(--line); }
+.qfilters select:focus { border-color: var(--or); outline: none; }
+.qboard { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; }
+.qtable { flex: 999 1 560px; min-width: 0; }
+.qboard > .qcard { flex: 1 1 360px; min-width: 0; }
+table.quests { min-width: 560px; }
+table.quests td { vertical-align: top; }
+table.quests tbody tr { cursor: pointer; }
+table.quests tbody tr:hover td { background: #121922; }
+table.quests tr.on td { background: #1a1009; }
+table.quests tr.on td:first-child { box-shadow: inset 3px 0 0 var(--or); padding-left: 10px; }
+table.quests th.qprog { width: 190px; }
+table.quests .inline-bar { grid-template-columns: minmax(0, 1fr) auto; padding-top: 6px; }
+table.quests .fig { font: 700 16px Rajdhani, sans-serif; white-space: nowrap; }
+.qrow { all: unset; cursor: pointer; font-weight: 600; }
+.qrow:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
 .qsum { margin: 0 0 10px; color: var(--dim); }
 .qsteps { margin: 14px 0 0; padding: 0; list-style: none; }
 .qsteps li { padding: 10px 0; border-bottom: 1px solid var(--line); }
