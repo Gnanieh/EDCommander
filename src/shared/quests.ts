@@ -37,10 +37,11 @@ export interface Quest {
 // ---- templates ----
 
 export interface QuestInput {
+  id: string
   label: string
   placeholder?: string
-  /** A fixed list to choose from; free text otherwise. */
-  options?: [string, string][]
+  /** A list to choose from (fixed, or built from the commander's state); free text otherwise. */
+  options?: [string, string][] | ((s: CommanderState) => [string, string][])
   required?: boolean
 }
 
@@ -48,69 +49,147 @@ export interface QuestTemplate {
   id: string
   title: string
   blurb: string
-  input?: QuestInput
-  ask: (input: string, s: CommanderState) => string
+  inputs?: QuestInput[]
+  ask: (v: Record<string, string>, s: CommanderState) => string
 }
+
+type Ship = CommanderState['ships'][string]
 
 const curShip = (s: CommanderState) => (s.currentShipId != null ? s.ships[String(s.currentShipId)] : undefined)
 
+const shipLabel = (x: Ship) => [shipName(x.type), x.name ? `“${x.name}”` : '', x.ident ? x.ident : ''].filter(Boolean).join(' ')
+
+/** Owned ships, the one you're flying first: [ship id, label]. */
+export function ownedShipOptions(s: CommanderState): [string, string][] {
+  return Object.values(s.ships)
+    .sort((a, b) => (b.id === s.currentShipId ? 1 : 0) - (a.id === s.currentShipId ? 1 : 0) || shipName(a.type).localeCompare(shipName(b.type)))
+    .map((x) => [String(x.id), `${shipLabel(x)}${x.id === s.currentShipId ? ' (flying now)' : x.station ?? x.system ? ` (at ${x.station ?? x.system})` : ''}`])
+}
+
+export const ROLES: [string, string][] = [
+  ['combat', 'Combat: bounty hunting and conflict zones'],
+  ['ax', 'AX combat: Thargoids'],
+  ['exploration', 'Exploration'],
+  ['exobiology', 'Exobiology'],
+  ['mining', 'Laser mining'],
+  ['coremining', 'Core mining'],
+  ['trading', 'Trading'],
+  ['passengers', 'Passengers'],
+  ['rescue', 'Rescue and evacuation'],
+  ['allround', 'All-rounder']
+]
+
+export function inputOptions(i: QuestInput, s: CommanderState): [string, string][] | undefined {
+  return typeof i.options === 'function' ? i.options(s) : i.options
+}
+
+/** The values the prompt is built from: what was typed or picked, with each list defaulting to its first entry. */
+export function templateValues(t: QuestTemplate, v: Record<string, string>, s: CommanderState): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const i of t.inputs ?? []) {
+    const opts = inputOptions(i, s)
+    const given = (v[i.id] ?? '').trim()
+    out[i.id] = opts && !opts.some(([k]) => k === given) ? opts[0]?.[0] ?? '' : given
+  }
+  return out
+}
+
+/** The first required field that's still empty, if any. */
+export const missingInput = (t: QuestTemplate, v: Record<string, string>): QuestInput | undefined => (t.inputs ?? []).find((i) => i.required && !v[i.id])
+
+/** A ship's modules, one per line, with engineering. Empty when the journals never had its loadout. */
+export function shipFit(sh: Ship): string[] {
+  return sh.modules
+    .filter((m) => !isCosmetic(m.item))
+    .map((m) => ({ m, si: slotInfo(m.slot) }))
+    .sort((a, b) => a.si.group.localeCompare(b.si.group) || a.si.order - b.si.order)
+    .map(({ m, si }) => {
+      const e = m.eng
+      const eng = e ? ` [${blueprintName(e.blueprint)} G${e.level}${e.experimental ? ` + ${e.experimental}` : ''}]` : ''
+      const slot = si.group === 'Optional' ? `Optional ${si.label.toLowerCase()}` : si.group === 'Hardpoints' ? `${si.label} hardpoint` : si.label
+      return `- ${slot}: ${moduleName(m.item)}${eng}`
+    })
+}
+
 export const QUEST_TEMPLATES: QuestTemplate[] = [
+  {
+    id: 'outfit-ship',
+    title: 'Outfit a ship',
+    blurb: 'A full fit for one of your ships and a role: every module to buy, where to buy it, and the engineering to follow.',
+    inputs: [
+      { id: 'ship', label: 'Which ship?', options: ownedShipOptions, required: true },
+      { id: 'role', label: 'What for?', options: ROLES, required: true },
+      { id: 'notes', label: 'Anything else?', placeholder: 'e.g. budget 80 million, keep the cargo rack, no Guardian modules' }
+    ],
+    ask: (v, s) => {
+      const sh = s.ships[v.ship]
+      const role = ROLES.find(([k]) => k === v.role)?.[1] ?? v.role
+      const name = sh ? shipName(sh.type) : 'ship'
+      const fit = sh ? shipFit(sh) : []
+      const where = sh && sh.id !== s.currentShipId && (sh.station ?? sh.system) ? ` It's stored at ${sh.station ?? sh.system}.` : ''
+      const now = !sh
+        ? ''
+        : sh.id === s.currentShipId
+          ? ' It is the ship I am flying now; its fit is listed above.'
+          : fit.length
+            ? `${where} Its current fit:\n${fit.join('\n')}\n`
+            : `${where} My journals don't have its current fit, so assume it is stock.`
+      return `Outfit my ${name} for ${role}.${now}${v.notes ? ` Also: ${v.notes}.` : ''}
+Give me a complete fit for that role: every core, optional and utility module and weapon, with class and rating, within what I can afford. Say which modules to keep, which to replace, and which station types or systems near me sell them (or Guardian/Human Tech Brokers where needed). Then list the engineering for the new fit in order of impact, using the engineers I have unlocked. Make each purchase trip or refit one step, and add a credits step if I need to save up first.`
+    }
+  },
   {
     id: 'engineer-ship',
     title: 'Engineer my ship',
     blurb: 'An upgrade path for the ship you are flying: which modules to engineer, with whom, and the materials to gather first.',
-    input: { label: 'What is the ship for?', placeholder: 'e.g. bounty hunting in high-intensity RES, long-range exploration' },
-    ask: (input, s) => {
+    inputs: [{ id: 'role', label: 'What is the ship for?', placeholder: 'e.g. bounty hunting in high-intensity RES, long-range exploration' }],
+    ask: (v, s) => {
       const sh = curShip(s)
       const name = sh ? shipName(sh.type) : 'my current ship'
-      return `Plan the engineering upgrades for my ${name}${input ? ` for ${input}` : ''}. Work from the modules and engineering it has now, the engineers I have unlocked and the materials I already hold. Put the biggest gains first, and include steps to gather any materials I'm short of, with where to get them.`
+      return `Plan the engineering upgrades for my ${name}${v.role ? ` for ${v.role}` : ''}. Work from the modules and engineering it has now, the engineers I have unlocked and the materials I already hold. Put the biggest gains first, and include steps to gather any materials I'm short of, with where to get them.`
     }
   },
   {
     id: 'unlock-engineers',
     title: 'Unlock engineers',
     blurb: 'Which engineers to unlock next for what you fly, and the invitation and unlock tasks for each.',
-    input: { label: 'Anything to focus on?', placeholder: 'e.g. weapons, FSD range, Odyssey suit engineers' },
-    ask: (input) =>
-      `Tell me which engineers to unlock next${input ? `, focusing on ${input}` : ''}, given the ones I have and how I play. For each, give the invitation and unlock requirements as separate steps, in the order that wastes the least travel.`
+    inputs: [{ id: 'focus', label: 'Anything to focus on?', placeholder: 'e.g. weapons, FSD range, Odyssey suit engineers' }],
+    ask: (v) =>
+      `Tell me which engineers to unlock next${v.focus ? `, focusing on ${v.focus}` : ''}, given the ones I have and how I play. For each, give the invitation and unlock requirements as separate steps, in the order that wastes the least travel.`
   },
   {
     id: 'rank',
     title: 'Rank up',
     blurb: 'The quickest route to a higher rank in one of the pilot or navy ranks, using the ships you own.',
-    input: {
-      label: 'Which rank?',
-      options: RANK_ORDER.filter((r) => r !== 'CQC').map((r) => [r, RANK_LABELS[r] ?? r]),
-      required: true
-    },
-    ask: (input, s) => {
-      const r = s.ranks[input]
-      const now = r ? `I'm ${rankName(input, r.rank)} (${r.progress}% to the next rank). ` : ''
-      return `${now}Give me the fastest realistic path to raise my ${RANK_LABELS[input] ?? input} rank, as far as is sensible in one plan, using the ships I own. Include a rank step for each milestone.`
+    inputs: [{ id: 'rank', label: 'Which rank?', options: RANK_ORDER.filter((r) => r !== 'CQC').map((r) => [r, RANK_LABELS[r] ?? r]), required: true }],
+    ask: (v, s) => {
+      const r = s.ranks[v.rank]
+      const now = r ? `I'm ${rankName(v.rank, r.rank)} (${r.progress}% to the next rank). ` : ''
+      return `${now}Give me the fastest realistic path to raise my ${RANK_LABELS[v.rank] ?? v.rank} rank, as far as is sensible in one plan, using the ships I own. Include a rank step for each milestone.`
     }
   },
   {
     id: 'credits',
     title: 'Earn credits',
     blurb: 'A money-making plan for the ships and ranks you have now, towards a target you set.',
-    input: { label: 'Target', placeholder: 'e.g. 500 million credits for a Fleet Carrier', required: true },
-    ask: (input) =>
-      `Give me a money-making plan to reach ${input}, using the ships, ranks and unlocks I have now. Say what to buy or refit first if it pays for itself, and include a credits step for each milestone.`
+    inputs: [{ id: 'target', label: 'Target', placeholder: 'e.g. 500 million credits for a Fleet Carrier', required: true }],
+    ask: (v) =>
+      `Give me a money-making plan to reach ${v.target}, using the ships, ranks and unlocks I have now. Say what to buy or refit first if it pays for itself, and include a credits step for each milestone.`
   },
   {
     id: 'new-ship',
     title: 'Get a new ship',
     blurb: 'Buy and fit a ship you want: the credits, ranks or permits needed, the build, and what to engineer.',
-    input: { label: 'Which ship, and for what?', placeholder: 'e.g. Python Mk II for combat', required: true },
-    ask: (input) =>
-      `I want this ship: ${input}. Plan how to get it: credits, ranks or permits I still need, where to buy it, a solid fit for the role, and the first engineering to do. Include a ship step for buying it.`
+    inputs: [{ id: 'ship', label: 'Which ship, and for what?', placeholder: 'e.g. Python Mk II for combat', required: true }],
+    ask: (v) =>
+      `I want this ship: ${v.ship}. Plan how to get it: credits, ranks or permits I still need, where to buy it, a solid fit for the role, and the first engineering to do. Include a ship step for buying it.`
   },
   {
     id: 'custom',
     title: 'My own goal',
     blurb: 'Describe any goal in your own words and get it broken down into steps.',
-    input: { label: 'Your goal', placeholder: 'e.g. get Guardian FSD booster and a Guardian weapon set', required: true },
-    ask: (input) => `My goal: ${input}. Break it down into concrete steps I can follow in order, using what I already have.`
+    inputs: [{ id: 'goal', label: 'Your goal', placeholder: 'e.g. get Guardian FSD booster and a Guardian weapon set', required: true }],
+    ask: (v) => `My goal: ${v.goal}. Break it down into concrete steps I can follow in order, using what I already have.`
   }
 ]
 
@@ -136,16 +215,7 @@ export function commanderBrief(s: CommanderState): string {
   const cur = curShip(s)
   if (cur) {
     out.push('', `Current ship: ${shipName(cur.type)}${cur.maxJump ? `, ${cur.maxJump.toFixed(1)} LY jump` : ''}${cur.cargoCap ? `, ${cur.cargoCap} t cargo` : ''}${cur.rebuy ? `, rebuy ${n(cur.rebuy)}` : ''}`)
-    const mods = cur.modules
-      .filter((m) => !isCosmetic(m.item))
-      .map((m) => ({ m, si: slotInfo(m.slot) }))
-      .sort((a, b) => a.si.group.localeCompare(b.si.group) || a.si.order - b.si.order)
-    for (const { m, si } of mods) {
-      const e = m.eng
-      const eng = e ? ` [${blueprintName(e.blueprint)} G${e.level}${e.experimental ? ` + ${e.experimental}` : ''}]` : ''
-      const slot = si.group === 'Optional' ? `Optional ${si.label.toLowerCase()}` : si.group === 'Hardpoints' ? `${si.label} hardpoint` : si.label
-      out.push(`- ${slot}: ${moduleName(m.item)}${eng}`)
-    }
+    out.push(...shipFit(cur))
   }
   const others = Object.values(s.ships).filter((x) => x.id !== cur?.id)
   if (others.length) out.push('', `Other ships: ${others.map((x) => `${shipName(x.type)}${x.station ?? x.system ? ` (at ${x.station ?? x.system})` : ''}`).join('; ')}`)
@@ -178,12 +248,12 @@ const RANK_LADDERS = ['Combat', 'Trade', 'Explore', 'Soldier', 'Exobiologist', '
   .map((r) => `${r}: ${RANK_NAMES[r].map((x, i) => `${i}=${x}`).join(', ')}`)
   .join('\n')
 
-export function questPrompt(t: QuestTemplate, input: string, s: CommanderState): string {
+export function questPrompt(t: QuestTemplate, values: Record<string, string>, s: CommanderState): string {
   return `You are an experienced Elite Dangerous player helping me plan. Here is my commander, read from my game journals today:
 
 ${commanderBrief(s)}
 
-${t.ask(input.trim(), s)}
+${t.ask(templateValues(t, values, s), s)}
 
 Use current game mechanics. Be specific: name systems, stations, engineers, blueprints and materials. Keep each step to one thing I do.
 

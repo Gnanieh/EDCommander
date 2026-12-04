@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CommanderState } from '@shared/types'
-import { importQuest, questPrompt, QUEST_TEMPLATES, stepDone, trackProgress, type Quest, type QuestStep } from '@shared/quests'
+import { importQuest, inputOptions, missingInput, questPrompt, QUEST_TEMPLATES, stepDone, templateValues, trackProgress, type Quest, type QuestStep } from '@shared/quests'
 import { Bar, Empty, Panel } from '../components/ui'
 import { dateTime } from '../format'
 
@@ -80,21 +80,26 @@ export default function Quests({ s }: { s: CommanderState }) {
 function Builder({ s, onImport, onCancel }: { s: CommanderState; onImport: (q: Quest, warnings: string[]) => void; onCancel?: () => void }) {
   const [tplId, setTplId] = useState(QUEST_TEMPLATES[0].id)
   const tpl = QUEST_TEMPLATES.find((t) => t.id === tplId)!
-  const [input, setInput] = useState('')
+  const [raw, setRaw] = useState<Record<string, string>>({})
   const [reply, setReply] = useState('')
   const [error, setError] = useState<string>()
   const [copied, setCopied] = useState(false)
   const promptRef = useRef<HTMLTextAreaElement>(null)
 
-  // A select defaults to its first option; free text starts empty.
-  const value = tpl.input?.options && !input ? tpl.input.options[0][0] : input
-  const missing = !!tpl.input?.required && !value.trim()
-  // Built once per template and input, so the text doesn't shift under the reader as live state updates.
-  const prompt = useMemo(() => (missing ? '' : questPrompt(tpl, value, s)), [tpl, value, missing])
+  // Lists default to their first entry; free text starts empty.
+  const values = templateValues(tpl, raw, s)
+  const missing = missingInput(tpl, values)
+  const key = JSON.stringify(values)
+  // Built once per template and inputs, so the text doesn't shift under the reader as live state updates.
+  const prompt = useMemo(() => (missing ? '' : questPrompt(tpl, values, s)), [tpl, key, missing])
 
   const pick = (id: string) => {
     setTplId(id)
-    setInput('')
+    setRaw({})
+    setCopied(false)
+  }
+  const set = (id: string, v: string) => {
+    setRaw((r) => ({ ...r, [id]: v }))
     setCopied(false)
   }
 
@@ -127,17 +132,26 @@ function Builder({ s, onImport, onCancel }: { s: CommanderState; onImport: (q: Q
               </button>
             ))}
           </div>
-          {tpl.input ? (
-            <label className="qfield">
-              <span>{tpl.input.label}{tpl.input.required ? null : <span className="dim"> (optional)</span>}</span>
-              {tpl.input.options ? (
-                <select value={value} onChange={(e) => setInput(e.target.value)}>
-                  {tpl.input.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </select>
-              ) : (
-                <input type="text" value={input} onChange={(e) => { setInput(e.target.value); setCopied(false) }} placeholder={tpl.input.placeholder} maxLength={300} />
-              )}
-            </label>
+          {tpl.inputs?.length ? (
+            <div className="qfields">
+              {tpl.inputs.map((i) => {
+                const opts = inputOptions(i, s)
+                return (
+                  <label key={i.id} className="qfield">
+                    <span>{i.label}{i.required ? null : <span className="dim"> (optional)</span>}</span>
+                    {opts ? (
+                      opts.length ? (
+                        <select value={values[i.id]} onChange={(e) => set(i.id, e.target.value)}>
+                          {opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select>
+                      ) : <span className="dim sm">Nothing to choose from yet.</span>
+                    ) : (
+                      <input type="text" value={raw[i.id] ?? ''} onChange={(e) => set(i.id, e.target.value)} placeholder={i.placeholder} maxLength={300} />
+                    )}
+                  </label>
+                )
+              })}
+            </div>
           ) : null}
         </li>
         <li>
@@ -146,7 +160,7 @@ function Builder({ s, onImport, onCancel }: { s: CommanderState; onImport: (q: Q
             Paste it into Claude, ChatGPT or any assistant. It includes your ranks, ships, engineering, engineers and materials from your journals, but not your commander name.
           </p>
           {missing ? (
-            <Empty>Fill in “{tpl.input?.label}” above first.</Empty>
+            <Empty>Fill in “{missing.label}” above first.</Empty>
           ) : (
             <>
               <textarea ref={promptRef} className="qprompt" readOnly value={prompt} rows={8} aria-label="Prompt to copy" />

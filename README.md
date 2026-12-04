@@ -37,7 +37,7 @@ The overlay works when the game runs in **borderless** or **windowed** mode. Not
 
 Under **Missions → Personal quests** you can plan a goal with any AI assistant and track it in the app:
 
-1. Pick a template: *Engineer my ship*, *Unlock engineers*, *Rank up*, *Earn credits*, *Get a new ship* or *My own goal*, and fill in the one field it asks for.
+1. Pick a template and fill in what it asks for: *Outfit a ship* (pick one of your ships and a role such as combat, AX, exploration, mining or trading; its current fit goes into the prompt), *Engineer my ship*, *Unlock engineers*, *Rank up*, *Earn credits*, *Get a new ship* or *My own goal*.
 2. Copy the prompt. The app writes in your ranks, ships and their engineering, engineers and materials from your journals. It leaves out your commander name and account ID.
 3. Paste it into Claude, ChatGPT or any other assistant, then paste the whole reply back and import it.
 
@@ -151,6 +151,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 _Nothing yet._
+
+### 0.7.0 (2026-12-04)
+
+- Personal quests: new *Outfit a ship* template. Pick any ship you own and a role (combat, AX, exploration, exobiology, mining, trading, passengers and more), add notes such as a budget, and the prompt carries that ship's current fit.
 
 ### 0.6.1 (2026-12-04)
 

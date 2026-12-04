@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyEvent, createState, type JEvent } from '../src/main/journal/reducer'
-import { commanderBrief, importQuest, questPrompt, QUEST_TEMPLATES, sanitizeQuests, stepDone, trackProgress } from '../src/shared/quests'
+import { commanderBrief, importQuest, missingInput, ownedShipOptions, questPrompt, QUEST_TEMPLATES, sanitizeQuests, stepDone, templateValues, trackProgress } from '../src/shared/quests'
 
 const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
 
@@ -30,12 +30,35 @@ describe('personal quests', () => {
     expect(brief).toContain('Felicity Farseer G3 (40% to next)')
     expect(brief).toContain('Elvira Martuuk (Invited)')
     expect(brief).toContain('Pharmaceutical Isolators 12/100')
-    const p = questPrompt(QUEST_TEMPLATES.find((t) => t.id === 'engineer-ship')!, 'bounty hunting', s)
+    const p = questPrompt(QUEST_TEMPLATES.find((t) => t.id === 'engineer-ship')!, { role: 'bounty hunting' }, s)
     expect(p).toContain('Plan the engineering upgrades for my Krait MkII for bounty hunting')
     expect(p).toContain('"edcQuest": 1')
     expect(p).toContain('Combat: 0=Harmless')
     expect(p).not.toContain('Secret Name')
     expect(p).not.toContain('F123')
+  })
+
+  it('outfits any owned ship for a chosen role, with its stored fit', () => {
+    const s = commander()
+    applyEvent(s, ev('Docked', { StarSystem: 'Diaguandri', StationName: 'Ray Gateway', MarketID: 1 }))
+    applyEvent(s, ev('Loadout', { ShipID: 9, Ship: 'federation_dropship_mkii', ShipName: 'Brick', ShipIdent: 'GN-03F', Modules: [{ Slot: 'MediumHardpoint1', Item: 'hpt_pulselaser_gimbal_medium', On: true }] }))
+    applyEvent(s, ev('ShipyardSwap', { ShipID: 3, ShipType: 'krait_mkii', StoreShipID: 9, StoreOldShip: 'federation_dropship_mkii' }))
+    const t = QUEST_TEMPLATES.find((x) => x.id === 'outfit-ship')!
+    // The ship you're flying comes first, and is the default.
+    expect(ownedShipOptions(s).map(([id]) => id)).toEqual(['3', '9'])
+    expect(ownedShipOptions(s)[0][1]).toBe('Krait MkII (flying now)')
+    expect(ownedShipOptions(s)[1][1]).toMatch(/^Federal Assault Ship “Brick” GN-03F \(at Ray Gateway\)$/)
+    expect(templateValues(t, {}, s)).toEqual({ ship: '3', role: 'combat', notes: '' })
+    // A stale or forged ship id falls back to the default instead of reaching the prompt.
+    expect(templateValues(t, { ship: '999', role: 'nope' }, s)).toMatchObject({ ship: '3', role: 'combat' })
+
+    const p = questPrompt(t, { ship: '9', role: 'exploration', notes: 'budget 50 million' }, s)
+    expect(p).toContain("Outfit my Federal Assault Ship for Exploration. It's stored at Ray Gateway. Its current fit:")
+    expect(p).toContain('- Medium 1 hardpoint: Pulse Laser (gimballed, medium)')
+    expect(p).toContain('Also: budget 50 million.')
+    expect(questPrompt(t, { ship: '3', role: 'mining' }, s)).toContain('Outfit my Krait MkII for Laser mining. It is the ship I am flying now')
+    expect(missingInput(t, templateValues(t, {}, s))).toBeUndefined()
+    expect(missingInput(t, templateValues(t, {}, createState()))?.id).toBe('ship') // no ships known yet
   })
 
   it('imports a reply, resolving tracked steps by the names an LLM writes', () => {
