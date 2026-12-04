@@ -12,7 +12,7 @@ It's fully offline. It makes no API calls and needs no account or key; everythin
 | **Ranks** | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
 | **Fleet** | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
 | **Unbanked** (on the HUD) | Bounty vouchers and combat bonds by faction, unsold exploration data (systems, bodies, first discoveries) and analysed organic samples, against your current rebuy. All of it is lost if the ship is destroyed. Exploration value is estimated from your own average payout per system, because the journal gives no value per body. Organic samples are priced from what Vista Genomics last paid you for that species |
-| **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked |
+| **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules |
@@ -32,6 +32,16 @@ A compact HUD can float over the game: system, fuel, cargo, legal state, the nex
 The **Show overlay** and **Move overlay** buttons in the panel do the same. If another program already uses a shortcut, the app falls back to `Ctrl+Alt+Shift+O` / `M`; hover the buttons to see which one is active. Position, size and opacity are remembered.
 
 The overlay works when the game runs in **borderless** or **windowed** mode. Nothing can draw over exclusive fullscreen.
+
+## Personal quests
+
+Under **Missions → Personal quests** you can plan a goal with any AI assistant and track it in the app:
+
+1. Pick a template: *Engineer my ship*, *Unlock engineers*, *Rank up*, *Earn credits*, *Get a new ship* or *My own goal*, and fill in the one field it asks for.
+2. Copy the prompt. The app writes in your ranks, ships and their engineering, engineers and materials from your journals. It leaves out your commander name and account ID.
+3. Paste it into Claude, ChatGPT or any other assistant, then paste the whole reply back and import it.
+
+The reply ends in a JSON block the app reads into a checklist. Steps about materials, engineer grades, ranks, credits, ships or cargo tick themselves off as your journals change; the rest you tick by hand. The app still makes no API calls: you do the copying. Quests are saved in `quests.json` next to the app's settings.
 
 ## Install and run
 
@@ -123,6 +133,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 _Nothing yet._
+
+### 0.5.0 (2026-12-04)
+
+- Personal quests under Missions: pick a template, copy a prompt that carries your commander's ranks, ships, engineering and materials into any AI assistant, and import its reply as a goal tracker. Steps about materials, engineers, ranks, credits, ships or cargo tick themselves off from your journals.
 
 ### 0.4.0 (2026-12-03)
 

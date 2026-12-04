@@ -1,6 +1,7 @@
 import type { CommanderState, Mission } from '@shared/types'
 import { Empty, Fig, Panel } from '../components/ui'
 import { credits, dateTime, num, timeLeft } from '../format'
+import Quests from './Quests'
 
 const SOON = 2 * 3600_000
 
@@ -44,7 +45,24 @@ function heading(rows: Row[]): string {
   return `${n(rows.length, 'failed mission')} still listed`
 }
 
-export default function Missions({ s, now }: { s: CommanderState; now: number }) {
+export default function MissionsPage({ s, now, sub }: { s: CommanderState; now: number; sub: string }) {
+  const open = Object.values(s.missions).filter((m) => m.state !== 'failed').length
+  const subs: [string, string, string, string?][] = [['active', 'Active missions', '#missions', num(open)], ['quests', 'Personal quests', '#missions-quests']]
+  return (
+    <>
+      <div className="subnav" role="tablist">
+        {subs.map(([id, label, href, cnt]) => (
+          <a key={id} role="tab" aria-selected={sub === id} href={href} className={sub === id ? 'on' : ''}>
+            {label}{cnt != null ? <span className="cnt">{cnt}</span> : null}
+          </a>
+        ))}
+      </div>
+      {sub === 'quests' ? <Quests s={s} /> : <Missions s={s} now={now} />}
+    </>
+  )
+}
+
+function Missions({ s, now }: { s: CommanderState; now: number }) {
   const sys = s.location.system
   const rows: Row[] = Object.values(s.missions)
     .map((m) => {

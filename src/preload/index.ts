@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { OverlayState, Snapshot } from '../shared/types'
+import type { Quest } from '../shared/quests'
 
 const api = {
   getState: (): Promise<Snapshot | undefined> => ipcRenderer.invoke('state:get'),
@@ -10,6 +11,10 @@ const api = {
   },
   chooseFolder: (): Promise<boolean> => ipcRenderer.invoke('folder:choose'),
   openFolder: (): Promise<string> => ipcRenderer.invoke('folder:open'),
+  quests: {
+    get: (): Promise<Quest[]> => ipcRenderer.invoke('quests:get'),
+    save: (list: Quest[]): Promise<Quest[]> => ipcRenderer.invoke('quests:save', list)
+  },
   overlay: {
     get: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:get'),
     on: (cb: (s: OverlayState) => void): (() => void) => {

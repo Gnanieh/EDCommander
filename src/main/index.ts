@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
 import type { OverlayState } from '../shared/types'
+import { sanitizeQuests, type Quest } from '../shared/quests'
 import icon from '../../resources/icon.ico?asset'
 
 // Must match build.appId so the taskbar groups the window with the installed shortcut.
@@ -20,6 +21,26 @@ const OVERLAY_SIZE = { width: 340, height: 300 }
 const MIN_OPACITY = 0.3
 
 const settingsPath = () => join(app.getPath('userData'), 'settings.json')
+// Personal quests are the player's own data, not journal state: kept apart from settings.
+const questsPath = () => join(app.getPath('userData'), 'quests.json')
+
+function loadQuests(): Quest[] {
+  try {
+    return sanitizeQuests(JSON.parse(readFileSync(questsPath(), 'utf8')))
+  } catch {
+    return []
+  }
+}
+
+function saveQuests(v: unknown): Quest[] {
+  const list = sanitizeQuests(v)
+  try {
+    writeFileSync(questsPath(), JSON.stringify(list, null, 2))
+  } catch {
+    // Not fatal: the quests just won't survive a restart.
+  }
+  return list
+}
 
 function loadSettings(): Settings {
   try {
@@ -249,6 +270,8 @@ if (!app.requestSingleInstanceLock()) {
       startService(settings.journalDir)
       return true
     })
+    ipcMain.handle('quests:get', () => loadQuests())
+    ipcMain.handle('quests:save', (_e, list: unknown) => saveQuests(list))
     ipcMain.handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
     ipcMain.handle('overlay:get', () => overlayState())
     ipcMain.handle('overlay:show', (_e, show: unknown) => setOverlayVisible(show === true))

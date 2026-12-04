@@ -1,4 +1,5 @@
 import type { OverlayState, Snapshot } from '../shared/types'
+import type { Quest } from '../shared/quests'
 
 declare global {
   interface Window {
@@ -7,6 +8,10 @@ declare global {
       onState(cb: (s: Snapshot) => void): () => void
       chooseFolder(): Promise<boolean>
       openFolder(): Promise<string>
+      quests: {
+        get(): Promise<Quest[]>
+        save(list: Quest[]): Promise<Quest[]>
+      }
       overlay: {
         get(): Promise<OverlayState>
         on(cb: (s: OverlayState) => void): () => void

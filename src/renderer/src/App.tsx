@@ -78,7 +78,7 @@ export default function App() {
 
   let view
   if (hash.startsWith('ship-')) view = <ShipDetail s={s} id={hash.slice(5)} />
-  else if (tab === 'missions') view = <Missions s={s} now={now} />
+  else if (tab === 'missions') view = <Missions s={s} now={now} sub={hash.split('-')[1] ?? 'active'} />
   else if (tab === 'stations') view = <Stations s={s} now={now} />
   else if (tab === 'ranks') view = <Ranks s={s} />
   else if (tab === 'fleet') view = <Fleet s={s} />

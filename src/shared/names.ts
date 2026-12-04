@@ -155,3 +155,20 @@ export function slotInfo(slot: string): { group: SlotGroup; label: string; order
 }
 
 export const STAR_CLASS_SCOOPABLE = 'KGBFOAM'
+
+/** Case, spacing and punctuation-free form for matching names typed by people or LLMs. */
+export const normName = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+/** "Krait Mk II" / "krait_mkii" -> "krait_mkii" */
+export function findShipType(name: string): string | undefined {
+  const n = normName(name)
+  if (!n) return undefined
+  return Object.keys(SHIPS).find((k) => normName(k) === n || normName(SHIPS[k]) === n)
+}
+
+/** "Pharmaceutical Isolators" / "pharmaceuticalisolators" -> "pharmaceuticalisolators" */
+export function findMaterial(name: string): string | undefined {
+  const n = normName(name)
+  if (!n) return undefined
+  return Object.keys(MATERIALS).find((k) => normName(k) === n || normName(MATERIALS[k].name) === n)
+}
