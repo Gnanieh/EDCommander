@@ -10,7 +10,7 @@ import Inventory from './views/Inventory'
 import Career from './views/Career'
 import Missions from './views/Missions'
 import Stations from './views/Stations'
-import { keyLabel, useNow, useOverlayState } from './hooks'
+import { keyLabel, useNow, useOverlayState, useUpdateState } from './hooks'
 
 const TABS: [string, string][] = [
   ['hud', 'Live HUD'],
@@ -39,6 +39,7 @@ export default function App() {
   const hash = useHash()
   const now = useNow()
   const ov = useOverlayState()
+  const up = useUpdateState()
 
   useEffect(() => {
     let alive = true
@@ -119,8 +120,21 @@ export default function App() {
       <main className="wrap">{view}</main>
       <footer>
         <div className="wrap ft">
-          <span title={meta.dir}>Journals: {meta.dir} · {meta.files} files · {s.eventsProcessed.toLocaleString('en-GB')} events</span>
+          <span title={meta.dir}>
+            Journals: {meta.dir} · {meta.files} files · {s.eventsProcessed.toLocaleString('en-GB')} events{up ? ` · v${up.current}` : ''}
+          </span>
           <span className="ft-b">
+            {up?.status === 'ready' ? (
+              <button className="btn sm primary" onClick={() => void window.ed.update.install()} title="Closes the app, installs the update and opens it again">
+                Restart to update to v{up.version}
+              </button>
+            ) : up?.status === 'downloading' ? (
+              <span className="dim sm upd">Downloading v{up.version}… {up.percent ?? 0}%</span>
+            ) : up?.status === 'available' && up.manualUrl ? (
+              <a className="btn sm primary" href={up.manualUrl} target="_blank" rel="noreferrer" title="Opens the release page in your browser">
+                v{up.version} available
+              </a>
+            ) : null}
             {ov ? (
               <>
                 <button className="btn sm" aria-pressed={ov.visible} onClick={() => void window.ed.overlay.show(!ov.visible)} title={`Shows the HUD over the game in borderless or windowed mode (exclusive fullscreen can't be overlaid). Shortcut: ${keyLabel(ov.keys.toggle)}`}>

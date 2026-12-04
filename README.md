@@ -2,7 +2,7 @@
 
 A desktop companion for Elite Dangerous. It reads the journal files the game writes on your PC and turns them into a live, navigable commander panel: HUD, ranks, fleet loadouts, engineers, inventory and career stats.
 
-It's fully offline. It makes no API calls and needs no account or key; everything comes from the files in your journal folder.
+It works offline. It needs no account or key, and everything it shows comes from the files in your journal folder. The only thing it fetches is its own updates: the installed app checks GitHub Releases at start-up and every 6 hours (see [Updates](#updates)).
 
 ## What it shows
 
@@ -110,6 +110,24 @@ Use `patch` for fixes and small changes, `minor` for new features, `major` for b
 
 It doesn't commit or tag; review the diff and commit it yourself.
 
+To publish the release, tag the commit and push the tag. The [Release workflow](.github/workflows/release.yml) then builds the installer on GitHub Actions and publishes it to GitHub Releases, with the `latest.yml` file the auto-updater reads:
+
+```powershell
+git tag v0.6.0
+```
+
+```powershell
+git push origin main v0.6.0
+```
+
+The workflow stops if the tag doesn't match the version in `package.json`.
+
+### Updates
+
+The installed app looks for a newer release on GitHub at start-up and every 6 hours. It downloads it in the background, then the footer shows **Restart to update**; if you don't click it, the update installs when you next quit. The portable exe can't replace itself, so it shows **vX available** instead, linking to the release page. The running version is shown in the footer.
+
+Updates need public releases: while the repository is private the check fails quietly and nothing changes. To turn the check off, add `"checkForUpdates": false` to `%APPDATA%\ed-commander\settings.json`.
+
 ### How it fits together
 
 - **`src/main/journal/reducer.ts`** is a pure state machine: `applyEvent(state, event)` folds journal events into one `CommanderState`. It has no Electron or file-system imports, so it's easy to test and reuse.
@@ -133,6 +151,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 _Nothing yet._
+
+### 0.6.0 (2026-12-04)
+
+- Self-update from GitHub Releases: the installed app downloads new versions in the background and offers a restart; the portable exe links to the new release. A GitHub Actions workflow builds and publishes a release when a version tag is pushed. The footer shows the running version.
 
 ### 0.5.0 (2026-12-04)
 

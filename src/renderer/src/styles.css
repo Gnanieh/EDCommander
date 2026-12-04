@@ -68,7 +68,7 @@ main.wrap { padding-top: 24px; padding-bottom: 40px; min-height: 60vh; }
 footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
 .ft { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding-block: 10px; }
 .ft > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.ft-b { display: flex; gap: 8px; }
+.ft-b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* controls */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; background: var(--panel); font: 600 15px Saira, sans-serif; cursor: pointer; }

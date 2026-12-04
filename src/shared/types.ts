@@ -314,3 +314,16 @@ export interface OverlayState {
   /** The global shortcuts that registered; undefined when another app already holds one. */
   keys: { toggle?: string; edit?: string }
 }
+
+/** Self-update state, owned by the main process and pushed to the main window. */
+export interface UpdateState {
+  /** disabled: dev build or turned off in settings. error: the check failed (offline, or no public releases). */
+  status: 'disabled' | 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'error'
+  /** The running version. */
+  current: string
+  /** The newer version found, if any. */
+  version?: string
+  percent?: number
+  /** Portable builds can't replace themselves: they link to the release page instead. */
+  manualUrl?: string
+}

@@ -6,12 +6,20 @@ import { JournalService } from './journal/service'
 import type { OverlayState } from '../shared/types'
 import { sanitizeQuests, type Quest } from '../shared/quests'
 import icon from '../../resources/icon.ico?asset'
+import { installUpdate, startUpdater, updateState } from './updater'
 
 // Must match build.appId so the taskbar groups the window with the installed shortcut.
 const APP_ID = 'dev.sigis.edcommander'
 
 interface OverlaySettings { bounds?: Electron.Rectangle; opacity?: number; visible?: boolean }
-interface Settings { journalDir?: string; bounds?: Electron.Rectangle; maximized?: boolean; overlay?: OverlaySettings }
+interface Settings {
+  journalDir?: string
+  bounds?: Electron.Rectangle
+  maximized?: boolean
+  overlay?: OverlaySettings
+  /** false turns off the update check against GitHub Releases. */
+  checkForUpdates?: boolean
+}
 
 // Global, so they work while the game has focus. The first free one in each list wins:
 // another app may already hold the plain Ctrl+Shift chord.
@@ -273,6 +281,8 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle('quests:get', () => loadQuests())
     ipcMain.handle('quests:save', (_e, list: unknown) => saveQuests(list))
     ipcMain.handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
+    ipcMain.handle('update:get', () => updateState())
+    ipcMain.handle('update:install', () => installUpdate())
     ipcMain.handle('overlay:get', () => overlayState())
     ipcMain.handle('overlay:show', (_e, show: unknown) => setOverlayVisible(show === true))
     ipcMain.handle('overlay:edit', (_e, on: unknown) => setEditing(on === true))
@@ -293,6 +303,9 @@ if (!app.requestSingleInstanceLock()) {
     createWindow()
     registerShortcuts()
     if (settings.overlay?.visible) setOverlayVisible(true)
+    startUpdater(settings.checkForUpdates !== false, (st) => {
+      if (win && !win.isDestroyed()) win.webContents.send('update:push', st)
+    })
   })
 
   app.on('will-quit', () => globalShortcut.unregisterAll())

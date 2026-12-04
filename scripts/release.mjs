@@ -9,7 +9,7 @@
 // 3. Bumps the version in package.json and package-lock.json (no git tag, no commit).
 // 4. Turns "### Unreleased" into "### <version> (<date>)" and starts a fresh empty Unreleased.
 // 5. Builds dist/ED-Commander-Setup-<version>.exe and dist/ED-Commander-Portable-<version>.exe.
-// Committing stays with you.
+// Committing stays with you. Pushing a v<version> tag publishes it (.github/workflows/release.yml).
 import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -79,3 +79,4 @@ for (const f of [`ED-Commander-Setup-${version}.exe`, `ED-Commander-Portable-${v
   console.log(`  ${existsSync(p) ? 'ok     ' : 'MISSING'} dist/${f}`)
 }
 console.log('\nReview the changes, then commit package.json, package-lock.json and README.md.')
+console.log(`To publish it to GitHub Releases (and the auto-updater), tag and push:\n  git tag v${version}\n  git push origin main v${version}`)

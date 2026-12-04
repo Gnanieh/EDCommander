@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { OverlayState, Snapshot } from '../shared/types'
+import type { OverlayState, Snapshot, UpdateState } from '../shared/types'
 import type { Quest } from '../shared/quests'
 
 const api = {
@@ -11,6 +11,15 @@ const api = {
   },
   chooseFolder: (): Promise<boolean> => ipcRenderer.invoke('folder:choose'),
   openFolder: (): Promise<string> => ipcRenderer.invoke('folder:open'),
+  update: {
+    get: (): Promise<UpdateState> => ipcRenderer.invoke('update:get'),
+    on: (cb: (s: UpdateState) => void): (() => void) => {
+      const listener = (_e: IpcRendererEvent, st: UpdateState) => cb(st)
+      ipcRenderer.on('update:push', listener)
+      return () => ipcRenderer.removeListener('update:push', listener)
+    },
+    install: (): Promise<void> => ipcRenderer.invoke('update:install')
+  },
   quests: {
     get: (): Promise<Quest[]> => ipcRenderer.invoke('quests:get'),
     save: (list: Quest[]): Promise<Quest[]> => ipcRenderer.invoke('quests:save', list)

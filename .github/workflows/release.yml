@@ -1,0 +1,42 @@
+# Builds the Windows installer and publishes it to GitHub Releases when a version tag is pushed.
+# The installed app checks those releases for updates (electron-updater, build.publish in package.json).
+#
+#   npm run release -- minor        # bumps the version, dates the changelog, builds dist/ locally
+#   git commit -am "Release 0.6.0"
+#   git tag v0.6.0
+#   git push origin main v0.6.0     # this workflow takes it from here
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tag matches package.json
+        shell: bash
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME doesn't match package.json version $v"; exit 1; fi
+
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Build and publish
+        run: npx electron-vite build && npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
