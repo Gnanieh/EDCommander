@@ -128,7 +128,7 @@ The workflow stops if the tag doesn't match the version in `package.json`.
 
 The installed app looks for a newer release on GitHub at start-up and every 6 hours. It downloads it in the background, then the footer shows **Restart to update**; if you don't click it, the update installs when you next quit. The portable exe can't replace itself, so it shows **vX available** instead, linking to the release page. The running version is shown in the footer.
 
-Updates need public releases: while the repository is private the check fails quietly and nothing changes. To turn the check off, add `"checkForUpdates": false` to `%APPDATA%\ed-commander\settings.json`.
+Updates come from the public [releases page](https://github.com/Gnanieh/EDCommander/releases). If the check fails (offline, GitHub down) it does so quietly and nothing changes. To turn the check off, add `"checkForUpdates": false` to `%APPDATA%\ed-commander\settings.json`.
 
 ### How it fits together
 
@@ -152,7 +152,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- The repository is public, with bug report and feature request forms under Issues. The release workflow now publishes one release per tag, with the changelog as its notes.
 
 ### 0.8.0 (2026-12-04)
 

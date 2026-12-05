@@ -36,7 +36,24 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-      - name: Build and publish
+      # The installer and portable targets upload in parallel; if neither finds a release for the tag,
+      # each creates its own. So make one draft first (notes from the README changelog), let both
+      # upload into it, then publish it.
+      - name: Create draft release
+        shell: bash
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          node -e 'const r=require("fs").readFileSync("README.md","utf8");const s=r.split(/\n### /).find(x=>x.startsWith(process.argv[1]+" "));process.stdout.write(s?s.split("\n").slice(1).join("\n").trim()+"\n":"")' "$v" > notes.md
+          gh release create "$GITHUB_REF_NAME" --draft --title "$v" --notes-file notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and upload
         run: npx electron-vite build && npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish release
+        run: gh release edit "$env:GITHUB_REF_NAME" --draft=false --latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
