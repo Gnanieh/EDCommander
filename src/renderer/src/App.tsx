@@ -117,7 +117,8 @@ export default function App() {
           ))}
         </div>
       </nav>
-      <main className="wrap">{view}</main>
+      {/* Keyed by section, so each switch replays the short entrance in styles.css. */}
+      <main className="wrap view" key={tab}>{view}</main>
       <footer>
         <div className="wrap ft">
           <span title={meta.dir}>

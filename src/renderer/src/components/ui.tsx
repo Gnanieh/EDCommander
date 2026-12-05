@@ -14,7 +14,8 @@ export function Pips({ n, max = 5 }: { n: number; max?: number }) {
 export function Bar({ value, tone = 'blue', label }: { value: number; tone?: 'blue' | 'orange' | 'red' | 'green'; label?: string }) {
   return (
     <div className={`bar ${tone}`} role="meter" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-      <i style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+      {/* scaleX, not width: a transform animates on the GPU without re-laying out the page. */}
+      <i style={{ transform: `scaleX(${Math.max(0, Math.min(100, value)) / 100})` }} />
     </div>
   )
 }

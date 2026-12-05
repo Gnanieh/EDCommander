@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, screen, shell } from 'electron'
+import { app, BrowserWindow, dialog, globalShortcut, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultJournalDir } from './journal/folder'
@@ -7,6 +7,7 @@ import type { OverlayState } from '../shared/types'
 import { sanitizeQuests, type Quest } from '../shared/quests'
 import icon from '../../resources/icon.ico?asset'
 import { installUpdate, startUpdater, updateState } from './updater'
+import { isAppUrl, isExternalAllowed } from './security'
 
 // Must match build.appId so the taskbar groups the window with the installed shortcut.
 const APP_ID = 'dev.sigis.edcommander'
@@ -89,9 +90,35 @@ const webPreferences = (): Electron.WebPreferences => ({
   sandbox: true
 })
 
+const rendererFile = () => join(__dirname, '../renderer/index.html')
+const ownPage = (url: string) => isAppUrl(url, process.env.ELECTRON_RENDERER_URL, rendererFile())
+
 function loadRoute(w: BrowserWindow, hash?: string): void {
   if (process.env.ELECTRON_RENDERER_URL) void w.loadURL(process.env.ELECTRON_RENDERER_URL + (hash ? `#${hash}` : ''))
-  else void w.loadFile(join(__dirname, '../renderer/index.html'), hash ? { hash } : undefined)
+  else void w.loadFile(rendererFile(), hash ? { hash } : undefined)
+}
+
+/** Keeps a window on the app's own page: links with target=_blank open in the browser if allowed. */
+function lockNavigation(w: BrowserWindow, openLinks: boolean): void {
+  w.webContents.setWindowOpenHandler(({ url }) => {
+    if (openLinks && isExternalAllowed(url)) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  w.webContents.on('will-navigate', (e, url) => {
+    if (!ownPage(url)) e.preventDefault()
+  })
+  w.webContents.on('will-redirect', (e, url) => {
+    if (!ownPage(url)) e.preventDefault()
+  })
+}
+
+/** ipcMain.handle that only answers the app's own page, never a frame from anywhere else. */
+function handle(channel: string, fn: (e: IpcMainInvokeEvent, ...args: unknown[]) => unknown): void {
+  ipcMain.handle(channel, (e, ...args) => {
+    const url = e.senderFrame?.url ?? ''
+    if (!ownPage(url)) throw new Error(`Refused ${channel} from ${url || 'an unknown frame'}`)
+    return fn(e, ...args)
+  })
 }
 
 // ---- overlay ----
@@ -148,8 +175,7 @@ function createOverlay(): BrowserWindow {
   o.setIgnoreMouseEvents(true, { forward: true })
   o.setOpacity(clampOpacity(settings.overlay?.opacity))
   o.setMenu(null)
-  o.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  o.webContents.on('will-navigate', (e) => e.preventDefault())
+  lockNavigation(o, false)
   o.on('show', pushOverlayState)
   o.on('hide', pushOverlayState)
   o.on('closed', () => {
@@ -245,10 +271,7 @@ function createWindow(): void {
       overlay.destroy()
     }
   })
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) void shell.openExternal(url)
-    return { action: 'deny' }
-  })
+  lockNavigation(win, true)
   loadRoute(win)
 }
 
@@ -265,8 +288,12 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     settings = loadSettings()
-    ipcMain.handle('state:get', () => service?.snapshot())
-    ipcMain.handle('folder:choose', async () => {
+    // The app needs no camera, microphone, location, notifications or the like: refuse them all.
+    // Copy prompt (Personal quests) writes to the clipboard, so that one is allowed.
+    session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'clipboard-sanitized-write'))
+    session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'clipboard-sanitized-write')
+    handle('state:get', () => service?.snapshot())
+    handle('folder:choose', async () => {
       const res = await dialog.showOpenDialog(win!, {
         title: 'Choose your Elite Dangerous journal folder',
         defaultPath: service?.dir,
@@ -278,15 +305,15 @@ if (!app.requestSingleInstanceLock()) {
       startService(settings.journalDir)
       return true
     })
-    ipcMain.handle('quests:get', () => loadQuests())
-    ipcMain.handle('quests:save', (_e, list: unknown) => saveQuests(list))
-    ipcMain.handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
-    ipcMain.handle('update:get', () => updateState())
-    ipcMain.handle('update:install', () => installUpdate())
-    ipcMain.handle('overlay:get', () => overlayState())
-    ipcMain.handle('overlay:show', (_e, show: unknown) => setOverlayVisible(show === true))
-    ipcMain.handle('overlay:edit', (_e, on: unknown) => setEditing(on === true))
-    ipcMain.handle('overlay:opacity', (_e, o: unknown) => {
+    handle('quests:get', () => loadQuests())
+    handle('quests:save', (_e, list: unknown) => saveQuests(list))
+    handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
+    handle('update:get', () => updateState())
+    handle('update:install', () => installUpdate())
+    handle('overlay:get', () => overlayState())
+    handle('overlay:show', (_e, show: unknown) => setOverlayVisible(show === true))
+    handle('overlay:edit', (_e, on: unknown) => setEditing(on === true))
+    handle('overlay:opacity', (_e, o: unknown) => {
       const v = clampOpacity(o)
       settings.overlay = { ...settings.overlay, opacity: v }
       overlay?.setOpacity(v)
@@ -294,7 +321,7 @@ if (!app.requestSingleInstanceLock()) {
       pushOverlayState()
     })
     // Resizing from the overlay's own grip: transparent windows have no resize border on Windows.
-    ipcMain.handle('overlay:size', (_e, w: unknown, h: unknown) => {
+    handle('overlay:size', (_e, w: unknown, h: unknown) => {
       if (!overlay || !editing || typeof w !== 'number' || typeof h !== 'number' || !Number.isFinite(w) || !Number.isFinite(h)) return
       const [x, y] = overlay.getPosition()
       overlay.setBounds({ x, y, width: Math.round(Math.min(1600, Math.max(220, w))), height: Math.round(Math.min(1200, Math.max(120, h))) })

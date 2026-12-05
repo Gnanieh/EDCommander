@@ -1,6 +1,6 @@
 {
   "name": "ed-commander",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Live commander panel for Elite Dangerous, built on your local journal files.",
   "author": "Sigvidas Pijus Krinickas",
@@ -49,6 +49,14 @@
       "resources/icon.ico",
       "package.json"
     ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
     "win": {
       "target": [
         "nsis",

@@ -271,7 +271,7 @@ function Builder({ s, onImport, onCancel }: { s: CommanderState; onImport: (q: Q
           ) : (
             <>
               <textarea ref={promptRef} className="qprompt" readOnly value={prompt} rows={8} aria-label="Prompt to copy" />
-              <button className="btn" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy prompt'}</button>
+              <button key={copied ? 'done' : 'copy'} className={`btn${copied ? ' did' : ''}`} onClick={() => void copy()}>{copied ? 'Copied' : 'Copy prompt'}</button>
             </>
           )}
         </li>
@@ -297,6 +297,13 @@ function QuestCard({ q, s, onChange, onDelete }: { q: Quest; s: CommanderState; 
   const [confirm, setConfirm] = useState(false)
   const done = q.steps.map((st) => stepDone(st, s))
   const count = done.filter(Boolean).length
+  // One pulse on the step count when it changes (a tick, or the journal completing a step), not on open.
+  const [pulse, setPulse] = useState(0)
+  const seen = useRef(count)
+  useEffect(() => {
+    if (seen.current !== count) setPulse((p) => p + 1)
+    seen.current = count
+  }, [count])
   const next = done.indexOf(false)
   const tpl = QUEST_TEMPLATES.find((t) => t.id === q.template)
 
@@ -306,7 +313,7 @@ function QuestCard({ q, s, onChange, onDelete }: { q: Quest; s: CommanderState; 
     <Panel
       className={`qcard${next < 0 ? ' complete' : ''}`}
       title={q.title}
-      aside={<span className={`tag${next < 0 ? '' : ' quiet'}`}>{next < 0 ? 'Complete' : `${count} / ${q.steps.length}`}</span>}
+      aside={<span key={pulse} className={`tag${next < 0 ? '' : ' quiet'}${pulse ? ' did' : ''}`}>{next < 0 ? 'Complete' : `${count} / ${q.steps.length}`}</span>}
     >
       {q.summary ? <p className="qsum">{q.summary}</p> : null}
       <Bar value={(count / q.steps.length) * 100} tone={next < 0 ? 'green' : 'orange'} label={`${q.title} progress`} />

@@ -134,10 +134,11 @@ Updates come from the public [releases page](https://github.com/Gnanieh/EDComman
 
 - **`src/main/journal/reducer.ts`** is a pure state machine: `applyEvent(state, event)` folds journal events into one `CommanderState`. It has no Electron or file-system imports, so it's easy to test and reuse.
 - **`src/main/journal/service.ts`** replays every `Journal.*.log` in order at start-up, then tails the newest journal and polls the companion JSON files, pushing throttled snapshots to the window.
-- **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off.
+- **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh and GitHub (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
 - **`src/shared`** holds the state types, rank tables, Status.json flag decoding and the name lookups.
+- **Motion** is CSS only (no animation library), in `styles.css`: entrances ease out over 200 ms, bars glide between values, buttons dip to 97% while pressed, table pages stagger in 30 ms a row, and a confirmation pulses once. Only `transform` and `opacity` animate, and Windows' *Show animations* setting (reduced motion) turns movement off.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
 
@@ -152,7 +153,13 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.9.0 (2026-12-05)
+
 - The repository is public, with bug report and feature request forms under Issues. The release workflow now publishes one release per tag, with the changelog as its notes.
+- Security: windows can't be navigated away from the app's own page, IPC only answers that page, links open in the browser only for Inara, Spansh and GitHub, unneeded permissions (camera, location, notifications…) are refused, the content security policy is stricter, and Electron fuses turn off run-as-Node and debugging flags and check the app's files against the exe. Release actions are pinned to exact commits. See SECURITY.md.
+- Motion: views and table pages ease in, progress bars glide to new values, buttons and tabs dip slightly when pressed, a picked quest's steps settle in after its panel, and Copied or a step count going up pulses once. All of it is off when Windows' animations are turned off.
 
 ### 0.8.0 (2026-12-04)
 
