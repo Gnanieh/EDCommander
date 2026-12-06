@@ -427,7 +427,10 @@ table.quests .fig { font: 700 16px Rajdhani, sans-serif; white-space: nowrap; }
 .qcheck input { width: 18px; height: 18px; accent-color: var(--or); flex: none; }
 .qwhere, .qdetail, .qtrack { margin-left: 28px; }
 .qdetail { margin-top: 4px; margin-bottom: 0; font-size: 14px; color: var(--dim); line-height: 1.45; }
-.qtrack { display: grid; grid-template-columns: minmax(80px, 240px) auto auto; justify-content: start; align-items: center; gap: 10px; margin-top: 8px; }
+/* One need: name left, figure right, full-width bar below, so bars line up in a narrow card. */
+.qtrack { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 10px; margin-top: 8px; max-width: 420px; }
+.qtrack .bar { grid-column: 1 / -1; }
+.qtrack + .qtrack { margin-top: 6px; }
 .qfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
 .qdel { display: inline-flex; align-items: center; gap: 8px; }
 

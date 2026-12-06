@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CommanderState } from '@shared/types'
-import { importQuest, inputOptions, missingInput, questPrompt, QUEST_TEMPLATES, stepDone, templateValues, trackProgress, type Quest, type QuestStep } from '@shared/quests'
+import { importQuest, inputOptions, missingInput, needsMet, questPrompt, QUEST_TEMPLATES, stepDone, templateValues, trackName, trackProgress, type Quest, type QuestStep } from '@shared/quests'
 import { Bar, Empty, Panel } from '../components/ui'
 import { dateTime } from '../format'
 
@@ -14,8 +14,10 @@ export default function Quests({ s }: { s: CommanderState }) {
   useEffect(() => {
     let alive = true
     void window.ed.quests.get().then((q) => alive && setList(q))
+    const off = window.ed.quests.on(setList)
     return () => {
       alive = false
+      off()
     }
   }, [])
 
@@ -319,24 +321,28 @@ function QuestCard({ q, s, onChange, onDelete }: { q: Quest; s: CommanderState; 
       <Bar value={(count / q.steps.length) * 100} tone={next < 0 ? 'green' : 'orange'} label={`${q.title} progress`} />
       <ol className="qsteps">
         {q.steps.map((st, i) => {
-          const tp = st.track ? trackProgress(st.track, s) : undefined
-          const auto = !!tp?.done
+          const auto = needsMet(st, s)
           return (
             <li key={st.id} className={`${done[i] ? 'done' : ''}${i === next ? ' next' : ''}`}>
               <label className="qcheck">
                 <input type="checkbox" checked={done[i]} disabled={auto} onChange={() => toggle(st)} title={auto ? 'Ticked from your journals' : undefined} />
                 <span className="qt-t">{st.title}</span>
                 {i === next ? <span className="chip warn tiny">Next</span> : null}
+                {st.needs ? <span className="chip info tiny" title="Updates from your journals">Auto</span> : null}
               </label>
               {st.where ? <div className="dim sm qwhere">{st.where}</div> : null}
               {st.detail ? <p className="qdetail">{st.detail}</p> : null}
-              {tp ? (
-                <div className="qtrack">
-                  <Bar value={(tp.have / tp.need) * 100} tone={tp.done ? 'green' : 'blue'} label={`${st.title} progress`} />
-                  <span className="sm">{tp.label}</span>
-                  <span className="chip info tiny" title="Updates from your journals">Auto</span>
-                </div>
-              ) : null}
+              {st.needs?.map((t, j) => {
+                const tp = trackProgress(t, s)
+                const name = trackName(t)
+                return (
+                  <div key={j} className="qtrack">
+                    <span className="sm dim">{name}</span>
+                    <span className="sm nowrap">{tp.label}</span>
+                    <Bar value={(tp.have / tp.need) * 100} tone={tp.done ? 'green' : 'blue'} label={`${name} progress`} />
+                  </div>
+                )
+              })}
             </li>
           )
         })}

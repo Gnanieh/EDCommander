@@ -22,7 +22,13 @@ const api = {
   },
   quests: {
     get: (): Promise<Quest[]> => ipcRenderer.invoke('quests:get'),
-    save: (list: Quest[]): Promise<Quest[]> => ipcRenderer.invoke('quests:save', list)
+    save: (list: Quest[]): Promise<Quest[]> => ipcRenderer.invoke('quests:save', list),
+    /** The main process marked steps done (their needs were met). */
+    on: (cb: (list: Quest[]) => void): (() => void) => {
+      const listener = (_e: IpcRendererEvent, list: Quest[]) => cb(list)
+      ipcRenderer.on('quests:push', listener)
+      return () => ipcRenderer.removeListener('quests:push', listener)
+    }
   },
   overlay: {
     get: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:get'),

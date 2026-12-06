@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyEvent, createState, type JEvent } from '../src/main/journal/reducer'
-import { commanderBrief, importQuest, missingInput, ownedShipOptions, questPrompt, QUEST_TEMPLATES, sanitizeQuests, stepDone, templateValues, trackProgress } from '../src/shared/quests'
+import { commanderBrief, importQuest, latchQuests, missingInput, ownedShipOptions, questPrompt, QUEST_TEMPLATES, sanitizeQuests, stepDone, templateValues, trackName, trackProgress } from '../src/shared/quests'
 
 const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
 
@@ -34,6 +34,10 @@ describe('personal quests', () => {
     expect(p).toContain('Plan the engineering upgrades for my Krait MkII for bounty hunting')
     expect(p).toContain('"edcQuest": 1')
     expect(p).toContain('Combat: 0=Harmless')
+    expect(p).toContain("Don't ask me questions first")
+    expect(p).toContain('Name a system or station only when you are sure it is right')
+    expect(p).toContain('"material":"<exact in-game English name>"')
+    expect(p).toContain('at most 12')
     expect(p).not.toContain('Secret Name')
     expect(p).not.toContain('F123')
   })
@@ -61,40 +65,80 @@ describe('personal quests', () => {
     expect(missingInput(t, templateValues(t, {}, createState()))?.id).toBe('ship') // no ships known yet
   })
 
-  it('imports a reply, resolving tracked steps by the names an LLM writes', () => {
+  it('imports a reply, resolving needs by the names an LLM writes', () => {
     const s = commander()
     const r = importQuest(reply(`{
       "edcQuest": 1, "title": "Krait bounty build", "summary": "Engineer FSD and weapons.",
       "steps": [
-        { "title": "Collect Pharmaceutical Isolators", "where": "HGE in Boom systems", "track": { "kind": "material", "material": "Pharmaceutical Isolators", "count": 30 } },
-        { "title": "Farseer to grade 5", "track": { "kind": "engineer", "engineer": "felicity farseer", "grade": 5 } },
-        { "title": "Reach Dangerous", "track": { "kind": "rank", "rank": "Combat", "level": "Dangerous" } },
-        { "title": "Save up", "track": { "kind": "credits", "amount": "50,000,000" } },
+        { "title": "Collect Pharmaceutical Isolators", "where": "HGE in Boom systems", "needs": [{ "kind": "material", "material": "Pharmaceutical Isolators", "count": 30 }] },
+        { "title": "Farseer to grade 5", "needs": [{ "kind": "engineer", "engineer": "felicity farseer", "grade": 5 }] },
+        { "title": "Reach Dangerous", "needs": [{ "kind": "rank", "rank": "Combat", "level": "Dangerous" }] },
+        { "title": "Save up", "needs": [{ "kind": "credits", "amount": "50,000,000" }] },
         { "title": "Buy a Python Mk II", "track": { "kind": "ship", "ship": "Krait Mk II" } },
         { "title": "Fit a 5A FSD", "detail": "At Jameson Memorial." },
-        { "title": "Grab some Unobtainium", "track": { "kind": "material", "material": "Unobtainium", "count": 5 } },
+        { "title": "Grab iron and Unobtainium", "needs": [{ "kind": "material", "material": "Iron", "count": 50 }, { "kind": "material", "material": "Unobtainium", "count": 5 }] },
       ]
     }`), 'engineer-ship', '2026-12-04T10:00:00Z', 'q1')
     expect(r.error).toBeUndefined()
     const q = r.quest!
     expect(q.title).toBe('Krait bounty build')
     expect(q.steps).toHaveLength(7)
-    expect(q.steps[0].track).toEqual({ kind: 'material', material: 'pharmaceuticalisolators', count: 30 })
-    expect(q.steps[2].track).toEqual({ kind: 'rank', rank: 'Combat', level: 6 })
-    expect(q.steps[3].track).toEqual({ kind: 'credits', amount: 50_000_000 })
-    expect(q.steps[4].track).toEqual({ kind: 'ship', ship: 'krait_mkii' })
-    expect(q.steps[5].track).toBeUndefined()
-    expect(q.steps[6].track).toBeUndefined()
+    expect(q.steps[0].needs).toEqual([{ kind: 'material', material: 'pharmaceuticalisolators', count: 30 }])
+    expect(q.steps[2].needs).toEqual([{ kind: 'rank', rank: 'Combat', level: 6 }])
+    expect(q.steps[3].needs).toEqual([{ kind: 'credits', amount: 50_000_000 }])
+    expect(q.steps[4].needs).toEqual([{ kind: 'ship', ship: 'krait_mkii' }]) // the older single "track" still reads
+    expect(q.steps[5].needs).toBeUndefined()
+    // Iron alone would tick the step before the Unobtainium is in, so the whole step goes by hand.
+    expect(q.steps[6].needs).toBeUndefined()
     expect(r.warnings).toEqual(['Step 7: unknown material "Unobtainium", so it\'s ticked by hand.'])
 
     // Progress comes straight from the journal state.
-    expect(trackProgress(q.steps[0].track!, s)).toMatchObject({ have: 12, need: 30, label: '12 / 30', done: false })
-    expect(trackProgress(q.steps[1].track!, s)).toMatchObject({ label: 'G3 of G5', done: false })
-    expect(trackProgress(q.steps[2].track!, s)).toMatchObject({ label: 'Expert, need Dangerous', done: false })
+    expect(trackProgress(q.steps[0].needs![0], s)).toMatchObject({ have: 12, need: 30, label: '12 / 30', done: false })
+    expect(trackProgress(q.steps[1].needs![0], s)).toMatchObject({ label: 'G3 of G5', done: false })
+    expect(trackProgress(q.steps[2].needs![0], s)).toMatchObject({ label: 'Expert, need Dangerous', done: false })
     expect(stepDone(q.steps[4], s)).toBe(true) // already owns a Krait MkII
     applyEvent(s, ev('MaterialCollected', { Category: 'Manufactured', Name: 'pharmaceuticalisolators', Count: 18 }))
     expect(stepDone(q.steps[0], s)).toBe(true)
     expect(stepDone({ ...q.steps[5], done: true }, s)).toBe(true)
+  })
+
+  it('ticks a step with several needs only when all are met, with material counts capped by grade', () => {
+    const s = commander()
+    const r = importQuest(reply(`{ "title": "FSD G5", "steps": [{ "title": "Gather FSD materials", "needs": [
+      { "kind": "material", "material": "Iron", "count": 100 },
+      { "kind": "material", "material": "Pharmaceutical Isolators", "count": 150 }
+    ] }] }`), 'engineer-ship', 'now', 'q')
+    const st = r.quest!.steps[0]
+    // Pharmaceutical Isolators are grade 5, capped at 100, so 150 could never be met.
+    expect(st.needs).toEqual([{ kind: 'material', material: 'iron', count: 100 }, { kind: 'material', material: 'pharmaceuticalisolators', count: 100 }])
+    expect(st.needs!.map(trackName)).toEqual(['Iron', 'Pharmaceutical Isolators'])
+    expect(trackName({ kind: 'rank', rank: 'Explore', level: 3 })).toBe('Exploration rank')
+    expect(trackName({ kind: 'ship', ship: 'krait_mkii' })).toBe('Krait MkII')
+    expect(stepDone(st, s)).toBe(false) // iron 120 of 100 is met, isolators 12 of 100 is not
+    applyEvent(s, ev('MaterialCollected', { Category: 'Manufactured', Name: 'pharmaceuticalisolators', Count: 88 }))
+    expect(stepDone(st, s)).toBe(true)
+
+    // Needs past the limit would be cut off and tick the step early, so it goes by hand.
+    const many = JSON.stringify({ title: 'T', steps: [{ title: 'S', needs: Array.from({ length: 13 }, () => ({ kind: 'credits', amount: 1 })) }] })
+    const big = importQuest(many, 'custom', 'now', 'q')
+    expect(big.quest!.steps[0].needs).toBeUndefined()
+    expect(big.warnings).toEqual(["Step 1: more than 12 needs, so it's ticked by hand."])
+  })
+
+  it('keeps a step done once its needs were met, even after the materials are spent', () => {
+    const s = commander()
+    const r = importQuest(reply(`{ "title": "Trade", "steps": [
+      { "title": "Hold isolators", "needs": [{ "kind": "material", "material": "Pharmaceutical Isolators", "count": 30 }] },
+      { "title": "Roll at Farseer" }
+    ] }`), 'engineer-ship', 'now', 'q')
+    let list = [r.quest!]
+    expect(latchQuests(list, s)).toBeUndefined() // 12 of 30: nothing to mark
+    applyEvent(s, ev('MaterialCollected', { Category: 'Manufactured', Name: 'pharmaceuticalisolators', Count: 18 }))
+    list = latchQuests(list, s)!
+    expect(list[0].steps.map((st) => st.done)).toEqual([true, undefined])
+    expect(latchQuests(list, s)).toBeUndefined() // already marked
+    applyEvent(s, ev('MaterialDiscarded', { Category: 'Manufactured', Name: 'pharmaceuticalisolators', Count: 20 }))
+    expect(stepDone(list[0].steps[0], s)).toBe(true)
   })
 
   it('explains a reply with no usable JSON', () => {
@@ -107,8 +151,13 @@ describe('personal quests', () => {
     const r = importQuest(`{"title":"<b>Hi</b>\\u0007","steps":[{"title":"${long}"}]}`, 'custom', 'now', 'q')
     expect(r.quest!.title).toBe('<b>Hi</b>') // rendered as text by React, never as HTML
     expect(r.quest!.steps[0].title.length).toBe(160)
-    const saved = sanitizeQuests([r.quest, { id: 'bad' }, null, { id: 'q2', title: 'T', steps: [{ id: 's', title: 'S', done: 'yes', track: { kind: 'credits', amount: -5 } }] }])
-    expect(saved.map((q) => q.id)).toEqual(['q', 'q2'])
-    expect(saved[1].steps[0]).toEqual({ id: 's', title: 'S', detail: undefined, where: undefined, track: undefined, done: undefined })
+    const saved = sanitizeQuests([
+      r.quest, { id: 'bad' }, null,
+      { id: 'q2', title: 'T', steps: [{ id: 's', title: 'S', done: 'yes', track: { kind: 'credits', amount: -5 } }] },
+      { id: 'q3', title: 'Saved before needs', steps: [{ id: 's', title: 'S', track: { kind: 'credits', amount: 5 } }] }
+    ])
+    expect(saved.map((q) => q.id)).toEqual(['q', 'q2', 'q3'])
+    expect(saved[1].steps[0]).toEqual({ id: 's', title: 'S', detail: undefined, where: undefined, needs: undefined, done: undefined })
+    expect(saved[2].steps[0].needs).toEqual([{ kind: 'credits', amount: 5 }])
   })
 })

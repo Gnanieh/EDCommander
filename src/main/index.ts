@@ -3,8 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
-import type { OverlayState } from '../shared/types'
-import { sanitizeQuests, type Quest } from '../shared/quests'
+import type { OverlayState, Snapshot } from '../shared/types'
+import { latchQuests, sanitizeQuests, type Quest } from '../shared/quests'
 import icon from '../../resources/icon.ico?asset'
 import { installUpdate, startUpdater, updateState } from './updater'
 import { isAppUrl, isExternalAllowed } from './security'
@@ -42,13 +42,13 @@ function loadQuests(): Quest[] {
 }
 
 function saveQuests(v: unknown): Quest[] {
-  const list = sanitizeQuests(v)
+  quests = sanitizeQuests(v)
   try {
-    writeFileSync(questsPath(), JSON.stringify(list, null, 2))
+    writeFileSync(questsPath(), JSON.stringify(quests, null, 2))
   } catch {
     // Not fatal: the quests just won't survive a restart.
   }
-  return list
+  return quests
 }
 
 function loadSettings(): Settings {
@@ -70,6 +70,7 @@ function saveSettings(s: Settings): void {
 let win: BrowserWindow | null = null
 let service: JournalService | null = null
 let settings: Settings = {}
+let quests: Quest[] = []
 let overlay: BrowserWindow | null = null
 let editing = false
 const keys: { toggle?: string; edit?: string } = {}
@@ -77,8 +78,13 @@ const keys: { toggle?: string; edit?: string } = {}
 function startService(dir: string): void {
   service?.stop()
   service = new JournalService(dir)
-  service.on('snapshot', (snap) => {
+  service.on('snapshot', (snap: Snapshot) => {
     for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('state:push', snap)
+    // Checked here, not in the Quests view, so a step met while that view is closed still stays done.
+    const latched = latchQuests(quests, snap.state)
+    if (!latched) return
+    saveQuests(latched)
+    if (win && !win.isDestroyed()) win.webContents.send('quests:push', quests)
   })
   void service.start()
 }
@@ -288,6 +294,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     settings = loadSettings()
+    quests = loadQuests()
     // The app needs no camera, microphone, location, notifications or the like: refuse them all.
     // Copy prompt (Personal quests) writes to the clipboard, so that one is allowed.
     session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'clipboard-sanitized-write'))
@@ -305,7 +312,7 @@ if (!app.requestSingleInstanceLock()) {
       startService(settings.journalDir)
       return true
     })
-    handle('quests:get', () => loadQuests())
+    handle('quests:get', () => quests)
     handle('quests:save', (_e, list: unknown) => saveQuests(list))
     handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
     handle('update:get', () => updateState())

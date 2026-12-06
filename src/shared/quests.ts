@@ -20,8 +20,9 @@ export interface QuestStep {
   title: string
   detail?: string
   where?: string
-  track?: QuestTrack
-  /** Ticked by hand. A tracked step also counts as done once the journal says so. */
+  /** Outcomes read from the journals. The step counts as done once all of them are met. */
+  needs?: QuestTrack[]
+  /** Ticked by hand. */
   done?: boolean
 }
 
@@ -255,7 +256,9 @@ ${commanderBrief(s)}
 
 ${t.ask(templateValues(t, values, s), s)}
 
-Use current game mechanics. Be specific: name systems, stations, engineers, blueprints and materials. Keep each step to one thing I do.
+Use current game mechanics. The game changes often and your knowledge may be out of date: if you are not sure something still works, say so in that step's detail. Name engineers, blueprints and materials exactly. Name a system or station only when you are sure it is right (engineer workshops, tech brokers, well-known hubs). Otherwise say what to look for, such as the station type, economy or service, and I will find one on Inara or Spansh. If you can search the web, check locations there. Keep each step to one thing I do.
+
+Don't ask me questions first. If something is unclear, make a sensible assumption and say so in the summary.
 
 Write your advice first if you like. Then end your reply with exactly one JSON block in a \`\`\`json fence, in this shape, so my tracker app can import it:
 
@@ -265,21 +268,21 @@ Write your advice first if you like. Then end your reply with exactly one JSON b
   "title": "Short goal name, under 60 characters",
   "summary": "One or two sentences on the plan",
   "steps": [
-    { "title": "What to do, under 80 characters", "detail": "How and why, under 400 characters", "where": "System / station, if it matters", "track": { "kind": "material", "material": "Pharmaceutical Isolators", "count": 30 } }
+    { "title": "What to do, under 80 characters", "detail": "How and why, under 400 characters", "where": "System / station, if it matters", "needs": [{ "kind": "material", "material": "Pharmaceutical Isolators", "count": 30 }, { "kind": "material", "material": "Iron", "count": 50 }] }
   ]
 }
 \`\`\`
 
 Rules for the JSON:
-- 3 to 15 steps, in the order I should do them. "detail", "where" and "track" are optional.
-- Add "track" only when the step's outcome is one of these, so the app can tick it off from my journals. Use exactly these shapes:
-  {"kind":"material","material":"<material name as in my list above>","count":<total to hold, not to collect>}
+- 3 to 15 steps, in the order I should do them. "detail", "where" and "needs" are optional.
+- Add "needs" only for outcomes of these kinds, so the app can tick the step off from my journals. One entry per outcome, at most ${MAX.needs}. The step counts as done when all of them are met. Gather all the materials for a blueprint in one step's "needs", then make applying the blueprint a separate step. Use exactly these shapes:
+  {"kind":"material","material":"<exact in-game English name>","count":<total to hold, not to collect; at most the grade cap: G1 300, G2 250, G3 200, G4 150, G5 100>}
   {"kind":"engineer","engineer":"<engineer name>","grade":<1-5, or 0 for just unlocked>}
   {"kind":"rank","rank":"<Combat|Trade|Explore|Soldier|Exobiologist|Federation|Empire>","level":<number from the ladders below>}
   {"kind":"credits","amount":<credit balance to reach>}
   {"kind":"ship","ship":"<ship name, e.g. Krait MkII>"}
   {"kind":"cargo","commodity":"<commodity name>","count":<tonnes to have in the hold>}
-- Leave "track" out for everything else (fitting a module, applying a blueprint, travelling); I tick those off by hand.
+- Leave "needs" out for everything else (fitting a module, applying a blueprint, travelling); I tick those off by hand.
 - Plain text only in the strings: no markdown, no HTML.
 
 Rank ladders (level=name):
@@ -288,7 +291,7 @@ ${RANK_LADDERS}`
 
 // ---- import ----
 
-const MAX = { title: 100, summary: 600, stepTitle: 160, detail: 1200, where: 160, steps: 30 }
+const MAX = { title: 100, summary: 600, stepTitle: 160, detail: 1200, where: 160, steps: 30, needs: 12 }
 
 /** Untrusted text from an LLM: plain string, trimmed, control characters stripped, capped. */
 function text(v: unknown, max: number): string | undefined {
@@ -330,7 +333,8 @@ export function readTrack(raw: unknown): { track?: QuestTrack; problem?: string 
       const count = int(r.count, 1, 300)
       if (!key) return { problem: `unknown material "${name ?? ''}"` }
       if (!count) return { problem: `no count for ${name}` }
-      return { track: { kind, material: key, count } }
+      // You can't hold more than the grade cap, so a higher target could never be met.
+      return { track: { kind, material: key, count: Math.min(count, MATERIAL_CAP[materialInfo(key)?.grade ?? 0] ?? count) } }
     }
     case 'engineer': {
       const name = text(r.engineer ?? r.name, 80)
@@ -361,6 +365,20 @@ export function readTrack(raw: unknown): { track?: QuestTrack; problem?: string 
     default:
       return { problem: `unknown track kind "${text(r.kind, 30) ?? ''}"` }
   }
+}
+
+/** A step's needs: the `needs` list, or the older single `track`. Returns why any couldn't be read. */
+function readNeeds(r: Record<string, unknown>): { needs?: QuestTrack[]; problems: string[] } {
+  const raw = Array.isArray(r.needs) ? r.needs : r.track ? [r.track] : []
+  const problems = raw.length > MAX.needs ? [`more than ${MAX.needs} needs`] : []
+  const needs: QuestTrack[] = []
+  for (const x of raw.slice(0, MAX.needs)) {
+    const { track, problem } = readTrack(x)
+    if (track) needs.push(track)
+    else if (problem) problems.push(problem)
+  }
+  // A need left out would let the step tick itself too early, so the whole step goes by hand.
+  return { needs: needs.length && !problems.length ? needs : undefined, problems }
 }
 
 /** The JSON object in an LLM reply: a fenced block, or the outermost braces. Tolerates trailing commas. */
@@ -403,9 +421,9 @@ export function importQuest(reply: string, template: string, now: string, id: st
     const r = st as Record<string, unknown>
     const title = text(r.title, MAX.stepTitle)
     if (!title) continue
-    const { track, problem } = readTrack(r.track)
-    if (problem) warnings.push(`Step ${out.length + 1}: ${problem}, so it's ticked by hand.`)
-    out.push({ id: `${id}-${out.length}`, title, detail: text(r.detail, MAX.detail), where: text(r.where, MAX.where), track })
+    const { needs, problems } = readNeeds(r)
+    if (problems.length) warnings.push(`Step ${out.length + 1}: ${problems.join('; ')}, so it's ticked by hand.`)
+    out.push({ id: `${id}-${out.length}`, title, detail: text(r.detail, MAX.detail), where: text(r.where, MAX.where), needs })
   }
   if (!out.length) return { error: 'The JSON block has no steps with a title.', warnings }
   return {
@@ -431,7 +449,7 @@ export function sanitizeQuests(v: unknown): Quest[] {
       const sid = text(x.id, 80)
       const stitle = text(x.title, MAX.stepTitle)
       if (!sid || !stitle) continue
-      steps.push({ id: sid, title: stitle, detail: text(x.detail, MAX.detail), where: text(x.where, MAX.where), track: readTrack(x.track).track, done: x.done === true || undefined })
+      steps.push({ id: sid, title: stitle, detail: text(x.detail, MAX.detail), where: text(x.where, MAX.where), needs: readNeeds(x).needs, done: x.done === true || undefined })
     }
     out.push({ id, template: text(r.template, 40) ?? 'custom', title, summary: text(r.summary, MAX.summary), createdAt: text(r.createdAt, 40) ?? new Date(0).toISOString(), steps })
   }
@@ -484,4 +502,42 @@ export function trackProgress(t: QuestTrack, s: CommanderState): TrackProgress {
   }
 }
 
-export const stepDone = (st: QuestStep, s: CommanderState): boolean => !!st.done || (st.track ? trackProgress(st.track, s).done : false)
+/** What a need is about, shown next to its bar, e.g. "Pharmaceutical Isolators", "Combat rank". */
+export function trackName(t: QuestTrack): string {
+  switch (t.kind) {
+    case 'material':
+      return materialInfo(t.material)?.name ?? t.material
+    case 'engineer':
+      return t.engineer
+    case 'rank':
+      return `${RANK_LABELS[t.rank] ?? t.rank} rank`
+    case 'credits':
+      return 'Credits'
+    case 'ship':
+      return shipName(t.ship)
+    case 'cargo':
+      return t.commodity
+  }
+}
+
+/** All of a step's needs are met. False for a step without needs. */
+export const needsMet = (st: QuestStep, s: CommanderState): boolean => !!st.needs?.length && st.needs.every((t) => trackProgress(t, s).done)
+
+export const stepDone = (st: QuestStep, s: CommanderState): boolean => !!st.done || needsMet(st, s)
+
+/**
+ * Marks steps done for good once all their needs are met, so spending the materials at an engineer
+ * later doesn't untick them. Returns undefined when nothing changed.
+ */
+export function latchQuests(list: Quest[], s: CommanderState): Quest[] | undefined {
+  let changed = false
+  const next = list.map((q) => ({
+    ...q,
+    steps: q.steps.map((st) => {
+      if (st.done || !needsMet(st, s)) return st
+      changed = true
+      return { ...st, done: true }
+    })
+  }))
+  return changed ? next : undefined
+}

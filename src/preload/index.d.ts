@@ -16,6 +16,7 @@ declare global {
       quests: {
         get(): Promise<Quest[]>
         save(list: Quest[]): Promise<Quest[]>
+        on(cb: (list: Quest[]) => void): () => void
       }
       overlay: {
         get(): Promise<OverlayState>

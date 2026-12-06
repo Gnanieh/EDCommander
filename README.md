@@ -41,7 +41,7 @@ Under **Missions → Personal quests** you can plan a goal with any AI assistant
 2. Copy the prompt. The app writes in your ranks, ships and their engineering, engineers and materials from your journals. It leaves out your commander name and account ID.
 3. Paste it into Claude, ChatGPT or any other assistant, then paste the whole reply back and import it.
 
-The reply ends in a JSON block the app reads into a checklist. Steps about materials, engineer grades, ranks, credits, ships or cargo tick themselves off as your journals change; the rest you tick by hand. The app still makes no API calls: you do the copying. Quests are saved in `quests.json` next to the app's settings.
+The reply ends in a JSON block the app reads into a checklist. A step can list several needs: materials, engineer grades, ranks, credits, ships or cargo. Each need gets its own progress bar, and the step ticks itself off once your journals show all of them met, so one step can hold every material for a blueprint. A ticked step stays ticked when you later spend those materials at an engineer, even if the app was on another view at the time. Steps without needs you tick by hand. If the app can't match a need (for example a misspelt material), that step is ticked by hand too and the import tells you why. The prompt asks the assistant not to ask questions first, to name a station only when it is sure and otherwise say what to search for on Inara or Spansh, and to say when its game knowledge may be out of date. The app still makes no API calls: you do the copying. Quests are saved in `quests.json` next to the app's settings.
 
 Your quests are listed in a table, 6 to a page, under **Active**, **Completed** and **All** tabs, with a progress bar and the next step for each. You can filter by template and sort by newest, most progress or least progress. Click a quest to open its checklist beside the table.
 
@@ -164,6 +164,14 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 _Nothing yet._
+
+### 0.10.1 (2026-12-06)
+
+- Personal quests: a step whose needs were met stays ticked after you spend the materials, instead of unticking and sending "Next" back to it. Need rows in the quest card no longer wrap: each shows its name and figure on one line above a full-width bar, and the Auto chip moved to the step's title line.
+
+### 0.10.0 (2026-12-06)
+
+- Personal quests: a step can now have several needs, each with its own bar, and ticks itself off when all are met, so one step can gather every material for a blueprint. The prompt now tells the assistant not to ask questions first, to name stations only when sure, to use exact material names (including ones you have none of) and to flag game knowledge that may be out of date. Material targets above the grade cap are lowered to the cap, so they can be met. Quests saved before this still load.
 
 ### 0.9.1 (2026-12-06)
 
