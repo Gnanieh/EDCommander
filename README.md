@@ -75,6 +75,16 @@ By default the app reads from:
 
 If your journals live elsewhere, use **Change folder** at the bottom of any view. The choice is saved, along with the window size and position, in `%APPDATA%\ed-commander\settings.json`.
 
+## Privacy
+
+ED Commander collects nothing about you. It has no server and no account to send anything to.
+
+- **On your PC:** it reads your journal folder and writes two files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting) and `quests.json` (your personal quests).
+- **Update check:** at start-up and every 6 hours the app asks GitHub for the latest release. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
+- **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
+- **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
+- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings and quests. Delete that folder to remove them.
+
 ## Development
 
 | Command | What it does |
@@ -155,6 +165,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 _Nothing yet._
 
+### 0.9.1 (2026-12-06)
+
+- Licence: the repository has an MIT `LICENSE` file, and the installer and portable exe ship it with the Rajdhani and Saira font licences. A new Privacy section says what the app stores and sends, and how to remove your data.
+
 ### 0.9.0 (2026-12-05)
 
 - The repository is public, with bug report and feature request forms under Issues. The release workflow now publishes one release per tag, with the changelog as its notes.
@@ -209,6 +223,15 @@ _Nothing yet._
 
 ## Licence
 
-MIT.
+[MIT](LICENSE), © 2026 Sigvidas Pijus Krinickas.
+
+The app also contains:
+
+- the Rajdhani and Saira fonts, under the SIL Open Font License 1.1
+- React, electron-updater and their dependencies, under their own permissive licences
+- Electron and Chromium
+- ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs)
+
+The licence texts sit next to `ED Commander.exe` in the install folder: `LICENSE.txt`, `LICENSE.rajdhani.txt`, `LICENSE.saira.txt`, `LICENSE.electron.txt` and `LICENSES.chromium.html`. The dependencies' licences are inside `resources\app.asar`.
 
 Elite Dangerous is a trademark of Frontier Developments plc. This project is not affiliated with or endorsed by Frontier Developments.
