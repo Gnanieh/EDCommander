@@ -6,6 +6,7 @@ import { JournalService } from './journal/service'
 import type { OverlayState, Snapshot } from '../shared/types'
 import { latchQuests, sanitizeQuests, type Quest } from '../shared/quests'
 import { parseSpanshCsv, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../shared/route'
+import { sanitizePins, type Pin } from '../shared/engineering'
 import icon from '../../resources/icon.ico?asset'
 import { installUpdate, startUpdater, updateState } from './updater'
 import { isAppUrl, isExternalAllowed } from './security'
@@ -73,6 +74,27 @@ function saveRoute(): void {
 
 function pushRoute(): void {
   for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('route:push', route)
+}
+
+// Pinned engineering blueprints (Inventory → Material trader): the player's own data, like quests.
+const pinsPath = () => join(app.getPath('userData'), 'pins.json')
+
+function loadPins(): Pin[] {
+  try {
+    return sanitizePins(JSON.parse(readFileSync(pinsPath(), 'utf8')))
+  } catch {
+    return []
+  }
+}
+
+function savePins(v: unknown): Pin[] {
+  const pins = sanitizePins(v)
+  try {
+    writeFileSync(pinsPath(), JSON.stringify(pins, null, 2))
+  } catch {
+    // Not fatal: the pins just won't survive a restart.
+  }
+  return pins
 }
 
 function loadSettings(): Settings {
@@ -383,6 +405,8 @@ if (!app.requestSingleInstanceLock()) {
       pushRoute()
       return route
     })
+    handle('pins:get', () => loadPins())
+    handle('pins:save', (_e, list: unknown) => savePins(list))
     handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
     handle('update:get', () => updateState())
     handle('update:install', () => installUpdate())

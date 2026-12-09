@@ -3,12 +3,14 @@ import type { CommanderState, InvItem, MaterialType } from '@shared/types'
 import { MATERIALS, MATERIAL_CAP, blueprintName } from '@shared/names'
 import { Bar, Empty, Fig, Panel, Pips } from '../components/ui'
 import { ago, credits, duration, num, pct } from '../format'
+import Trader from './Trader'
 
 const SUBS: [string, string][] = [
   ['materials', 'Materials'],
   ['cargo', 'Cargo'],
   ['locker', 'Ship locker'],
-  ['modules', 'Stored modules']
+  ['modules', 'Stored modules'],
+  ['trader', 'Material trader']
 ]
 
 export default function Inventory({ s, sub }: { s: CommanderState; sub: string }) {
@@ -28,7 +30,7 @@ export default function Inventory({ s, sub }: { s: CommanderState; sub: string }
           </a>
         ))}
       </div>
-      {sub === 'cargo' ? <Cargo s={s} /> : sub === 'locker' ? <Locker s={s} /> : sub === 'modules' ? <Modules s={s} /> : <Materials s={s} />}
+      {sub === 'cargo' ? <Cargo s={s} /> : sub === 'locker' ? <Locker s={s} /> : sub === 'modules' ? <Modules s={s} /> : sub === 'trader' ? <Trader s={s} /> : <Materials s={s} />}
     </>
   )
 }

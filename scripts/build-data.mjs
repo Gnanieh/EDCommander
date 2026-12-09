@@ -42,9 +42,68 @@ async function save(name, data) {
 
 const materials = {}
 for (const r of await table('material')) {
-  materials[r.symbol.toLowerCase()] = { name: r.name, type: r.type, grade: Number(r.rarity) }
+  // category: the material trader's row. "None" (Guardian, Thargoid) can't be traded, so it's left out.
+  const category = r.category && r.category !== 'None' ? r.category : undefined
+  materials[r.symbol.toLowerCase()] = { name: r.name.trim(), type: r.type, grade: Number(r.rarity), category }
 }
 await save('materials', materials)
+
+// Engineering recipes from EDCD/coriolis-data, keyed by the journal's BlueprintName / ExperimentalEffect.
+// Material names become symbols; an unknown name stops the build so a rename upstream can't slip through.
+const CORIOLIS = 'https://raw.githubusercontent.com/EDCD/coriolis-data/master/modifications/'
+async function coriolis(name) {
+  const res = await fetch(CORIOLIS + name + '.json')
+  if (!res.ok) throw new Error(`${name}.json: HTTP ${res.status}`)
+  return res.json()
+}
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+const bySymbolName = new Map(Object.entries(materials).map(([k, m]) => [norm(m.name), k]))
+bySymbolName.set(norm('Adaptive Encyptors Capture'), 'adaptiveencryptors') // typo upstream
+function recipe(components, where) {
+  const out = {}
+  for (const [name, n] of Object.entries(components)) {
+    const sym = bySymbolName.get(norm(name))
+    if (!sym) throw new Error(`${where}: unknown material "${name}"`)
+    out[sym] = n
+  }
+  return out
+}
+// Blueprints that fit several module types get one group name instead of their first module's.
+const GROUP = {
+  Misc_LightWeight: 'Utility mounts', Misc_Reinforced: 'Utility mounts', Misc_Shielded: 'Utility mounts',
+  Sensor_FastScan: 'Scanners', Scanner_LongRange: 'Scanners', Scanner_WideAngle: 'Scanners'
+}
+const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase())
+
+const specials = await coriolis('specials')
+const experimentals = {}
+for (const [k, x] of Object.entries(specials)) {
+  if (x.components) experimentals[k] = { name: x.name, cost: recipe(x.components, k) }
+}
+// Which experimentals each blueprint's modules accept, from coriolis' per-module lists.
+const accepts = {}
+for (const m of Object.values(await coriolis('modules'))) {
+  for (const b of Object.keys(m.blueprints ?? {})) {
+    accepts[b] ??= new Set()
+    for (const x of m.specials ?? []) if (experimentals[x]) accepts[b].add(x)
+  }
+}
+const blueprints = {}
+for (const [k, b] of Object.entries(await coriolis('blueprints'))) {
+  if (k !== b.fdname) continue // coriolis-only variants (MC_Overcharged): the journal never names them
+  const grades = {}
+  for (const [g, v] of Object.entries(b.grades)) grades[g] = recipe(v.components, `${k} G${g}`)
+  // One entry per name: coriolis lists Plasma Slug twice with the same recipe.
+  const x = [...(accepts[k] ?? [])].filter((id, i, all) => all.findIndex((o) => experimentals[o].name === experimentals[id].name) === i)
+  blueprints[k] = {
+    name: titleCase(b.name),
+    module: GROUP[k] ?? b.modulename[0].replace('mainentance', 'maintenance'),
+    grades,
+    x: x.length ? x : undefined
+  }
+}
+await save('blueprints', blueprints)
+await save('experimentals', experimentals)
 
 const modules = {}
 for (const r of await table('outfitting')) {

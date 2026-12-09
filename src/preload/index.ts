@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { OverlayState, Snapshot, UpdateState } from '../shared/types'
 import type { Quest } from '../shared/quests'
 import type { Route } from '../shared/route'
+import type { Pin } from '../shared/engineering'
 
 const api = {
   getState: (): Promise<Snapshot | undefined> => ipcRenderer.invoke('state:get'),
@@ -41,6 +42,10 @@ const api = {
       ipcRenderer.on('route:push', listener)
       return () => ipcRenderer.removeListener('route:push', listener)
     }
+  },
+  pins: {
+    get: (): Promise<Pin[]> => ipcRenderer.invoke('pins:get'),
+    save: (list: Pin[]): Promise<Pin[]> => ipcRenderer.invoke('pins:save', list)
   },
   overlay: {
     get: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:get'),

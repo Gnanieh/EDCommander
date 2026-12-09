@@ -17,7 +17,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
 | **Route** | A route you imported from Spansh, with the next target and rows that tick themselves off from your journals (see below) |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
-| **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules |
+| **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
 | **Career** | Earnings by activity, logbook totals and your most visited systems |
 
 While the game is running, the panel updates live as the game writes to the journal, `Status.json`, `Cargo.json`, `ShipLocker.json`, `Backpack.json` and `NavRoute.json`.
@@ -61,6 +61,14 @@ Rows tick themselves off from your journals. The CSV's columns decide how:
 
 Scans count even if you made them before the import: the import reads your journals again, which takes as long as starting the app. Species are matched by their English names. You can tick or untick a row by hand, and then the journal leaves it alone. A new import replaces the route. The app makes no call to Spansh: it only reads the file you pick. The route is saved in `route.json` next to the app's settings.
 
+## Material trader and pinned blueprints
+
+**Inventory → Material trader** lays out raw, manufactured and encoded materials like the in-game material trader: a row per category, a column per grade, and your count against the cap in each cell. It works anywhere, so you can plan a trade before you fly to a trader. Click a material to see what you hold that trades into it, the rate, and how many you can get. Guardian and Thargoid materials aren't on the grid, because traders don't take them.
+
+Pin the blueprints you plan to roll. Pick a blueprint (grouped by module), a target grade, and optionally a fitted engineered module from your fleet and an experimental effect. A module that already has that blueprint starts from its current grade and quality; any other module starts from scratch. The table sums all pins: each material needed for the next grade and to the target, what you hold, what's missing, and the best trade for it. The best trade covers the shortfall with the smallest share of a material you can spare, and never offers material your pins need. The grid marks every pinned material with what you hold against what the pins need.
+
+Two figures are estimates. Rolls assume full engineer reputation, where grade N takes N rolls. The trade rates are 6 to 1 for one grade up, 1 to 3 for one grade down, and 6 times the cost across categories of the same type, rounded up to whole trades. Pins are saved in `pins.json` next to the app's settings.
+
 ## Install and run
 
 You need [Node.js](https://nodejs.org/) 22.12 or newer on Windows.
@@ -95,11 +103,11 @@ If your journals live elsewhere, use **Change folder** at the bottom of any view
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes three files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting), `quests.json` (your personal quests) and `route.json` (the Spansh route you imported, with its ticks).
+- **On your PC:** it reads your journal folder and writes four files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks) and `pins.json` (your pinned engineering blueprints).
 - **Update check:** at start-up and every 6 hours the app asks GitHub for the latest release. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
-- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings and quests. Delete that folder to remove them.
+- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings, quests, route and pins. Delete that folder to remove them.
 
 ## Development
 
@@ -112,7 +120,7 @@ ED Commander collects nothing about you. It has no server and no account to send
 | `npm run dist` | Installer and portable exe to `dist/` |
 | `npm run release -- <patch\|minor\|major>` | Checks, version bump, changelog and installer in one go (see below) |
 | `npm run icon` | Re-render `resources/icon.ico` and `icon.png` from `resources/icon.svg` |
-| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs) |
+| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and the engineering recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data) |
 
 To have the tests also replay your own journal folder end to end:
 
@@ -182,6 +190,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 - Personal quests: clicking a quest opens its checklist in a popup instead of a panel beside the table, so the table uses the full width. No quest opens until you click one.
 - Map tab: an interactive map of the systems you've visited, with filters for scanned, mapped and landed, and a list of your own bodies per system. It replaces the fixed map on the Career tab.
 - Route tab: import any Spansh route from its CSV download. It shows the next target with a copy button, and rows tick themselves off from your journals (organic analyses, body scans or arrivals). The overlay shows the next target.
+- Inventory → Material trader: the in-game trader grid with your counts, usable away from a trader, with the trades into each material. Pin engineering blueprints to see the materials you hold and lack for the next grade and the target grade, summed across pins, with the best trade for each shortfall.
 
 ### 0.10.1 (2026-12-06)
 
@@ -256,7 +265,7 @@ The app also contains:
 - the Rajdhani and Saira fonts, under the SIL Open Font License 1.1
 - React, electron-updater and their dependencies, under their own permissive licences
 - Electron and Chromium
-- ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs)
+- ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and engineering blueprint and experimental recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data); this game data is Frontier's, used under Frontier's terms
 
 The licence texts sit next to `ED Commander.exe` in the install folder: `LICENSE.txt`, `LICENSE.rajdhani.txt`, `LICENSE.saira.txt`, `LICENSE.electron.txt` and `LICENSES.chromium.html`. The dependencies' licences are inside `resources\app.asar`.
 
