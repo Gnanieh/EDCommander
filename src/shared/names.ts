@@ -5,7 +5,8 @@ import commoditiesData from './data/commodities.json'
 import microData from './data/microresources.json'
 import type { MaterialType } from './types'
 
-export interface MaterialInfo { name: string; type: MaterialType; grade: number }
+/** category: the material trader's row ("1".."7" for raw). Absent for Guardian and Thargoid materials, which can't be traded. */
+export interface MaterialInfo { name: string; type: MaterialType; grade: number; category?: string }
 interface ModuleInfo { name: string; cat: string; cls: string; rating: string; mount?: string }
 
 export const MATERIALS = materialsData as Record<string, MaterialInfo>

@@ -15,7 +15,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. In a wing, it names your wingmates and notes that missions they share with you can't be listed: the game only writes those to the journal of the wingmate who took them. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
-| **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules |
+| **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
 | **Career** | Earnings by activity, logbook totals and a top-down map of the systems you've visited |
 
 While the game is running, the panel updates live as the game writes to the journal, `Status.json`, `Cargo.json`, `ShipLocker.json`, `Backpack.json` and `NavRoute.json`.
@@ -44,6 +44,14 @@ Under **Missions → Personal quests** you can plan a goal with any AI assistant
 The reply ends in a JSON block the app reads into a checklist. A step can list several needs: materials, engineer grades, ranks, credits, ships or cargo. Each need gets its own progress bar, and the step ticks itself off once your journals show all of them met, so one step can hold every material for a blueprint. A ticked step stays ticked when you later spend those materials at an engineer, even if the app was on another view at the time. Steps without needs you tick by hand. If the app can't match a need (for example a misspelt material), that step is ticked by hand too and the import tells you why. The prompt asks the assistant not to ask questions first, to name a station only when it is sure and otherwise say what to search for on Inara or Spansh, and to say when its game knowledge may be out of date. The app still makes no API calls: you do the copying. Quests are saved in `quests.json` next to the app's settings.
 
 Your quests are listed in a table, 6 to a page, under **Active**, **Completed** and **All** tabs, with a progress bar and the next step for each. You can filter by template and sort by newest, most progress or least progress. Click a quest to open its checklist beside the table.
+
+## Material trader and pinned blueprints
+
+**Inventory → Material trader** lays out raw, manufactured and encoded materials like the in-game material trader: a row per category, a column per grade, and your count against the cap in each cell. It works anywhere, so you can plan a trade before you fly to a trader. Click a material to see what you hold that trades into it, the rate, and how many you can get. Guardian and Thargoid materials aren't on the grid, because traders don't take them.
+
+Pin the blueprints you plan to roll. Pick a blueprint (grouped by module), a target grade, and optionally a fitted engineered module from your fleet and an experimental effect. A module that already has that blueprint starts from its current grade and quality; any other module starts from scratch. The table sums all pins: each material needed for the next grade and to the target, what you hold, what's missing, and the best trade for it. The best trade covers the shortfall with the smallest share of a material you can spare, and never offers material your pins need. The grid marks every pinned material with what you hold against what the pins need.
+
+Two figures are estimates. Rolls assume full engineer reputation, where grade N takes N rolls. The trade rates are 6 to 1 for one grade up, 1 to 3 for one grade down, and 6 times the cost across categories of the same type, rounded up to whole trades. Pins are saved in `pins.json` next to the app's settings.
 
 ## Install and run
 
@@ -79,11 +87,11 @@ If your journals live elsewhere, use **Change folder** at the bottom of any view
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes two files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting) and `quests.json` (your personal quests).
+- **On your PC:** it reads your journal folder and writes three files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting), `quests.json` (your personal quests) and `pins.json` (your pinned engineering blueprints).
 - **Update check:** at start-up and every 6 hours the app asks GitHub for the latest release. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
-- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings and quests. Delete that folder to remove them.
+- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings, quests and pins. Delete that folder to remove them.
 
 ## Development
 
@@ -96,7 +104,7 @@ ED Commander collects nothing about you. It has no server and no account to send
 | `npm run dist` | Installer and portable exe to `dist/` |
 | `npm run release -- <patch\|minor\|major>` | Checks, version bump, changelog and installer in one go (see below) |
 | `npm run icon` | Re-render `resources/icon.ico` and `icon.png` from `resources/icon.svg` |
-| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs) |
+| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and the engineering recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data) |
 
 To have the tests also replay your own journal folder end to end:
 
@@ -163,7 +171,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Inventory → Material trader: the in-game trader grid with your counts, usable away from a trader, with the trades into each material. Pin engineering blueprints to see the materials you hold and lack for the next grade and the target grade, summed across pins, with the best trade for each shortfall.
 
 ### 0.10.1 (2026-12-06)
 
@@ -238,7 +246,7 @@ The app also contains:
 - the Rajdhani and Saira fonts, under the SIL Open Font License 1.1
 - React, electron-updater and their dependencies, under their own permissive licences
 - Electron and Chromium
-- ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs)
+- ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and engineering blueprint and experimental recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data); this game data is Frontier's, used under Frontier's terms
 
 The licence texts sit next to `ED Commander.exe` in the install folder: `LICENSE.txt`, `LICENSE.rajdhani.txt`, `LICENSE.saira.txt`, `LICENSE.electron.txt` and `LICENSES.chromium.html`. The dependencies' licences are inside `resources\app.asar`.
 

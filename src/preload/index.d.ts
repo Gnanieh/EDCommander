@@ -1,5 +1,6 @@
 import type { OverlayState, Snapshot, UpdateState } from '../shared/types'
 import type { Quest } from '../shared/quests'
+import type { Pin } from '../shared/engineering'
 
 declare global {
   interface Window {
@@ -17,6 +18,10 @@ declare global {
         get(): Promise<Quest[]>
         save(list: Quest[]): Promise<Quest[]>
         on(cb: (list: Quest[]) => void): () => void
+      }
+      pins: {
+        get(): Promise<Pin[]>
+        save(list: Pin[]): Promise<Pin[]>
       }
       overlay: {
         get(): Promise<OverlayState>

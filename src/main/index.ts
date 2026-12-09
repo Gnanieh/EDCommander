@@ -5,6 +5,7 @@ import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
 import type { OverlayState, Snapshot } from '../shared/types'
 import { latchQuests, sanitizeQuests, type Quest } from '../shared/quests'
+import { sanitizePins, type Pin } from '../shared/engineering'
 import icon from '../../resources/icon.ico?asset'
 import { installUpdate, startUpdater, updateState } from './updater'
 import { isAppUrl, isExternalAllowed } from './security'
@@ -49,6 +50,27 @@ function saveQuests(v: unknown): Quest[] {
     // Not fatal: the quests just won't survive a restart.
   }
   return quests
+}
+
+// Pinned engineering blueprints (Inventory → Material trader): the player's own data, like quests.
+const pinsPath = () => join(app.getPath('userData'), 'pins.json')
+
+function loadPins(): Pin[] {
+  try {
+    return sanitizePins(JSON.parse(readFileSync(pinsPath(), 'utf8')))
+  } catch {
+    return []
+  }
+}
+
+function savePins(v: unknown): Pin[] {
+  const pins = sanitizePins(v)
+  try {
+    writeFileSync(pinsPath(), JSON.stringify(pins, null, 2))
+  } catch {
+    // Not fatal: the pins just won't survive a restart.
+  }
+  return pins
 }
 
 function loadSettings(): Settings {
@@ -314,6 +336,8 @@ if (!app.requestSingleInstanceLock()) {
     })
     handle('quests:get', () => quests)
     handle('quests:save', (_e, list: unknown) => saveQuests(list))
+    handle('pins:get', () => loadPins())
+    handle('pins:save', (_e, list: unknown) => savePins(list))
     handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
     handle('update:get', () => updateState())
     handle('update:install', () => installUpdate())

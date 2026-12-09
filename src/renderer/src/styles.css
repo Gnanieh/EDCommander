@@ -241,6 +241,38 @@ table.mods th, table.mods td { padding: 6px 12px; font-size: 14px; }
 .mat .mn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inv td { padding: 7px 0; }
 
+/* material trader (Inventory → Material trader): the in-game grid, plus pinned blueprints */
+table.tgrid { min-width: 760px; table-layout: fixed; }
+/* Child combinators, so the trades table opened inside the grid keeps the normal table look. */
+table.tgrid > * > tr > * { padding: 3px; border: 0; }
+table.tgrid > * > tr > th { font: 600 15px Rajdhani, sans-serif; color: var(--ink); }
+table.tgrid > * > tr > th:first-child { width: 9.5em; color: var(--dim); }
+.tcell { display: grid; gap: 2px; width: 100%; min-height: 76px; align-content: start; padding: 6px 8px; text-align: left; background: var(--bg); border: 1px solid var(--line); color: var(--ink); font: 13px/1.25 Saira, sans-serif; cursor: pointer; }
+.tcell:hover { border-color: var(--or2); }
+.tcell.on { border-color: var(--or); background: #1a1009; }
+.tcell.zero .tn, .tcell.zero .tf { color: #5a616b; }
+.tcell .tf { font: 600 14px Rajdhani, sans-serif; color: var(--dim); }
+.tcell .tf b { font-size: 17px; color: var(--ink); }
+.tcell .bar { display: block; height: 4px; }
+.tcell .tneed { font-size: 12px; }
+.tcell.short { box-shadow: inset 3px 0 0 var(--or); }
+.tcell.short .tneed { color: var(--or); }
+.tcell.met { box-shadow: inset 3px 0 0 var(--ok); }
+.tcell.met .tneed { color: var(--ok); }
+.tdetail { margin: 4px 0 10px; padding: 12px 14px; background: var(--panel2); border: 1px solid var(--or2); }
+table.tsrc td { font-size: 14px; }
+table.tsrc, table.tneeds, table.tpins { min-width: 560px; }
+table.tneeds td.short b { color: var(--or); }
+.tcell { transition: transform var(--t-press) var(--ease-out), border-color var(--t-press) var(--ease-out); }
+.tcell:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: no-preference) {
+  .tdetail { animation: settle var(--t-enter) var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcell { transition: none; }
+  .tcell:active { transform: none; }
+}
+
 /* career */
 .hbar { display: grid; grid-template-columns: 10em minmax(0, 1fr) 5.2em; gap: 12px; align-items: center; padding: 7px 0; }
 .hbar .t { height: 20px; background: var(--track); }
