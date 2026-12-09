@@ -192,6 +192,31 @@ describe('reducer', () => {
     expect(s.unbanked.explorationSold).toEqual({ systems: 2, credits: 12000 })
   })
 
+  it('keeps your own body record through sales and death', () => {
+    const s = createState()
+    applyEvent(s, ev('FSDJump', { StarSystem: 'A', SystemAddress: 7, StarPos: [0, 0, 0] }))
+    const scan = (id: number, rest: Record<string, unknown>) => applyEvent(s, ev('Scan', { ScanType: 'Detailed', StarSystem: 'A', SystemAddress: 7, BodyName: `A ${id}`, BodyID: id, ...rest }))
+    scan(0, { ScanType: 'AutoScan', StarType: 'K', DistanceFromArrivalLS: 0 })
+    scan(1, { PlanetClass: 'Earthlike body', DistanceFromArrivalLS: 512.3, TerraformState: '', WasDiscovered: false })
+    scan(2, { PlanetClass: 'High metal content body', Landable: true, TerraformState: 'Terraformable' })
+    scan(1, { PlanetClass: 'Earthlike body', WasDiscovered: true }) // a rescan after selling: still your discovery
+    scan(3, {}) // belt cluster
+    scan(4, { ScanType: 'NavBeaconDetail', PlanetClass: 'Icy body' })
+    applyEvent(s, ev('SAAScanComplete', { BodyName: 'A 1', SystemAddress: 7, BodyID: 1 }))
+    applyEvent(s, ev('SAAScanComplete', { BodyName: 'Z 1', SystemAddress: 99, BodyID: 1 })) // not the system you're in
+    applyEvent(s, ev('Touchdown', { StarSystem: 'A', SystemAddress: 7, Body: 'A 2', BodyID: 2 }))
+    applyEvent(s, ev('Touchdown', { StarSystem: 'A', SystemAddress: 7, Body: 'A 5', BodyID: 5 })) // landed, never scanned
+    applyEvent(s, ev('MultiSellExplorationData', { Discovered: [{ SystemName: 'A', NumBodies: 3 }], TotalEarnings: 1 }))
+    applyEvent(s, ev('Died', {}))
+    expect(Object.keys(s.bodies)).toEqual(['A'])
+    expect(s.bodies.A).toEqual([
+      { id: 0, name: 'A 0', kind: 'K', star: true, distanceLs: 0 },
+      { id: 1, name: 'A 1', kind: 'Earthlike body', distanceLs: 512.3, firstDiscovered: true, mapped: true },
+      { id: 2, name: 'A 2', kind: 'High metal content body', landable: true, terraformable: true, landed: true },
+      { id: 5, name: 'A 5', landed: true }
+    ])
+  })
+
   it('counts analysed organic samples and prices them from past sales', () => {
     const s = createState()
     const analyse = (species: string, name: string) => applyEvent(s, ev('ScanOrganic', { ScanType: 'Analyse', Genus: '$Codex_Ent_Bacterial_Genus_Name;', Species: species, Species_Localised: name, SystemAddress: 1, Body: 2 }))

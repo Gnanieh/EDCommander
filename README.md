@@ -14,15 +14,17 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Unbanked** (on the HUD) | Bounty vouchers and combat bonds by faction, unsold exploration data (systems, bodies, first discoveries) and analysed organic samples, against your current rebuy. All of it is lost if the ship is destroyed. Exploration value is estimated from your own average payout per system, because the journal gives no value per body. Organic samples are priced from what Vista Genomics last paid you for that species |
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. In a wing, it names your wingmates and notes that missions they share with you can't be listed: the game only writes those to the journal of the wingmate who took them. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
+| **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
+| **Route** | A route you imported from Spansh, with the next target and rows that tick themselves off from your journals (see below) |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules |
-| **Career** | Earnings by activity, logbook totals and a top-down map of the systems you've visited |
+| **Career** | Earnings by activity, logbook totals and your most visited systems |
 
 While the game is running, the panel updates live as the game writes to the journal, `Status.json`, `Cargo.json`, `ShipLocker.json`, `Backpack.json` and `NavRoute.json`.
 
 ### In-game overlay
 
-A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked) the mission that expires soonest, and your unbanked total when you have one. It's click-through, so it never takes the mouse or focus from the game.
+A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked), the next target of your Spansh route, the mission that expires soonest, and your unbanked total when you have one. It's click-through, so it never takes the mouse or focus from the game.
 
 | Shortcut | Does |
 | --- | --- |
@@ -43,7 +45,21 @@ Under **Missions → Personal quests** you can plan a goal with any AI assistant
 
 The reply ends in a JSON block the app reads into a checklist. A step can list several needs: materials, engineer grades, ranks, credits, ships or cargo. Each need gets its own progress bar, and the step ticks itself off once your journals show all of them met, so one step can hold every material for a blueprint. A ticked step stays ticked when you later spend those materials at an engineer, even if the app was on another view at the time. Steps without needs you tick by hand. If the app can't match a need (for example a misspelt material), that step is ticked by hand too and the import tells you why. The prompt asks the assistant not to ask questions first, to name a station only when it is sure and otherwise say what to search for on Inara or Spansh, and to say when its game knowledge may be out of date. The app still makes no API calls: you do the copying. Quests are saved in `quests.json` next to the app's settings.
 
-Your quests are listed in a table, 6 to a page, under **Active**, **Completed** and **All** tabs, with a progress bar and the next step for each. You can filter by template and sort by newest, most progress or least progress. Click a quest to open its checklist beside the table.
+Your quests are listed in a table, 6 to a page, under **Active**, **Completed** and **All** tabs, with a progress bar and the next step for each. You can filter by template and sort by newest, most progress or least progress. Click a quest to open its checklist in a popup; close it with Close, Esc or a click outside it.
+
+## Spansh routes
+
+Plot any route on [Spansh](https://spansh.co.uk) (exobiology, neutron, road to riches, fleet carrier and the rest), choose **Download as CSV**, then use **Import Spansh CSV** on the **Route** tab. The tab shows the next target with a **Copy system** button for the galaxy map search, the targets and systems left, the value left when the route has a value column, and every column of the CSV in a table, 25 to a page. The overlay shows the next target too.
+
+Rows tick themselves off from your journals. The CSV's columns decide how:
+
+| Route has | A row is done when | For example |
+| --- | --- | --- |
+| Body Name and Landmark Subtype | that species is analysed on that body | Exobiology |
+| Body Name | that body is scanned | Road to riches |
+| neither | you arrive in that system after the import | Neutron, fleet carrier |
+
+Scans count even if you made them before the import: the import reads your journals again, which takes as long as starting the app. Species are matched by their English names. You can tick or untick a row by hand, and then the journal leaves it alone. A new import replaces the route. The app makes no call to Spansh: it only reads the file you pick. The route is saved in `route.json` next to the app's settings.
 
 ## Install and run
 
@@ -79,7 +95,7 @@ If your journals live elsewhere, use **Change folder** at the bottom of any view
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes two files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting) and `quests.json` (your personal quests).
+- **On your PC:** it reads your journal folder and writes three files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting), `quests.json` (your personal quests) and `route.json` (the Spansh route you imported, with its ticks).
 - **Update check:** at start-up and every 6 hours the app asks GitHub for the latest release. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
@@ -163,7 +179,9 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Personal quests: clicking a quest opens its checklist in a popup instead of a panel beside the table, so the table uses the full width. No quest opens until you click one.
+- Map tab: an interactive map of the systems you've visited, with filters for scanned, mapped and landed, and a list of your own bodies per system. It replaces the fixed map on the Career tab.
+- Route tab: import any Spansh route from its CSV download. It shows the next target with a copy button, and rows tick themselves off from your journals (organic analyses, body scans or arrivals). The overlay shows the next target.
 
 ### 0.10.1 (2026-12-06)
 

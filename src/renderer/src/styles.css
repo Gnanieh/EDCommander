@@ -247,22 +247,37 @@ table.mods th, table.mods td { padding: 6px 12px; font-size: 14px; }
 .hbar .t i { display: block; height: 100%; background: var(--or); }
 .hbar .t i.q { background: #4a5260; }
 .hbar b { text-align: right; font: 700 18px Rajdhani, sans-serif; white-space: nowrap; }
-.map { position: relative; height: 460px; background: radial-gradient(ellipse at 50% 40%, #151b24, var(--panel) 70%); }
-.map svg { position: absolute; inset: 0; }
+.map { position: relative; height: 600px; background: radial-gradient(ellipse at 50% 40%, #151b24, var(--panel) 70%); }
+.map svg { position: absolute; inset: 0; cursor: grab; touch-action: none; }
 .map .grid line { stroke: #1d242d; }
-.map .sysdot { fill: #8b95a3; fill-opacity: 0.85; }
+/* The transparent stroke widens the click target of small dots. */
+.map .sysdot { fill: #8b95a3; fill-opacity: 0.85; stroke: transparent; stroke-width: 8; cursor: pointer; }
 .map .sysdot.faint { fill-opacity: 0.45; }
 .map .trail { fill: none; stroke: var(--or); stroke-width: 2; stroke-linejoin: round; }
 .map .sol { fill: none; stroke: var(--bl); stroke-width: 2; }
 .map .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
 .map .you { fill: var(--or); }
-.map .lead { stroke: var(--ink); }
-.map .lead.or { stroke: var(--or); }
 .map .scale { stroke: var(--dim); stroke-width: 2; }
 .map .lbl { font: 500 13px Saira, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; }
 .map .lbl.or { fill: var(--or); }
 .map .lbl.blue { fill: var(--bl); }
 .map .lbl.dim { fill: var(--dim); }
+.map .sysdot.hit { fill: var(--bl); fill-opacity: 1; }
+.map .sysdot.off { fill-opacity: 0.2; }
+.map .ring.or { stroke: var(--or); }
+.map .lbl.sm { font-size: 12px; }
+.mapctl { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.mapctl .btn { min-width: 36px; padding: 0 10px; }
+.maptools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters .btn { gap: 8px; }
+.btn[aria-pressed='true'] { border-color: var(--or); background: #1a1009; }
+.mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 16px; align-items: start; }
+.sysinfo { max-height: 600px; overflow-y: auto; }
+.bodies { list-style: none; margin: 10px 0 0; padding: 0; }
+.bodies li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.bodies .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.bodies .tags:empty { display: none; }
 
 /* missions */
 .mb { margin-bottom: 16px; }
@@ -282,6 +297,9 @@ table.missions .soon { color: var(--or); font-weight: 600; }
 .stn-links { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: baseline; margin-top: 12px; }
 table.stations td { vertical-align: top; }
 table.stations .fig { font: 700 18px Rajdhani, sans-serif; }
+.rt-act { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 12px; }
+table.route tr.here td:first-child { box-shadow: inset 3px 0 0 var(--or); padding-left: 10px; }
+table.route input { accent-color: var(--or); }
 .loc .ext { margin-top: 8px; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .btn:disabled { opacity: 0.4; cursor: default; border-color: var(--line); }
@@ -293,6 +311,7 @@ table.stations .fig { font: 700 18px Rajdhani, sans-serif; }
   .stn-top { grid-template-columns: minmax(0, 1fr); }
   .hud { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'loc' 'shipp' 'route' 'sess' 'unb' 'feed'; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .mapgrid { grid-template-columns: minmax(0, 1fr); }
   .mod { grid-template-columns: 6.5em minmax(0, 1fr) 3em; }
   .mod .eng, .mod .none { grid-column: 2 / 4; }
   .hit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -320,13 +339,14 @@ table.stations .fig { font: 700 18px Rajdhani, sans-serif; }
   table.quests tbody tr:nth-child(7), table.stations tbody tr:nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
   table.quests tbody tr:nth-child(8), table.stations tbody tr:nth-child(8) { animation-delay: calc(var(--stagger) * 7); }
   table.quests tbody tr:nth-child(9), table.stations tbody tr:nth-child(9) { animation-delay: calc(var(--stagger) * 8); }
-  /* The picked quest: the panel arrives first, then its steps settle in after it. */
-  .qboard > .qcard { animation: settle var(--t-enter) var(--ease-out) both; }
-  .qboard > .qcard .qsteps li { animation: rise var(--t-enter) var(--ease-out) both; animation-delay: 140ms; }
-  .qboard > .qcard .qsteps li:nth-child(1) { animation-delay: 60ms; }
-  .qboard > .qcard .qsteps li:nth-child(2) { animation-delay: 80ms; }
-  .qboard > .qcard .qsteps li:nth-child(3) { animation-delay: 100ms; }
-  .qboard > .qcard .qsteps li:nth-child(4) { animation-delay: 120ms; }
+  /* The quest popup: backdrop fades, the panel arrives first, then its steps settle in after it. */
+  .qdialog[open] { animation: settle var(--t-enter) var(--ease-out) both; }
+  .qdialog[open]::backdrop { animation: fade var(--t-enter) var(--ease-out) both; }
+  .qdialog .qsteps li { animation: rise var(--t-enter) var(--ease-out) both; animation-delay: 140ms; }
+  .qdialog .qsteps li:nth-child(1) { animation-delay: 60ms; }
+  .qdialog .qsteps li:nth-child(2) { animation-delay: 80ms; }
+  .qdialog .qsteps li:nth-child(3) { animation-delay: 100ms; }
+  .qdialog .qsteps li:nth-child(4) { animation-delay: 120ms; }
   /* Larger surfaces: the quest builder and the import notice. */
   .qb { animation: rise var(--t-panel) var(--ease-out) both; }
   .qnotice { animation: settle var(--t-enter) var(--ease-out) both; }
@@ -335,6 +355,7 @@ table.stations .fig { font: 700 18px Rajdhani, sans-serif; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 @keyframes settle { from { opacity: 0; transform: scale(0.98); } }
+@keyframes fade { from { opacity: 0; } }
 @keyframes pop { 40% { transform: scale(1.06); } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -404,15 +425,15 @@ html.ov #root { height: 100%; }
 .qfilters label { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; }
 .qfilters select { min-height: 36px; padding: 0 10px; font: 14px Saira, sans-serif; color: var(--ink); background: var(--panel); border: 1px solid var(--line); }
 .qfilters select:focus { border-color: var(--or); outline: none; }
-.qboard { display: flex; flex-wrap: wrap; gap: 16px; align-items: start; }
-.qtable { flex: 999 1 560px; min-width: 0; }
-.qboard > .qcard { flex: 1 1 360px; min-width: 0; }
 table.quests { min-width: 560px; }
 table.quests td { vertical-align: top; }
 table.quests tbody tr { cursor: pointer; }
 table.quests tbody tr:hover td { background: #121922; }
-table.quests tr.on td { background: #1a1009; }
-table.quests tr.on td:first-child { box-shadow: inset 3px 0 0 var(--or); padding-left: 10px; }
+/* Quest popup: the dialog is a bare frame; the panel inside scrolls, so a scrollbar click never reads as a backdrop click. */
+/* showModal() focuses the dialog itself; its ring would frame the whole popup, so it is dropped. Tab reaches Close next. */
+.qdialog { width: min(680px, calc(100vw - 32px)); max-width: none; max-height: none; padding: 0; border: 0; outline: none; background: none; color: var(--ink); overflow: visible; }
+.qdialog::backdrop { background: rgba(3, 4, 6, 0.72); }
+.qdialog > .panel { max-height: calc(100vh - 48px); overflow-y: auto; border-top: 2px solid var(--or); }
 table.quests th.qprog { width: 190px; }
 table.quests .inline-bar { grid-template-columns: minmax(0, 1fr) auto; padding-top: 6px; }
 table.quests .fig { font: 700 16px Rajdhani, sans-serif; white-space: nowrap; }
@@ -432,7 +453,7 @@ table.quests .fig { font: 700 16px Rajdhani, sans-serif; white-space: nowrap; }
 .qtrack .bar { grid-column: 1 / -1; }
 .qtrack + .qtrack { margin-top: 6px; }
 .qfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
-.qdel { display: inline-flex; align-items: center; gap: 8px; }
+.qdel, .qaside { display: inline-flex; align-items: center; gap: 8px; }
 
 .wingnote { margin: -6px 0 16px; padding: 10px 14px; border: 1px solid #24496a; background: rgba(92, 184, 255, 0.06); font-size: 14px; }
 .wingnote .chip { margin: 0 8px 0 0; vertical-align: 1px; }

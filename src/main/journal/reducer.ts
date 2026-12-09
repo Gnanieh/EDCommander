@@ -1,5 +1,5 @@
 import type {
-  CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
+  Body, CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
 } from '../../shared/types'
 import { MATERIAL_CAP, cleanSymbol, commodityName, materialInfo, microName, moduleName, shipName } from '../../shared/names'
 import { rankName, RANK_LABELS } from '../../shared/ranks'
@@ -34,6 +34,7 @@ export function createState(): CommanderState {
     backpack: emptyLocker(),
     navRoute: [],
     systems: {},
+    bodies: {},
     recentJumps: [],
     feed: [],
     session: newSession(),
@@ -69,6 +70,27 @@ function recordScan(s: CommanderState, e: JEvent) {
   if (x.bodies.includes(e.BodyID)) return
   x.bodies.push(e.BodyID)
   if (e.WasDiscovered === false) x.firstDiscoveries++
+}
+
+function body(s: CommanderState, sys: string, id: number, name: unknown): Body {
+  const list = (s.bodies[sys] ??= [])
+  let b = list.find((x) => x.id === id)
+  if (!b) list.push((b = { id, name: str(name) ?? `Body ${id}` }))
+  return b
+}
+
+function recordBody(s: CommanderState, e: JEvent) {
+  // Nav beacon data isn't your own scan. Belt clusters have no class and only add clutter.
+  const sys = str(e.StarSystem)
+  if (e.ScanType === 'NavBeaconDetail' || !sys || typeof e.BodyID !== 'number' || !(e.PlanetClass || e.StarType)) return
+  const b = body(s, sys, e.BodyID, e.BodyName)
+  b.kind = str(e.PlanetClass) ?? str(e.StarType) ?? b.kind
+  if (e.StarType) b.star = true
+  if (typeof e.DistanceFromArrivalLS === 'number') b.distanceLs = e.DistanceFromArrivalLS
+  if (e.Landable) b.landable = true
+  if (e.TerraformState === 'Terraformable') b.terraformable = true
+  // A rescan after selling says WasDiscovered: true, so keep the first answer.
+  if (e.WasDiscovered === false) b.firstDiscovered = true
 }
 
 function sellExploration(s: CommanderState, systems: string[], credits: number) {
@@ -411,6 +433,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       L.body = undefined
       break
     case 'Touchdown':
+      if (str(e.StarSystem) && typeof e.BodyID === 'number') body(s, e.StarSystem, e.BodyID, e.Body).landed = true
       feed(s, e, 'travel', `Touched down${e.Body ? ` on ${e.Body}` : ''}`)
       break
     case 'Disembark':
@@ -703,6 +726,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       break
     case 'Scan':
       recordScan(s, e)
+      recordBody(s, e)
       break
     case 'ScanOrganic':
       // Log and Sample are the first two of three samples; Analyse completes it.
@@ -735,6 +759,8 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       feed(s, e, 'travel', `All ${e.Count} bodies found in ${e.SystemName}`)
       break
     case 'SAAScanComplete':
+      // The event has no system name, but you can only map bodies in the system you're in.
+      if (L.system && e.SystemAddress != null && e.SystemAddress === L.systemAddress && typeof e.BodyID === 'number') body(s, L.system, e.BodyID, e.BodyName).mapped = true
       feed(s, e, 'travel', `Mapped ${e.BodyName}`)
       break
     case 'HullDamage':

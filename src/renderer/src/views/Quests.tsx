@@ -104,8 +104,8 @@ function QuestBoard({ list, s, onChange, onDelete }: { list: Quest[]; s: Command
   const pages = Math.max(1, Math.ceil(sorted.length / PAGE))
   const pg = Math.min(page, pages - 1)
   const visible = sorted.slice(pg * PAGE, pg * PAGE + PAGE)
-  // Keep the picked quest if it's still listed, otherwise show the first one on the page.
-  const picked = sorted.find((r) => r.q.id === sel) ?? visible[0]
+  // Looked up in the whole list, so the popup stays open when a tick moves the quest to another tab.
+  const picked = list.find((q) => q.id === sel)
 
   const reset = () => setPage(0)
 
@@ -141,47 +141,44 @@ function QuestBoard({ list, s, onChange, onDelete }: { list: Quest[]; s: Command
       </div>
 
       {sorted.length ? (
-        <div className="qboard">
-          <section className="panel qtable">
-            <div className="scroll">
-              <table className="quests">
-                <thead><tr><th>Quest</th><th className="qprog">Progress</th><th>Next step</th><th className="r">Added</th></tr></thead>
-                <tbody>
-                  {visible.map((r) => {
-                    const on = r.q.id === picked?.q.id
-                    return (
-                      <tr key={r.q.id} className={on ? 'on' : ''} onClick={() => setSel(r.q.id)}>
-                        <td>
-                          <button className="qrow" aria-pressed={on} onClick={(e) => { e.stopPropagation(); setSel(r.q.id) }}>{r.q.title}</button>
-                          <div className="dim sm">{QUEST_TEMPLATES.find((t) => t.id === r.q.template)?.title ?? 'Personal quest'}</div>
-                        </td>
-                        <td>
-                          <div className="inline-bar">
-                            <Bar value={r.share * 100} tone={r.complete ? 'green' : 'orange'} label={`${r.q.title} progress`} />
-                            <b className="fig">{r.count} / {r.q.steps.length}</b>
-                          </div>
-                        </td>
-                        <td className="sm">{r.complete ? <span className="good">Complete</span> : r.q.steps[r.next].title}</td>
-                        <td className="r nowrap dim sm">{dateTime(r.q.createdAt)}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {pages > 1 ? (
-              <nav className="pager" aria-label="Quest pages">
-                <button className="btn sm" onClick={() => setPage(pg - 1)} disabled={pg === 0}>Newer</button>
-                <span className="dim sm">Page {pg + 1} of {pages} · {plural(sorted.length, 'quest')}</span>
-                <button className="btn sm" onClick={() => setPage(pg + 1)} disabled={pg >= pages - 1}>Older</button>
-              </nav>
-            ) : null}
-          </section>
-          {picked ? <QuestCard key={picked.q.id} q={picked.q} s={s} onChange={onChange} onDelete={() => onDelete(picked.q.id)} /> : null}
-        </div>
+        <section className="panel">
+          <div className="scroll">
+            <table className="quests">
+              <thead><tr><th>Quest</th><th className="qprog">Progress</th><th>Next step</th><th className="r">Added</th></tr></thead>
+              <tbody>
+                {visible.map((r) => (
+                  <tr key={r.q.id} onClick={() => setSel(r.q.id)}>
+                    <td>
+                      <button className="qrow" aria-haspopup="dialog" onClick={(e) => { e.stopPropagation(); setSel(r.q.id) }}>{r.q.title}</button>
+                      <div className="dim sm">{QUEST_TEMPLATES.find((t) => t.id === r.q.template)?.title ?? 'Personal quest'}</div>
+                    </td>
+                    <td>
+                      <div className="inline-bar">
+                        <Bar value={r.share * 100} tone={r.complete ? 'green' : 'orange'} label={`${r.q.title} progress`} />
+                        <b className="fig">{r.count} / {r.q.steps.length}</b>
+                      </div>
+                    </td>
+                    <td className="sm">{r.complete ? <span className="good">Complete</span> : r.q.steps[r.next].title}</td>
+                    <td className="r nowrap dim sm">{dateTime(r.q.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {pages > 1 ? (
+            <nav className="pager" aria-label="Quest pages">
+              <button className="btn sm" onClick={() => setPage(pg - 1)} disabled={pg === 0}>Newer</button>
+              <span className="dim sm">Page {pg + 1} of {pages} · {plural(sorted.length, 'quest')}</span>
+              <button className="btn sm" onClick={() => setPage(pg + 1)} disabled={pg >= pages - 1}>Older</button>
+            </nav>
+          ) : null}
+        </section>
       ) : (
         <Empty>{tpl ? 'No quest in this tab uses that template.' : tab === 'done' ? 'No quest is complete yet.' : 'Every quest is complete.'}</Empty>
       )}
+      {picked ? (
+        <QuestDialog key={picked.id} q={picked} s={s} onChange={onChange} onDelete={() => onDelete(picked.id)} onClose={() => setSel(undefined)} />
+      ) : null}
     </>
   )
 }
@@ -295,7 +292,13 @@ function Builder({ s, onImport, onCancel }: { s: CommanderState; onImport: (q: Q
   )
 }
 
-function QuestCard({ q, s, onChange, onDelete }: { q: Quest; s: CommanderState; onChange: (q: Quest) => void; onDelete: () => void }) {
+function QuestDialog({ q, s, onChange, onDelete, onClose }: { q: Quest; s: CommanderState; onChange: (q: Quest) => void; onDelete: () => void; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  // Modal: the browser handles Esc, the backdrop click (closedby="any"), focus and stacking.
+  // No close on unmount: removing an open dialog takes it out of the top layer, and StrictMode would fire onClose.
+  useEffect(() => {
+    if (!ref.current?.open) ref.current?.showModal()
+  }, [])
   const [confirm, setConfirm] = useState(false)
   const done = q.steps.map((st) => stepDone(st, s))
   const count = done.filter(Boolean).length
@@ -312,53 +315,60 @@ function QuestCard({ q, s, onChange, onDelete }: { q: Quest; s: CommanderState; 
   const toggle = (st: QuestStep) => onChange({ ...q, steps: q.steps.map((x) => (x.id === st.id ? { ...x, done: !x.done || undefined } : x)) })
 
   return (
-    <Panel
-      className={`qcard${next < 0 ? ' complete' : ''}`}
-      title={q.title}
-      aside={<span key={pulse} className={`tag${next < 0 ? '' : ' quiet'}${pulse ? ' did' : ''}`}>{next < 0 ? 'Complete' : `${count} / ${q.steps.length}`}</span>}
-    >
-      {q.summary ? <p className="qsum">{q.summary}</p> : null}
-      <Bar value={(count / q.steps.length) * 100} tone={next < 0 ? 'green' : 'orange'} label={`${q.title} progress`} />
-      <ol className="qsteps">
-        {q.steps.map((st, i) => {
-          const auto = needsMet(st, s)
-          return (
-            <li key={st.id} className={`${done[i] ? 'done' : ''}${i === next ? ' next' : ''}`}>
-              <label className="qcheck">
-                <input type="checkbox" checked={done[i]} disabled={auto} onChange={() => toggle(st)} title={auto ? 'Ticked from your journals' : undefined} />
-                <span className="qt-t">{st.title}</span>
-                {i === next ? <span className="chip warn tiny">Next</span> : null}
-                {st.needs ? <span className="chip info tiny" title="Updates from your journals">Auto</span> : null}
-              </label>
-              {st.where ? <div className="dim sm qwhere">{st.where}</div> : null}
-              {st.detail ? <p className="qdetail">{st.detail}</p> : null}
-              {st.needs?.map((t, j) => {
-                const tp = trackProgress(t, s)
-                const name = trackName(t)
-                return (
-                  <div key={j} className="qtrack">
-                    <span className="sm dim">{name}</span>
-                    <span className="sm nowrap">{tp.label}</span>
-                    <Bar value={(tp.have / tp.need) * 100} tone={tp.done ? 'green' : 'blue'} label={`${name} progress`} />
-                  </div>
-                )
-              })}
-            </li>
-          )
-        })}
-      </ol>
-      <div className="qfoot">
-        <span className="dim sm">{tpl?.title ?? 'Personal quest'} · added {dateTime(q.createdAt)}</span>
-        {confirm ? (
-          <span className="qdel">
-            <span className="sm">Delete this quest?</span>
-            <button className="btn sm" onClick={onDelete}>Delete</button>
-            <button className="btn sm" onClick={() => setConfirm(false)}>Keep</button>
+    <dialog ref={ref} className="qdialog" closedby="any" aria-label={q.title} onClose={onClose}>
+      <Panel
+        className={`qcard${next < 0 ? ' complete' : ''}`}
+        title={q.title}
+        aside={
+          <span className="qaside">
+            <span key={pulse} className={`tag${next < 0 ? '' : ' quiet'}${pulse ? ' did' : ''}`}>{next < 0 ? 'Complete' : `${count} / ${q.steps.length}`}</span>
+            <button className="btn sm" onClick={() => ref.current?.close()}>Close</button>
           </span>
-        ) : (
-          <button className="btn sm" onClick={() => setConfirm(true)}>Delete</button>
-        )}
-      </div>
-    </Panel>
+        }
+      >
+        {q.summary ? <p className="qsum">{q.summary}</p> : null}
+        <Bar value={(count / q.steps.length) * 100} tone={next < 0 ? 'green' : 'orange'} label={`${q.title} progress`} />
+        <ol className="qsteps">
+          {q.steps.map((st, i) => {
+            const auto = needsMet(st, s)
+            return (
+              <li key={st.id} className={`${done[i] ? 'done' : ''}${i === next ? ' next' : ''}`}>
+                <label className="qcheck">
+                  <input type="checkbox" checked={done[i]} disabled={auto} onChange={() => toggle(st)} title={auto ? 'Ticked from your journals' : undefined} />
+                  <span className="qt-t">{st.title}</span>
+                  {i === next ? <span className="chip warn tiny">Next</span> : null}
+                  {st.needs ? <span className="chip info tiny" title="Updates from your journals">Auto</span> : null}
+                </label>
+                {st.where ? <div className="dim sm qwhere">{st.where}</div> : null}
+                {st.detail ? <p className="qdetail">{st.detail}</p> : null}
+                {st.needs?.map((t, j) => {
+                  const tp = trackProgress(t, s)
+                  const name = trackName(t)
+                  return (
+                    <div key={j} className="qtrack">
+                      <span className="sm dim">{name}</span>
+                      <span className="sm nowrap">{tp.label}</span>
+                      <Bar value={(tp.have / tp.need) * 100} tone={tp.done ? 'green' : 'blue'} label={`${name} progress`} />
+                    </div>
+                  )
+                })}
+              </li>
+            )
+          })}
+        </ol>
+        <div className="qfoot">
+          <span className="dim sm">{tpl?.title ?? 'Personal quest'} · added {dateTime(q.createdAt)}</span>
+          {confirm ? (
+            <span className="qdel">
+              <span className="sm">Delete this quest?</span>
+              <button className="btn sm" onClick={onDelete}>Delete</button>
+              <button className="btn sm" onClick={() => setConfirm(false)}>Keep</button>
+            </span>
+          ) : (
+            <button className="btn sm" onClick={() => setConfirm(true)}>Delete</button>
+          )}
+        </div>
+      </Panel>
+    </dialog>
   )
 }

@@ -18,6 +18,7 @@ const COMPANIONS: Record<string, (s: ReturnType<typeof createState>, j: JEvent) 
  * Replays every journal in the folder into one state object, then follows the
  * newest journal and the companion JSON files while the game runs.
  * Emits 'snapshot' (throttled) whenever the state changes.
+ * Emits 'event' with each journal event, replayed or live, after the state has applied it.
  */
 export class JournalService extends EventEmitter {
   state = createState()
@@ -131,7 +132,9 @@ export class JournalService extends EventEmitter {
       const t = line.trim()
       if (!t) continue
       try {
-        applyEvent(this.state, JSON.parse(t) as JEvent)
+        const e = JSON.parse(t) as JEvent
+        applyEvent(this.state, e)
+        this.emit('event', e)
         changed = true
       } catch {
         // Skip a malformed line rather than stopping the replay.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { OverlayState, UpdateState } from '@shared/types'
+import type { Route } from '@shared/route'
 
 /** Re-render every few seconds so "x min ago" labels stay true. */
 export function useNow(ms = 10_000): number {
@@ -26,6 +27,21 @@ export function useOverlayState(): OverlayState | undefined {
     }
   }, [])
   return st
+}
+
+/** The imported Spansh route; the main process pushes it again whenever a row ticks. */
+export function useRoute(): Route | undefined {
+  const [r, setR] = useState<Route>()
+  useEffect(() => {
+    let alive = true
+    void window.ed.route.get().then((x) => alive && setR(x))
+    const off = window.ed.route.on(setR)
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+  return r
 }
 
 /** Self-update state from the main process. */

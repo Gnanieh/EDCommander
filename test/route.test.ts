@@ -1,0 +1,140 @@
+import { appendFile, mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { JournalService } from '../src/main/journal/service'
+import { nextRow, parseSpanshCsv, routeName, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../src/shared/route'
+
+const IMPORTED = '2026-12-08T12:00:00Z'
+const ev = (event: string, rest: Record<string, unknown> = {}, timestamp = '2026-12-08T20:00:00Z'): RouteEvent => ({ timestamp, event, ...rest })
+
+function parse(csv: string, file = 'route.csv'): Route {
+  const res = parseSpanshCsv(csv, file, IMPORTED)
+  if ('error' in res) throw new Error(res.error)
+  return res.route
+}
+
+function replay(route: Route, events: RouteEvent[]): Route {
+  const cur: RouteCursor = {}
+  for (const e of events) tickRoute(route, e, cur)
+  return route
+}
+
+// Spansh exobiology download, first rows, CRLF and a trailing newline as the site writes it.
+const EXO = [
+  '"System Name","Body Name","Body Subtype","Distance To Arrival","Landmark Subtype","Value","Count","Jumps"',
+  '"Korwei","Korwei 2","High metal content world","282.6752","Stratum Tectonicas","19010800","46","1"',
+  '"Eta Cephei","Eta Cephei 3 e","Icy body","1424.688517","Recepta Conditivus","14313700","46","1"',
+  '"Psi Capricorni","Psi Capricorni 4 a","Rocky body","5016.035627","Clypeus Speculumi","16202800","62","1"',
+  '"Psi Capricorni","Psi Capricorni 4 a","Rocky body","5016.035627","Aleoida Gravis","12934900","57","0"',
+  ''
+].join('\r\n')
+
+const organic = (species: string, scanType = 'Analyse') => ev('ScanOrganic', { ScanType: scanType, Species: '$Codex_Ent_x;', Species_Localised: species, SystemAddress: 1, Body: 2 })
+
+describe('Spansh routes', () => {
+  it('reads an exobiology CSV as a bio route with every column kept', () => {
+    const r = parse(EXO, 'C:\\Users\\x\\exobiology-Sol-72BFBCE2-F329-11F1-8CCE-F01FAE56E2A2.csv')
+    expect(r.name).toBe('exobiology-Sol')
+    expect(r.kind).toBe('bio')
+    expect(r.columns).toHaveLength(8)
+    expect(r.rows).toHaveLength(4)
+    expect(r.rows[0]).toMatchObject({ system: 'Korwei', body: 'Korwei 2', species: 'Stratum Tectonicas' })
+    expect(r.rows[3].cells[5]).toBe('12934900')
+  })
+
+  it('picks the done rule from the columns', () => {
+    expect(parse('"System Name","Distance To Arrival","Distance Remaining","Neutron Star","Jumps"\n"Sol","0","100","No","0"\n"Achenar","5","95","Yes","3"').kind).toBe('system')
+    expect(parse('"System Name","Body Name","Body Subtype","Is Terraformable","Distance To Arrival","Estimated Scan Value","Estimated Mapping Value","Jumps"\n"Sol","Mars","Rocky body","Yes","800","500000","1500000","1"').kind).toBe('body')
+    expect(parse('"System Name","Distance","Distance Remaining","Fuel Used","Icy Ring","Pristine","Restock Tritium"\n"Sol","0","500","0","No","No","Yes"').kind).toBe('system')
+  })
+
+  it('keeps commas and quotes inside quoted cells', () => {
+    const r = parse('"System Name","Note"\n"Sol","a, ""b"""')
+    expect(r.rows[0].cells[1]).toBe('a, "b"')
+  })
+
+  it('rejects a file without a System Name column or without rows', () => {
+    expect(parseSpanshCsv('a,b\n1,2', 'x.csv', IMPORTED)).toHaveProperty('error')
+    expect(parseSpanshCsv('"System Name","Jumps"\n', 'x.csv', IMPORTED)).toHaveProperty('error')
+  })
+
+  it('ticks a bio row when the species is analysed on that body, old scans included', () => {
+    // The order of the owner's real journal: arrive, approach, touch down, three samples.
+    const r = replay(parse(EXO), [
+      ev('FSDJump', { StarSystem: 'Korwei', Body: 'Korwei' }, '2026-12-08T10:00:00Z'),
+      ev('ApproachBody', { StarSystem: 'Korwei', Body: 'Korwei 2' }, '2026-12-08T10:05:00Z'),
+      ev('Touchdown', { StarSystem: 'Korwei', Body: 'Korwei 2', BodyID: 2 }, '2026-12-08T10:06:00Z'),
+      { ...organic('Stratum Tectonicas', 'Log'), timestamp: '2026-12-08T10:10:00Z' },
+      { ...organic('Stratum Tectonicas', 'Sample'), timestamp: '2026-12-08T10:15:00Z' },
+      { ...organic('Stratum Tectonicas'), timestamp: '2026-12-08T10:20:00Z' }
+    ])
+    expect(r.rows[0].done).toBe('2026-12-08T10:20:00Z')
+    expect(nextRow(r)).toBe(1)
+  })
+
+  it('needs the right species and the right body', () => {
+    const r = replay(parse(EXO), [
+      ev('ApproachBody', { Body: 'Psi Capricorni 4 a' }),
+      organic('Aleoida Gravis'),
+      ev('LeaveBody', { Body: 'Psi Capricorni 4 a' }),
+      organic('Recepta Conditivus')
+    ])
+    expect(r.rows.map((x) => !!x.done)).toEqual([false, false, false, true])
+  })
+
+  it('ticks a body row when that body is scanned', () => {
+    const r = replay(parse('"System Name","Body Name","Jumps"\n"Sol","Mars","1"\n"Sol","Venus","0"'), [ev('Scan', { ScanType: 'Detailed', BodyName: 'Mars' })])
+    expect(r.rows.map((x) => !!x.done)).toEqual([true, false])
+  })
+
+  it('ticks a system row only for jumps after the import', () => {
+    const route = parse('"System Name","Jumps"\n"Sol","0"\n"Achenar","3"\n"Shinrarta Dezhra","2"')
+    const r = replay(route, [
+      ev('FSDJump', { StarSystem: 'Achenar' }, '2026-12-01T10:00:00Z'),
+      ev('FSDJump', { StarSystem: 'Sol' }, '2026-12-09T10:00:00Z'),
+      ev('CarrierJump', { StarSystem: 'Shinrarta Dezhra' }, '2026-12-09T11:00:00Z')
+    ])
+    expect(r.rows.map((x) => !!x.done)).toEqual([true, false, true])
+  })
+
+  it('lets a manual tick or untick win over the journal', () => {
+    let r = parse(EXO)
+    r = setRowDone(r, 0, false, '2026-12-09T00:00:00Z')
+    r = setRowDone(r, 1, true, '2026-12-09T00:00:00Z')
+    replay(r, [ev('ApproachBody', { Body: 'Korwei 2' }), organic('Stratum Tectonicas')])
+    expect(r.rows[0]).toMatchObject({ done: undefined, manual: true })
+    expect(r.rows[1]).toMatchObject({ done: '2026-12-09T00:00:00Z', manual: true })
+  })
+
+  it('keeps a stored route and rejects broken ones', () => {
+    const r = parse(EXO)
+    r.rows[0].done = '2026-12-08T10:20:00Z'
+    expect(sanitizeRoute(JSON.parse(JSON.stringify(r)))).toEqual(JSON.parse(JSON.stringify(r)))
+    expect(sanitizeRoute({ ...r, kind: 'other' })).toBeUndefined()
+    expect(sanitizeRoute({ ...r, rows: [{ system: 7 }] })).toBeUndefined()
+    expect(sanitizeRoute(null)).toBeUndefined()
+  })
+
+  it('names the route after the file', () => {
+    expect(routeName('neutron-Sol-Colonia.csv')).toBe('neutron-Sol-Colonia')
+    expect(routeName('.csv')).toBe('Spansh route')
+  })
+
+  it('ticks rows from a journal replay and from live lines, as the main process does', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'edc-route-'))
+    const line = (o: object) => JSON.stringify(o) + '\r\n'
+    const file = join(dir, 'Journal.2026-12-08T180243.01.log')
+    await writeFile(file, line({ timestamp: '2026-12-08T10:05:00Z', event: 'ApproachBody', Body: 'Korwei 2' }) + line({ ...organic('Stratum Tectonicas'), timestamp: '2026-12-08T10:20:00Z' }))
+    const route = parse(EXO)
+    const cursor: RouteCursor = {}
+    const svc = new JournalService(dir, { journal: 60_000, files: 60_000 })
+    svc.on('event', (e: RouteEvent) => tickRoute(route, e, cursor))
+    await svc.start()
+    expect(route.rows[0].done).toBe('2026-12-08T10:20:00Z')
+    await appendFile(file, line({ timestamp: '2026-12-08T11:00:00Z', event: 'ApproachBody', Body: 'Eta Cephei 3 e' }) + line({ ...organic('Recepta Conditivus'), timestamp: '2026-12-08T11:10:00Z' }))
+    await svc.tick()
+    expect(route.rows[1].done).toBe('2026-12-08T11:10:00Z')
+    svc.stop()
+  })
+})

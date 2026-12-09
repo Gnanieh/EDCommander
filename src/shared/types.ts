@@ -232,6 +232,24 @@ export interface UnsoldSystem {
   since: string
 }
 
+/** A body you scanned, mapped or landed on yourself. Kept for good: selling data or dying doesn't remove it. */
+export interface Body {
+  /** BodyID, unique within its system. */
+  id: number
+  name: string
+  /** PlanetClass ('Earthlike body') or StarType ('K'), as the journal gives it. Unknown for a body you only landed on. */
+  kind?: string
+  star?: boolean
+  distanceLs?: number
+  landable?: boolean
+  terraformable?: boolean
+  /** Nobody had discovered it before you. */
+  firstDiscovered?: boolean
+  /** Mapped with probes. */
+  mapped?: boolean
+  landed?: boolean
+}
+
 /** An exobiology sample analysed and not sold yet. */
 export interface OrganicSample {
   species: string
@@ -295,6 +313,8 @@ export interface CommanderState {
   status?: LiveStatus
   statistics?: Record<string, Record<string, number | string>>
   systems: Record<string, [number, number, number, number]>
+  /** Your own bodies, by system name. Nav beacon data and belt clusters are left out. */
+  bodies: Record<string, Body[]>
   recentJumps: string[]
   feed: FeedItem[]
   session: Session

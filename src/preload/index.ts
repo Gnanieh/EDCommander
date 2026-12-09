@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { OverlayState, Snapshot, UpdateState } from '../shared/types'
 import type { Quest } from '../shared/quests'
+import type { Route } from '../shared/route'
 
 const api = {
   getState: (): Promise<Snapshot | undefined> => ipcRenderer.invoke('state:get'),
@@ -28,6 +29,17 @@ const api = {
       const listener = (_e: IpcRendererEvent, list: Quest[]) => cb(list)
       ipcRenderer.on('quests:push', listener)
       return () => ipcRenderer.removeListener('quests:push', listener)
+    }
+  },
+  route: {
+    get: (): Promise<Route | undefined> => ipcRenderer.invoke('route:get'),
+    /** Opens a file picker in the main process; the renderer never sees a path. */
+    import: (): Promise<{ route?: Route; error?: string; canceled?: boolean }> => ipcRenderer.invoke('route:import'),
+    tick: (index: number, done: boolean): Promise<Route | undefined> => ipcRenderer.invoke('route:tick', index, done),
+    on: (cb: (r: Route | undefined) => void): (() => void) => {
+      const listener = (_e: IpcRendererEvent, r: Route | undefined) => cb(r)
+      ipcRenderer.on('route:push', listener)
+      return () => ipcRenderer.removeListener('route:push', listener)
     }
   },
   overlay: {

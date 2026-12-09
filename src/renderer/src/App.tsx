@@ -10,12 +10,16 @@ import Inventory from './views/Inventory'
 import Career from './views/Career'
 import Missions from './views/Missions'
 import Stations from './views/Stations'
-import { keyLabel, useNow, useOverlayState, useUpdateState } from './hooks'
+import StarMap from './views/StarMap'
+import Route from './views/Route'
+import { keyLabel, useNow, useOverlayState, useRoute, useUpdateState } from './hooks'
 
 const TABS: [string, string][] = [
   ['hud', 'Live HUD'],
   ['missions', 'Missions'],
   ['stations', 'Stations'],
+  ['map', 'Map'],
+  ['route', 'Route'],
   ['ranks', 'Ranks'],
   ['fleet', 'Fleet'],
   ['engineers', 'Engineers'],
@@ -40,6 +44,7 @@ export default function App() {
   const now = useNow()
   const ov = useOverlayState()
   const up = useUpdateState()
+  const route = useRoute()
 
   useEffect(() => {
     let alive = true
@@ -81,6 +86,8 @@ export default function App() {
   if (hash.startsWith('ship-')) view = <ShipDetail s={s} id={hash.slice(5)} />
   else if (tab === 'missions') view = <Missions s={s} now={now} sub={hash.split('-')[1] ?? 'active'} />
   else if (tab === 'stations') view = <Stations s={s} now={now} />
+  else if (tab === 'map') view = <StarMap s={s} />
+  else if (tab === 'route') view = <Route route={route} />
   else if (tab === 'ranks') view = <Ranks s={s} />
   else if (tab === 'fleet') view = <Fleet s={s} />
   else if (tab === 'engineers') view = <Engineers s={s} />

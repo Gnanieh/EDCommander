@@ -1,10 +1,11 @@
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
 import type { OverlayState, Snapshot } from '../shared/types'
 import { latchQuests, sanitizeQuests, type Quest } from '../shared/quests'
+import { parseSpanshCsv, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../shared/route'
 import icon from '../../resources/icon.ico?asset'
 import { installUpdate, startUpdater, updateState } from './updater'
 import { isAppUrl, isExternalAllowed } from './security'
@@ -51,6 +52,29 @@ function saveQuests(v: unknown): Quest[] {
   return quests
 }
 
+// The imported Spansh route: player data too. Ticks from the journal are saved with it.
+const routePath = () => join(app.getPath('userData'), 'route.json')
+
+function loadRouteFile(): Route | undefined {
+  try {
+    return sanitizeRoute(JSON.parse(readFileSync(routePath(), 'utf8')))
+  } catch {
+    return undefined
+  }
+}
+
+function saveRoute(): void {
+  try {
+    writeFileSync(routePath(), JSON.stringify(route, null, 2))
+  } catch {
+    // Not fatal: the route just won't survive a restart.
+  }
+}
+
+function pushRoute(): void {
+  for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('route:push', route)
+}
+
 function loadSettings(): Settings {
   try {
     return JSON.parse(readFileSync(settingsPath(), 'utf8')) as Settings
@@ -71,15 +95,29 @@ let win: BrowserWindow | null = null
 let service: JournalService | null = null
 let settings: Settings = {}
 let quests: Quest[] = []
+let route: Route | undefined
+let routeTicked = false
 let overlay: BrowserWindow | null = null
 let editing = false
 const keys: { toggle?: string; edit?: string } = {}
 
 function startService(dir: string): void {
+  // An old replay may still be running: stop it from ticking the route or pushing stale snapshots.
+  service?.removeAllListeners()
   service?.stop()
   service = new JournalService(dir)
+  // Each replay starts with no known body; the route follows it from the events.
+  const cursor: RouteCursor = {}
+  service.on('event', (e: RouteEvent) => {
+    if (route && tickRoute(route, e, cursor)) routeTicked = true
+  })
   service.on('snapshot', (snap: Snapshot) => {
     for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('state:push', snap)
+    if (routeTicked) {
+      routeTicked = false
+      saveRoute()
+      pushRoute()
+    }
     // Checked here, not in the Quests view, so a step met while that view is closed still stays done.
     const latched = latchQuests(quests, snap.state)
     if (!latched) return
@@ -295,6 +333,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     settings = loadSettings()
     quests = loadQuests()
+    route = loadRouteFile()
     // The app needs no camera, microphone, location, notifications or the like: refuse them all.
     // Copy prompt (Personal quests) writes to the clipboard, so that one is allowed.
     session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'clipboard-sanitized-write'))
@@ -314,6 +353,36 @@ if (!app.requestSingleInstanceLock()) {
     })
     handle('quests:get', () => quests)
     handle('quests:save', (_e, list: unknown) => saveQuests(list))
+    handle('route:get', () => route)
+    handle('route:import', async () => {
+      const res = await dialog.showOpenDialog(win!, {
+        title: 'Import a Spansh route (CSV download)',
+        filters: [{ name: 'Spansh route', extensions: ['csv'] }],
+        properties: ['openFile']
+      })
+      const file = res.filePaths[0]
+      if (res.canceled || !file) return { canceled: true }
+      try {
+        if (statSync(file).size > 5_000_000) return { error: 'The file is too large for a Spansh route.' }
+        const parsed = parseSpanshCsv(readFileSync(file, 'utf8'), file, new Date().toISOString())
+        if ('error' in parsed) return parsed
+        route = parsed.route
+      } catch (err) {
+        return { error: `Could not read the file: ${(err as Error).message}` }
+      }
+      saveRoute()
+      pushRoute()
+      // Replay every journal so scans made before the import tick their rows too.
+      if (service) startService(service.dir)
+      return { route }
+    })
+    handle('route:tick', (_e, index: unknown, done: unknown) => {
+      if (!route || typeof index !== 'number' || !Number.isInteger(index) || !route.rows[index]) return route
+      route = setRowDone(route, index, done === true, new Date().toISOString())
+      saveRoute()
+      pushRoute()
+      return route
+    })
     handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
     handle('update:get', () => updateState())
     handle('update:install', () => installUpdate())

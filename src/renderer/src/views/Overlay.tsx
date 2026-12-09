@@ -2,15 +2,17 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import type { CommanderState, OverlayState, Snapshot } from '@shared/types'
 import { FLAG, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
+import { nextRow, type Route } from '@shared/route'
 import { Bar } from '../components/ui'
 import { credits, num, pct, timeLeft } from '../format'
-import { keyLabel, useNow, useOverlayState } from '../hooks'
+import { keyLabel, useNow, useOverlayState, useRoute } from '../hooks'
 
 /** Root of the `#overlay` window: no header or nav, transparent page. */
 export default function OverlayRoot() {
   const [snap, setSnap] = useState<Snapshot>()
   const ov = useOverlayState()
   const now = useNow(5_000)
+  const route = useRoute()
 
   useEffect(() => {
     document.documentElement.classList.add('ov')
@@ -28,7 +30,7 @@ export default function OverlayRoot() {
   if (!snap) body = <p className="ov-min">Starting…</p>
   else if (snap.meta.error) body = <p className="ov-min">Journal folder not found</p>
   else if (snap.meta.loading && !snap.state.commander.name) body = <p className="ov-min">Reading journals…</p>
-  else body = <OverlayHud s={snap.state} now={now} />
+  else body = <OverlayHud s={snap.state} now={now} route={route} />
 
   return (
     <div className={`ov-root${editing ? ' editing' : ''}`}>
@@ -38,7 +40,7 @@ export default function OverlayRoot() {
   )
 }
 
-function OverlayHud({ s, now }: { s: CommanderState; now: number }) {
+function OverlayHud({ s, now, route }: { s: CommanderState; now: number; route?: Route }) {
   const st = s.status
   const fresh = !!st && now - Date.parse(st.timestamp) < 6 * 3600_000 && st.flags !== 0
   if (!fresh) {
@@ -62,6 +64,9 @@ function OverlayHud({ s, now }: { s: CommanderState; now: number }) {
   const atRisk = !!cur?.rebuy && unb.total > cur.rebuy
   const next = s.navRoute[0]
   const scoop = next ? SCOOPABLE.has(next.starClass?.[0]) : false
+  const ri = route ? nextRow(route) : -1
+  const target = route && ri >= 0 ? route.rows[ri] : undefined
+  const targetsLeft = route ? route.rows.filter((r) => !r.done).length : 0
 
   let mission: { name: string; left: number; dest?: string } | undefined
   for (const m of Object.values(s.missions)) {
@@ -107,6 +112,16 @@ function OverlayHud({ s, now }: { s: CommanderState; now: number }) {
             ) : <span className="dim">No route</span>}
           </dd>
         </div>
+        {target ? (
+          <div>
+            <dt>Route</dt>
+            <dd title={[target.system, target.body, target.species].filter(Boolean).join(' · ')}>
+              {target.body ?? target.system}
+              {/* The row is one line wide: the species matters more than the count. */}
+              <span className="dim"> · {target.species ?? `${num(targetsLeft)} left`}</span>
+            </dd>
+          </div>
+        ) : null}
         <div>
           <dt>Mission</dt>
           <dd>

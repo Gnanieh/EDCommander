@@ -1,5 +1,6 @@
 import type { OverlayState, Snapshot, UpdateState } from '../shared/types'
 import type { Quest } from '../shared/quests'
+import type { Route } from '../shared/route'
 
 declare global {
   interface Window {
@@ -17,6 +18,12 @@ declare global {
         get(): Promise<Quest[]>
         save(list: Quest[]): Promise<Quest[]>
         on(cb: (list: Quest[]) => void): () => void
+      }
+      route: {
+        get(): Promise<Route | undefined>
+        import(): Promise<{ route?: Route; error?: string; canceled?: boolean }>
+        tick(index: number, done: boolean): Promise<Route | undefined>
+        on(cb: (r: Route | undefined) => void): () => void
       }
       overlay: {
         get(): Promise<OverlayState>
