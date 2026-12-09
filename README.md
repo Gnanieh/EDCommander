@@ -187,6 +187,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.11.0 (2026-12-09)
+
 - Personal quests: clicking a quest opens its checklist in a popup instead of a panel beside the table, so the table uses the full width. No quest opens until you click one.
 - Map tab: an interactive map of the systems you've visited, with filters for scanned, mapped and landed, and a list of your own bodies per system. It replaces the fixed map on the Career tab.
 - Route tab: import any Spansh route from its CSV download. It shows the next target with a copy button, and rows tick themselves off from your journals (organic analyses, body scans or arrivals). The overlay shows the next target.
