@@ -118,6 +118,8 @@ export interface LiveStatus {
   longitude?: number
   altitude?: number
   heading?: number
+  /** Metres; Status.json gives it alongside latitude and longitude. */
+  planetRadius?: number
   bodyName?: string
   destination?: string
   oxygen?: number
@@ -334,7 +336,7 @@ export interface OverlayState {
   editing: boolean
   opacity: number
   /** The global shortcuts that registered; undefined when another app already holds one. */
-  keys: { toggle?: string; edit?: string }
+  keys: { toggle?: string; edit?: string; mark?: string }
 }
 
 /** Self-update state, owned by the main process and pushed to the main window. */

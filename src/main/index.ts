@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { createHash } from 'node:crypto'
-import { readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
@@ -8,6 +8,8 @@ import type { OverlayState, Snapshot } from '../shared/types'
 import { latchQuests, sanitizeQuests, type Quest } from '../shared/quests'
 import { parseSpanshCsv, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../shared/route'
 import { sanitizePins, type Pin } from '../shared/engineering'
+import { sanitizeWaypoints, waypointHere, type Waypoints } from '../shared/waypoints'
+import { notesOnStart, type NotesState } from '../shared/changelog'
 import icon from '../../resources/icon.ico?asset'
 import { installUpdate, startUpdater, updateState } from './updater'
 import { isAppUrl, isExternalAllowed } from './security'
@@ -23,12 +25,15 @@ interface Settings {
   overlay?: OverlaySettings
   /** false turns off the update check against GitHub Releases. */
   checkForUpdates?: boolean
+  /** The version whose update notes the player last closed: newer ones show once at start-up. */
+  lastSeenVersion?: string
 }
 
 // Global, so they work while the game has focus. The first free one in each list wins:
 // another app may already hold the plain Ctrl+Shift chord.
 const KEYS_TOGGLE = ['CommandOrControl+Shift+O', 'CommandOrControl+Alt+Shift+O']
 const KEYS_EDIT = ['CommandOrControl+Shift+M', 'CommandOrControl+Alt+Shift+M']
+const KEYS_MARK = ['CommandOrControl+Shift+W', 'CommandOrControl+Alt+Shift+W']
 const OVERLAY_SIZE = { width: 340, height: 300 }
 const MIN_OPACITY = 0.3
 
@@ -110,6 +115,38 @@ function replayCacheKey(): string {
   }
 }
 
+// Surface waypoints (Waypoints tab): the player's own data, like pins.
+const waypointsPath = () => join(app.getPath('userData'), 'waypoints.json')
+
+function loadWaypoints(): Waypoints {
+  try {
+    return sanitizeWaypoints(JSON.parse(readFileSync(waypointsPath(), 'utf8')))
+  } catch {
+    return { list: [] }
+  }
+}
+
+function saveWaypoints(v: unknown): Waypoints {
+  waypoints = sanitizeWaypoints(v)
+  try {
+    writeFileSync(waypointsPath(), JSON.stringify(waypoints, null, 2))
+  } catch {
+    // Not fatal: the waypoints just won't survive a restart.
+  }
+  // The compass needs Status.json read more often only while it points somewhere.
+  service?.setFastStatus(!!waypoints.active)
+  for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('waypoints:push', waypoints)
+  return waypoints
+}
+
+/** Shortcut: adds a waypoint where you are and points the compass at it, to find your way back. */
+function markHere(): void {
+  const n = waypoints.list.filter((w) => /^Mark \d+$/.test(w.name)).length + 1
+  const wp = waypointHere(service?.state.status, `Mark ${n}`, `w-${Date.now().toString(36)}`, new Date().toISOString())
+  if (!wp) return
+  saveWaypoints({ list: [wp, ...waypoints.list], active: wp.id })
+}
+
 function loadSettings(): Settings {
   try {
     return JSON.parse(readFileSync(settingsPath(), 'utf8')) as Settings
@@ -131,10 +168,23 @@ let service: JournalService | null = null
 let settings: Settings = {}
 let quests: Quest[] = []
 let route: Route | undefined
+let waypoints: Waypoints = { list: [] }
+let notes: NotesState = { current: '', show: false }
+
+/** Update notes show once, on the first start of a newer version. A fresh install has nothing to catch up on. */
+function checkNotes(hadSettings: boolean): NotesState {
+  const n = notesOnStart(app.getVersion(), settings.lastSeenVersion, hadSettings)
+  // A fresh install: record this version, so the next update knows where it came from.
+  if (!settings.lastSeenVersion && !n.show) {
+    settings.lastSeenVersion = n.current
+    saveSettings(settings)
+  }
+  return n
+}
 let routeTicked = false
 let overlay: BrowserWindow | null = null
 let editing = false
-const keys: { toggle?: string; edit?: string } = {}
+const keys: { toggle?: string; edit?: string; mark?: string } = {}
 
 let cacheKey = ''
 
@@ -150,6 +200,11 @@ function startService(dir: string, rebuild = false): void {
   service.on('event', (e: RouteEvent) => {
     if (route && tickRoute(route, e, cursor)) routeTicked = true
   })
+  // Position only (Status.json): small, and sent up to every 150 ms while the compass is on.
+  service.on('status', (st: Snapshot['state']['status']) => {
+    for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('status:push', st)
+  })
+  service.setFastStatus(!!waypoints.active)
   service.on('snapshot', (snap: Snapshot) => {
     for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('state:push', snap)
     if (routeTicked) {
@@ -317,6 +372,7 @@ const registerFirst = (list: string[], fn: () => void): string | undefined => li
 function registerShortcuts(): void {
   keys.toggle = registerFirst(KEYS_TOGGLE, () => setOverlayVisible(!overlay?.isVisible()))
   keys.edit = registerFirst(KEYS_EDIT, () => setEditing(!editing))
+  keys.mark = registerFirst(KEYS_MARK, markHere)
 }
 
 function createWindow(): void {
@@ -370,9 +426,12 @@ if (!app.requestSingleInstanceLock()) {
   })
 
   app.whenReady().then(() => {
+    const hadSettings = existsSync(settingsPath())
     settings = loadSettings()
+    notes = checkNotes(hadSettings)
     quests = loadQuests()
     route = loadRouteFile()
+    waypoints = loadWaypoints()
     // The app needs no camera, microphone, location, notifications or the like: refuse them all.
     // Copy prompt (Personal quests) writes to the clipboard, so that one is allowed.
     session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'clipboard-sanitized-write'))
@@ -424,6 +483,14 @@ if (!app.requestSingleInstanceLock()) {
     })
     handle('pins:get', () => loadPins())
     handle('pins:save', (_e, list: unknown) => savePins(list))
+    handle('notes:get', () => notes)
+    handle('notes:seen', () => {
+      settings.lastSeenVersion = notes.current
+      saveSettings(settings)
+      notes = { ...notes, show: false }
+    })
+    handle('waypoints:get', () => waypoints)
+    handle('waypoints:save', (_e, v: unknown) => saveWaypoints(v))
     handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
     handle('update:get', () => updateState())
     handle('update:install', () => installUpdate())

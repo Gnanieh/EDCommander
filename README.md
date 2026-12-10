@@ -16,6 +16,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
 | **Route** | A route you imported from Spansh, with the next target and rows that tick themselves off from your journals (see below) |
+| **Waypoints** | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
 | **Career** | Earnings by activity, logbook totals and your most visited systems |
@@ -24,14 +25,15 @@ While the game is running, the panel updates live as the game writes to the jour
 
 ### In-game overlay
 
-A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked), the next target of your Spansh route, the mission that expires soonest, and your unbanked total when you have one. It's click-through, so it never takes the mouse or focus from the game.
+A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked), the next target of your Spansh route, the mission that expires soonest, your unbanked total when you have one, and a compass to the waypoint you follow. It's click-through, so it never takes the mouse or focus from the game.
 
 | Shortcut | Does |
 | --- | --- |
 | `Ctrl+Shift+O` | Show or hide the overlay |
 | `Ctrl+Shift+M` | Unlock it to move, resize and fade it; press again to lock it in place |
+| `Ctrl+Shift+W` | Mark a waypoint where you are and follow it (see [Surface waypoints](#surface-waypoints-and-compass)) |
 
-The **Show overlay** and **Move overlay** buttons in the panel do the same. If another program already uses a shortcut, the app falls back to `Ctrl+Alt+Shift+O` / `M`; hover the buttons to see which one is active. Position, size and opacity are remembered.
+The **Show overlay** and **Move overlay** buttons in the panel do the same. If another program already uses a shortcut, the app falls back to `Ctrl+Alt+Shift+O` / `M` / `W`; hover the buttons to see which one is active. Position, size and opacity are remembered.
 
 The overlay works when the game runs in **borderless** or **windowed** mode. Nothing can draw over exclusive fullscreen.
 
@@ -60,6 +62,16 @@ Rows tick themselves off from your journals. The CSV's columns decide how:
 | neither | you arrive in that system after the import | Neutron, fleet carrier |
 
 Scans count even if you made them before the import: the import reads all your journals again, which takes as long as the app's first start. Species are matched by their English names. You can tick or untick a row by hand, and then the journal leaves it alone. A new import replaces the route. The app makes no call to Spansh: it only reads the file you pick. The route is saved in `route.json` next to the app's settings.
+
+## Surface waypoints and compass
+
+The **Waypoints** tab keeps spots on planets: your ship, a settlement, a crashed ship from a guide, a colony you want to come back to. Follow one and a compass points to it, with the distance and the compass bearing, on the tab and on the overlay.
+
+- **Add one** with a name, the body and its coordinates. Paste them the way guides write them (`-12.3456, 45.6789`, `Lat: 12.5 Lon: -170.25`, `12.5 S, 33.1 W`); the form shows how it read them. The body defaults to the one you're near, and **Use my position** fills in where you are.
+- **Mark here** (or `Ctrl+Shift+W` in game) adds a waypoint where you stand and follows it, so you can walk or drive off and find your way back.
+- **The arrow** points to the waypoint from where you face: straight up means ahead. It works in the ship, the SRV and on foot. Within 50 m it turns into a dot and says you're there. Without a heading from the game it points to the bearing with north up.
+
+Positions come from `Status.json`, which the game writes whenever you're near a planet: latitude, longitude, heading, altitude, the body's name and its radius. Away from a planet, or on another body, the compass says so. While you follow a waypoint the app reads that file every 150 ms instead of every 500, so the arrow keeps up as you turn. Waypoints are saved in `waypoints.json` next to the app's settings.
 
 ## Material trader and pinned blueprints
 
@@ -105,11 +117,11 @@ The first start reads every journal, which takes a while with years of them. The
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes five files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks), `pins.json` (your pinned engineering blueprints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
+- **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
 - **Update check:** at start-up and every 6 hours the app asks GitHub for the latest release. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
-- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings, quests, route and pins. Delete that folder to remove them.
+- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings, quests, route, pins and waypoints. Delete that folder to remove them.
 
 ## Development
 
@@ -148,6 +160,8 @@ Use `patch` for fixes and small changes, `minor` for new features, `major` for b
 
 It doesn't commit or tag; review the diff and commit it yourself.
 
+The changelog lines are also the app's update notes: the build bundles the README, and step 4 runs before step 5, so each release shows its own lines. Write them for players.
+
 To publish the release, tag the commit and push the tag. The [Release workflow](.github/workflows/release.yml) then builds the installer on GitHub Actions and publishes it to GitHub Releases, with the `latest.yml` file the auto-updater reads:
 
 ```powershell
@@ -164,16 +178,18 @@ The workflow stops if the tag doesn't match the version in `package.json`.
 
 The installed app looks for a newer release on GitHub at start-up and every 6 hours. It downloads it in the background, then the footer shows **Restart to update**; if you don't click it, the update installs when you next quit. The portable exe can't replace itself, so it shows **vX available** instead, linking to the release page. The running version is shown in the footer.
 
+The first time the app opens after an update, a popup shows what changed: every version since the one you had, newest first. Close it (Got it, Close, Esc or a click outside) and it doesn't come back for that version. **Update notes** in the footer shows the whole changelog any time. A fresh install skips the popup.
+
 Updates come from the public [releases page](https://github.com/Gnanieh/EDCommander/releases). If the check fails (offline, GitHub down) it does so quietly and nothing changes. To turn the check off, add `"checkForUpdates": false` to `%APPDATA%\ed-commander\settings.json`.
 
 ### How it fits together
 
 - **`src/main/journal/reducer.ts`** is a pure state machine: `applyEvent(state, event)` folds journal events into one `CommanderState`. It has no Electron or file-system imports, so it's easy to test and reuse.
-- **`src/main/journal/service.ts`** replays every `Journal.*.log` in order at start-up (from the replay cache when the older journals are unchanged), then tails the newest journal and polls the companion JSON files, pushing throttled snapshots to the window.
+- **`src/main/journal/service.ts`** replays every `Journal.*.log` in order at start-up (from the replay cache when the older journals are unchanged), then tails the newest journal and polls the companion JSON files, pushing throttled snapshots to the window. When only your position in `Status.json` changed, it sends just the live status, so a compass can follow you without resending the whole state.
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh and GitHub (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
-- **`src/shared`** holds the state types, rank tables, Status.json flag decoding and the name lookups.
+- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups and the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius).
 - **Motion** is CSS only (no animation library), in `styles.css`: entrances ease out over 200 ms, bars glide between values, buttons dip to 97% while pressed, table pages stagger in 30 ms a row, and a confirmation pulses once. Only `transform` and `opacity` animate, and Windows' *Show animations* setting (reduced motion) turns movement off.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
@@ -185,7 +201,7 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 **Now**
 
 1. **Colonisation tracker:** goods still needed for each build you're working on, your cargo against them and trips left, from `ColonisationConstructionDepot` and `ColonisationContribution`. A quest template for a build.
-2. **Exobiology helper:** bio signals per body and species left, progress on the 3 samples, and the minimum distance between samples for the genus on the HUD, from `FSSBodySignals`, `SAASignalsFound` and `ScanOrganic`.
+2. **Exobiology helper:** bio signals per body and species left, and progress on the 3 samples, from `FSSBodySignals`, `SAASignalsFound` and `ScanOrganic`. Each sample's position is recorded from `Status.json` (latitude, longitude and `PlanetRadius`), so the HUD shows live distance and bearing from your earlier samples against the genus's minimum spacing, and says when you're far enough for the next one.
 
 **Next**
 
@@ -212,7 +228,8 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Waypoints tab: save spots on a planet's surface (paste coordinates from a guide, use your position, or mark where you stand with `Ctrl+Shift+W`) and follow one with a compass, in the app and on the overlay. It shows distance, bearing and which way to turn, in the ship, the SRV and on foot. While you follow one, the app reads `Status.json` every 150 ms and sends only your position, not the whole state.
+- Update notes: the first time the app opens after an update, a popup lists what changed since the version you had. **Update notes** in the footer shows the full changelog any time.
 
 ### 0.12.0 (2026-12-10)
 

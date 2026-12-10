@@ -1,6 +1,42 @@
 import { useEffect, useState } from 'react'
-import type { OverlayState, UpdateState } from '@shared/types'
+import type { OverlayState, Snapshot, UpdateState } from '@shared/types'
 import type { Route } from '@shared/route'
+import type { Waypoints } from '@shared/waypoints'
+
+/**
+ * The journal state from the main process. A whole snapshot arrives when anything changes;
+ * when only your position moved (Status.json), just the live status does, merged in here.
+ */
+export function useSnapshot(): Snapshot | undefined {
+  const [snap, setSnap] = useState<Snapshot>()
+  useEffect(() => {
+    let alive = true
+    void window.ed.getState().then((s) => alive && s && setSnap(s))
+    const off = window.ed.onState(setSnap)
+    const offStatus = window.ed.onStatus((status) => setSnap((p) => (p ? { ...p, state: { ...p.state, status } } : p)))
+    return () => {
+      alive = false
+      off()
+      offStatus()
+    }
+  }, [])
+  return snap
+}
+
+/** Surface waypoints; the main process pushes them again after a change (or the mark-here shortcut). */
+export function useWaypoints(): Waypoints {
+  const [w, setW] = useState<Waypoints>({ list: [] })
+  useEffect(() => {
+    let alive = true
+    void window.ed.waypoints.get().then((x) => alive && setW(x))
+    const off = window.ed.waypoints.on(setW)
+    return () => {
+      alive = false
+      off()
+    }
+  }, [])
+  return w
+}
 
 /** Re-render every few seconds so "x min ago" labels stay true. */
 export function useNow(ms = 10_000): number {

@@ -1,13 +1,16 @@
-import type { OverlayState, Snapshot, UpdateState } from '../shared/types'
+import type { LiveStatus, OverlayState, Snapshot, UpdateState } from '../shared/types'
 import type { Quest } from '../shared/quests'
 import type { Route } from '../shared/route'
 import type { Pin } from '../shared/engineering'
+import type { Waypoints } from '../shared/waypoints'
+import type { NotesState } from '../shared/changelog'
 
 declare global {
   interface Window {
     ed: {
       getState(): Promise<Snapshot | undefined>
       onState(cb: (s: Snapshot) => void): () => void
+      onStatus(cb: (st: LiveStatus | undefined) => void): () => void
       chooseFolder(): Promise<boolean>
       openFolder(): Promise<string>
       update: {
@@ -29,6 +32,15 @@ declare global {
       pins: {
         get(): Promise<Pin[]>
         save(list: Pin[]): Promise<Pin[]>
+      }
+      notes: {
+        get(): Promise<NotesState>
+        seen(): Promise<void>
+      }
+      waypoints: {
+        get(): Promise<Waypoints>
+        save(w: Waypoints): Promise<Waypoints>
+        on(cb: (w: Waypoints) => void): () => void
       }
       overlay: {
         get(): Promise<OverlayState>
