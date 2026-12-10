@@ -228,6 +228,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.13.0 (2026-12-10)
+
 - Waypoints tab: save spots on a planet's surface (paste coordinates from a guide, use your position, or mark where you stand with `Ctrl+Shift+W`) and follow one with a compass, in the app and on the overlay. It shows distance, bearing and which way to turn, in the ship, the SRV and on foot. While you follow one, the app reads `Status.json` every 150 ms and sends only your position, not the whole state.
 - Update notes: the first time the app opens after an update, a popup lists what changed since the version you had. **Update notes** in the footer shows the full changelog any time.
 
