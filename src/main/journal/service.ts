@@ -1,8 +1,8 @@
 import { EventEmitter } from 'node:events'
-import { open, readFile, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { open, readFile, rename, stat, writeFile } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { StringDecoder } from 'node:string_decoder'
-import type { Snapshot } from '../../shared/types'
+import type { CommanderState, Snapshot } from '../../shared/types'
 import { listJournals } from './folder'
 import { applyCargoFile, applyEvent, applyLockerFile, applyNavRouteFile, applyStatusFile, createState, type JEvent } from './reducer'
 
@@ -14,17 +14,37 @@ const COMPANIONS: Record<string, (s: ReturnType<typeof createState>, j: JEvent) 
   'NavRoute.json': applyNavRouteFile
 }
 
+/** Where to keep the replay cache, and what it must match to be used. */
+export interface ReplayCacheOptions {
+  path: string
+  /** Changes whenever the reducer might: a cache written under another key is ignored. */
+  key: string
+  /** Replay everything (so every event is emitted again) and write a fresh cache. */
+  rebuild?: boolean
+}
+
+interface CachedFile { name: string; size: number; mtimeMs: number }
+interface ReplayCache { v: number; key: string; dir: string; files: CachedFile[]; state: CommanderState }
+
+const CACHE_VERSION = 1
+
 /**
  * Replays every journal in the folder into one state object, then follows the
  * newest journal and the companion JSON files while the game runs.
  * Emits 'snapshot' (throttled) whenever the state changes.
  * Emits 'event' with each journal event, replayed or live, after the state has applied it.
+ *
+ * With a cache, the state after every journal but the newest is saved once the replay is done,
+ * with each of those files' size and mtime. The next start loads it, if those files are unchanged,
+ * and reads only the journals after them: their events are the only ones emitted.
  */
 export class JournalService extends EventEmitter {
   state = createState()
   error?: string
   loading = true
   files = 0
+  /** Journals taken from the cache instead of read, on the last start. */
+  cachedFiles = 0
 
   private current?: string
   private offset = 0
@@ -35,8 +55,13 @@ export class JournalService extends EventEmitter {
   private emitTimer?: NodeJS.Timeout
   private busyJournal = false
   private busyFiles = false
+  private stopped = false
 
-  constructor(readonly dir: string, private readonly pollMs = { journal: 1000, files: 500 }) {
+  constructor(
+    readonly dir: string,
+    private readonly pollMs = { journal: 1000, files: 500 },
+    private readonly cache?: ReplayCacheOptions
+  ) {
     super()
   }
 
@@ -44,7 +69,16 @@ export class JournalService extends EventEmitter {
     try {
       const files = await listJournals(this.dir)
       this.files = files.length
-      for (const f of files) {
+      const stats = await Promise.all(files.map(async (f) => {
+        const st = await stat(f)
+        return { name: basename(f), size: st.size, mtimeMs: st.mtimeMs }
+      }))
+      const skip = await this.loadCache(stats)
+      this.cachedFiles = skip
+      for (let i = skip; i < files.length; i++) {
+        // Everything but the newest journal is finished: that state is what the cache keeps.
+        if (i === files.length - 1 && i > skip) await this.saveCache(stats.slice(0, i))
+        const f = files[i]
         this.current = f
         this.offset = 0
         this.partial = ''
@@ -66,7 +100,39 @@ export class JournalService extends EventEmitter {
     )
   }
 
+  /** How many leading journals the cache covers, after loading its state; 0 if it can't be used. */
+  private async loadCache(files: CachedFile[]): Promise<number> {
+    if (!this.cache || this.cache.rebuild) return 0
+    try {
+      const c = JSON.parse(await readFile(this.cache.path, 'utf8')) as ReplayCache
+      if (c?.v !== CACHE_VERSION || c.key !== this.cache.key || c.dir !== this.dir || !Array.isArray(c.files) || !c.state) return 0
+      // The newest journal is never cached: it may still be growing.
+      if (c.files.length === 0 || c.files.length >= files.length) return 0
+      const same = c.files.every((f, i) => f.name === files[i].name && f.size === files[i].size && f.mtimeMs === files[i].mtimeMs)
+      if (!same) return 0
+      this.state = c.state
+      return c.files.length
+    } catch {
+      // Missing or unreadable: replay from the start and write a new one.
+      return 0
+    }
+  }
+
+  private async saveCache(files: CachedFile[]): Promise<void> {
+    // A replay stopped for a newer one (route import, another folder) leaves the cache to it.
+    if (!this.cache || this.stopped) return
+    const c: ReplayCache = { v: CACHE_VERSION, key: this.cache.key, dir: this.dir, files, state: this.state }
+    const tmp = `${this.cache.path}.tmp`
+    try {
+      await writeFile(tmp, JSON.stringify(c))
+      await rename(tmp, this.cache.path)
+    } catch {
+      // Not fatal: the next start just replays everything.
+    }
+  }
+
   stop(): void {
+    this.stopped = true
     for (const t of this.timers) clearInterval(t)
     this.timers = []
     if (this.emitTimer) clearTimeout(this.emitTimer)
@@ -74,7 +140,7 @@ export class JournalService extends EventEmitter {
   }
 
   snapshot(): Snapshot {
-    return { state: this.state, meta: { dir: this.dir, error: this.error, loading: this.loading, files: this.files } }
+    return { state: this.state, meta: { dir: this.dir, error: this.error, loading: this.loading, files: this.files, cachedFiles: this.cachedFiles } }
   }
 
   /** Exposed for tests: process any new journal lines and companion files now. */
