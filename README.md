@@ -59,7 +59,7 @@ Rows tick themselves off from your journals. The CSV's columns decide how:
 | Body Name | that body is scanned | Road to riches |
 | neither | you arrive in that system after the import | Neutron, fleet carrier |
 
-Scans count even if you made them before the import: the import reads your journals again, which takes as long as starting the app. Species are matched by their English names. You can tick or untick a row by hand, and then the journal leaves it alone. A new import replaces the route. The app makes no call to Spansh: it only reads the file you pick. The route is saved in `route.json` next to the app's settings.
+Scans count even if you made them before the import: the import reads all your journals again, which takes as long as the app's first start. Species are matched by their English names. You can tick or untick a row by hand, and then the journal leaves it alone. A new import replaces the route. The app makes no call to Spansh: it only reads the file you pick. The route is saved in `route.json` next to the app's settings.
 
 ## Material trader and pinned blueprints
 
@@ -99,11 +99,13 @@ By default the app reads from:
 
 If your journals live elsewhere, use **Change folder** at the bottom of any view. The choice is saved, along with the window size and position, in `%APPDATA%\ed-commander\settings.json`.
 
+The first start reads every journal, which takes a while with years of them. The app then saves what it has worked out in `replay-cache.json`, so later starts read only the journals written since. If an older journal changes, you pick another folder, or a new version of the app comes out, it reads them all again and saves a new cache. Deleting the file is safe: the next start rebuilds it.
+
 ## Privacy
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes four files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks) and `pins.json` (your pinned engineering blueprints).
+- **On your PC:** it reads your journal folder and writes five files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks), `pins.json` (your pinned engineering blueprints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
 - **Update check:** at start-up and every 6 hours the app asks GitHub for the latest release. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
@@ -167,7 +169,7 @@ Updates come from the public [releases page](https://github.com/Gnanieh/EDComman
 ### How it fits together
 
 - **`src/main/journal/reducer.ts`** is a pure state machine: `applyEvent(state, event)` folds journal events into one `CommanderState`. It has no Electron or file-system imports, so it's easy to test and reuse.
-- **`src/main/journal/service.ts`** replays every `Journal.*.log` in order at start-up, then tails the newest journal and polls the companion JSON files, pushing throttled snapshots to the window.
+- **`src/main/journal/service.ts`** replays every `Journal.*.log` in order at start-up (from the replay cache when the older journals are unchanged), then tails the newest journal and polls the companion JSON files, pushing throttled snapshots to the window.
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh and GitHub (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
@@ -178,8 +180,31 @@ Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdh
 
 ## Roadmap
 
-1. Inara and EDSM sync, with API keys kept in the OS keychain
-2. Cached replay state for fast start-up with years of journals
+In rough order. Where an item needs journal events the app doesn't read yet, it names them.
+
+**Now**
+
+1. **Colonisation tracker:** goods still needed for each build you're working on, your cargo against them and trips left, from `ColonisationConstructionDepot` and `ColonisationContribution`. A quest template for a build.
+2. **Exobiology helper:** bio signals per body and species left, progress on the 3 samples, and the minimum distance between samples for the genus on the HUD, from `FSSBodySignals`, `SAASignalsFound` and `ScanOrganic`.
+
+**Next**
+
+3. **Session log:** when you quit, a card with credits by source, jumps, light years, scans and missions, kept as a history you can browse.
+4. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
+5. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
+6. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
+
+**Then**
+
+7. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
+8. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
+
+**Later**
+
+9. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
+10. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
+11. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
+12. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
 Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them.
 
@@ -187,7 +212,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Faster start-up: the app saves the state it reads from your journals in `replay-cache.json` and, on the next start, reads only the journals written since. An older journal that changed, another folder or a new app version makes it read them all again. Importing a Spansh route still reads every journal, so earlier scans tick their rows.
 
 ### 0.11.0 (2026-12-09)
 

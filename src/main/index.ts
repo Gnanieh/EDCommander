@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, globalShortcut, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
+import { createHash } from 'node:crypto'
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defaultJournalDir } from './journal/folder'
@@ -97,6 +98,18 @@ function savePins(v: unknown): Pin[] {
   return pins
 }
 
+// The replayed journal state, so a start only reads journals written since. Rebuilt when it doesn't match.
+const replayCachePath = () => join(app.getPath('userData'), 'replay-cache.json')
+
+/** The main bundle holds the reducer: any change to it, even in a dev build, throws the cache away. */
+function replayCacheKey(): string {
+  try {
+    return createHash('sha256').update(app.getVersion()).update(readFileSync(__filename)).digest('hex')
+  } catch {
+    return `v${app.getVersion()}`
+  }
+}
+
 function loadSettings(): Settings {
   try {
     return JSON.parse(readFileSync(settingsPath(), 'utf8')) as Settings
@@ -123,11 +136,15 @@ let overlay: BrowserWindow | null = null
 let editing = false
 const keys: { toggle?: string; edit?: string } = {}
 
-function startService(dir: string): void {
+let cacheKey = ''
+
+/** rebuild replays every journal, so each past event reaches the route again (Route import). */
+function startService(dir: string, rebuild = false): void {
   // An old replay may still be running: stop it from ticking the route or pushing stale snapshots.
   service?.removeAllListeners()
   service?.stop()
-  service = new JournalService(dir)
+  cacheKey ||= replayCacheKey()
+  service = new JournalService(dir, undefined, { path: replayCachePath(), key: cacheKey, rebuild })
   // Each replay starts with no known body; the route follows it from the events.
   const cursor: RouteCursor = {}
   service.on('event', (e: RouteEvent) => {
@@ -395,7 +412,7 @@ if (!app.requestSingleInstanceLock()) {
       saveRoute()
       pushRoute()
       // Replay every journal so scans made before the import tick their rows too.
-      if (service) startService(service.dir)
+      if (service) startService(service.dir, true)
       return { route }
     })
     handle('route:tick', (_e, index: unknown, done: unknown) => {

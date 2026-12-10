@@ -325,7 +325,7 @@ export interface CommanderState {
 
 export interface Snapshot {
   state: CommanderState
-  meta: { dir: string; error?: string; loading: boolean; files: number }
+  meta: { dir: string; error?: string; loading: boolean; files: number; cachedFiles?: number }
 }
 
 /** Overlay window state, owned by the main process and pushed to both windows. */
