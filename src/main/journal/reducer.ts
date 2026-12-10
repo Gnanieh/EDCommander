@@ -819,6 +819,7 @@ export function applyStatusFile(s: CommanderState, j: JEvent): void {
     longitude: j.Longitude,
     altitude: j.Altitude,
     heading: j.Heading,
+    planetRadius: j.PlanetRadius,
     bodyName: j.BodyName,
     destination: j.Destination?.Name_Localised ?? j.Destination?.Name,
     oxygen: j.Oxygen,

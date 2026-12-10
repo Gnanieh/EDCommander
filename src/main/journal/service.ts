@@ -28,11 +28,18 @@ interface ReplayCache { v: number; key: string; dir: string; files: CachedFile[]
 
 const CACHE_VERSION = 1
 
+/** Status.json fields that change as you move: a change only to these is sent as 'status', not a whole snapshot. */
+const POSITION = new Set(['timestamp', 'latitude', 'longitude', 'altitude', 'heading'])
+const statusKey = (st: unknown): string =>
+  JSON.stringify(st && typeof st === 'object' ? Object.entries(st).filter(([k]) => !POSITION.has(k)) : null)
+
 /**
  * Replays every journal in the folder into one state object, then follows the
  * newest journal and the companion JSON files while the game runs.
  * Emits 'snapshot' (throttled) whenever the state changes.
  * Emits 'event' with each journal event, replayed or live, after the state has applied it.
+ * Emits 'status' with the live status each time Status.json is read after start-up. When only the
+ * position in it changed, that is all it emits: the snapshot is left for real changes.
  *
  * With a cache, the state after every journal but the newest is saved once the replay is done,
  * with each of those files' size and mtime. The next start loads it, if those files are unchanged,
@@ -56,10 +63,11 @@ export class JournalService extends EventEmitter {
   private busyJournal = false
   private busyFiles = false
   private stopped = false
+  private fastTimer?: NodeJS.Timeout
 
   constructor(
     readonly dir: string,
-    private readonly pollMs = { journal: 1000, files: 500 },
+    private readonly pollMs: { journal: number; files: number; status?: number } = { journal: 1000, files: 500 },
     private readonly cache?: ReplayCacheOptions
   ) {
     super()
@@ -131,8 +139,23 @@ export class JournalService extends EventEmitter {
     }
   }
 
+  /** Reads Status.json every 150 ms instead of 500, for a compass that keeps up as you turn. */
+  setFastStatus(on: boolean): void {
+    if (on === !!this.fastTimer || (on && this.stopped)) return
+    if (on) {
+      // Not during the start-up replay: it reads every companion file itself when it's done.
+      this.fastTimer = setInterval(() => {
+        if (!this.loading) void this.pollCompanions(false, ['Status.json'])
+      }, this.pollMs.status ?? 150)
+    } else {
+      clearInterval(this.fastTimer)
+      this.fastTimer = undefined
+    }
+  }
+
   stop(): void {
     this.stopped = true
+    this.setFastStatus(false)
     for (const t of this.timers) clearInterval(t)
     this.timers = []
     if (this.emitTimer) clearTimeout(this.emitTimer)
@@ -209,12 +232,14 @@ export class JournalService extends EventEmitter {
     if (changed && live) this.scheduleEmit()
   }
 
-  private async pollCompanions(force: boolean): Promise<void> {
+  private async pollCompanions(force: boolean, only?: string[]): Promise<void> {
     if (this.busyFiles) return
     this.busyFiles = true
     let changed = false
+    let moved = false
     try {
       for (const [name, apply] of Object.entries(COMPANIONS)) {
+        if (only && !only.includes(name)) continue
         const path = join(this.dir, name)
         let mtime: number
         try {
@@ -226,8 +251,13 @@ export class JournalService extends EventEmitter {
         try {
           const text = await readFile(path, 'utf8')
           if (!text.trim()) continue
+          const before = name === 'Status.json' ? statusKey(this.state.status) : ''
           apply(this.state, JSON.parse(text) as JEvent)
           this.mtimes.set(name, mtime)
+          if (name === 'Status.json') {
+            moved = true
+            if (statusKey(this.state.status) === before) continue
+          }
           changed = true
         } catch {
           // The game may be mid-write; leave the mtime unrecorded so we retry.
@@ -236,7 +266,9 @@ export class JournalService extends EventEmitter {
     } finally {
       this.busyFiles = false
     }
-    if (changed && !force) this.scheduleEmit()
+    if (force) return
+    if (moved) this.emit('status', this.state.status)
+    if (changed) this.scheduleEmit()
   }
 
   private scheduleEmit(): void {

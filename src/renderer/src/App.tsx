@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Snapshot } from '@shared/types'
+import type { NotesState } from '@shared/changelog'
 import { shipName } from '@shared/names'
 import { ago, credits, signed } from './format'
 import Hud from './views/Hud'
@@ -12,7 +12,9 @@ import Missions from './views/Missions'
 import Stations from './views/Stations'
 import StarMap from './views/StarMap'
 import Route from './views/Route'
-import { keyLabel, useNow, useOverlayState, useRoute, useUpdateState } from './hooks'
+import WaypointsView from './views/Waypoints'
+import { UpdateNotes } from './components/UpdateNotes'
+import { keyLabel, useNow, useOverlayState, useRoute, useSnapshot, useUpdateState, useWaypoints } from './hooks'
 
 const TABS: [string, string][] = [
   ['hud', 'Live HUD'],
@@ -20,6 +22,7 @@ const TABS: [string, string][] = [
   ['stations', 'Stations'],
   ['map', 'Map'],
   ['route', 'Route'],
+  ['waypoints', 'Waypoints'],
   ['ranks', 'Ranks'],
   ['fleet', 'Fleet'],
   ['engineers', 'Engineers'],
@@ -39,22 +42,30 @@ function useHash(): string {
 }
 
 export default function App() {
-  const [snap, setSnap] = useState<Snapshot>()
+  const snap = useSnapshot()
   const hash = useHash()
   const now = useNow()
   const ov = useOverlayState()
   const up = useUpdateState()
   const route = useRoute()
+  const waypoints = useWaypoints()
+  const [notes, setNotes] = useState<NotesState>()
+  const [notesOpen, setNotesOpen] = useState<'update' | 'all'>()
 
+  // The first start after an update opens the notes once.
   useEffect(() => {
-    let alive = true
-    void window.ed.getState().then((s) => alive && s && setSnap(s))
-    const off = window.ed.onState(setSnap)
-    return () => {
-      alive = false
-      off()
-    }
+    void window.ed.notes.get().then((n) => {
+      setNotes(n)
+      if (n.show) setNotesOpen('update')
+    })
   }, [])
+  const closeNotes = () => {
+    if (notes?.show) {
+      void window.ed.notes.seen()
+      setNotes({ ...notes, show: false })
+    }
+    setNotesOpen(undefined)
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -88,6 +99,7 @@ export default function App() {
   else if (tab === 'stations') view = <Stations s={s} now={now} />
   else if (tab === 'map') view = <StarMap s={s} />
   else if (tab === 'route') view = <Route route={route} />
+  else if (tab === 'waypoints') view = <WaypointsView s={s} waypoints={waypoints} markKey={ov?.keys.mark} />
   else if (tab === 'ranks') view = <Ranks s={s} />
   else if (tab === 'fleet') view = <Fleet s={s} />
   else if (tab === 'engineers') view = <Engineers s={s} />
@@ -153,11 +165,13 @@ export default function App() {
                 </button>
               </>
             ) : null}
+            <button className="btn sm" aria-haspopup="dialog" onClick={() => setNotesOpen('all')}>Update notes</button>
             <button className="btn sm" onClick={() => void window.ed.openFolder()}>Open folder</button>
             <button className="btn sm" onClick={() => void window.ed.chooseFolder()}>Change folder</button>
           </span>
         </div>
       </footer>
+      {notesOpen && notes ? <UpdateNotes mode={notesOpen} current={notes.current} updatedFrom={notes.updatedFrom} onClose={closeNotes} /> : null}
     </>
   )
 }

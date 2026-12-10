@@ -1,28 +1,25 @@
-import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
-import type { CommanderState, OverlayState, Snapshot } from '@shared/types'
+import { useEffect, useRef, type PointerEvent as RPointerEvent } from 'react'
+import type { CommanderState, OverlayState } from '@shared/types'
 import { FLAG, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
 import { nextRow, type Route } from '@shared/route'
+import { guide, type Waypoint } from '@shared/waypoints'
 import { Bar } from '../components/ui'
+import { CompassArrow, guidanceText } from '../components/Compass'
 import { credits, num, pct, timeLeft } from '../format'
-import { keyLabel, useNow, useOverlayState, useRoute } from '../hooks'
+import { keyLabel, useNow, useOverlayState, useRoute, useSnapshot, useWaypoints } from '../hooks'
 
 /** Root of the `#overlay` window: no header or nav, transparent page. */
 export default function OverlayRoot() {
-  const [snap, setSnap] = useState<Snapshot>()
+  const snap = useSnapshot()
   const ov = useOverlayState()
   const now = useNow(5_000)
   const route = useRoute()
+  const waypoints = useWaypoints()
+  const wp = waypoints.list.find((w) => w.id === waypoints.active)
 
   useEffect(() => {
     document.documentElement.classList.add('ov')
-    let alive = true
-    void window.ed.getState().then((s) => alive && s && setSnap(s))
-    const off = window.ed.onState(setSnap)
-    return () => {
-      alive = false
-      off()
-    }
   }, [])
 
   const editing = !!ov?.editing
@@ -30,7 +27,7 @@ export default function OverlayRoot() {
   if (!snap) body = <p className="ov-min">Starting…</p>
   else if (snap.meta.error) body = <p className="ov-min">Journal folder not found</p>
   else if (snap.meta.loading && !snap.state.commander.name) body = <p className="ov-min">Reading journals…</p>
-  else body = <OverlayHud s={snap.state} now={now} route={route} />
+  else body = <OverlayHud s={snap.state} now={now} route={route} wp={wp} />
 
   return (
     <div className={`ov-root${editing ? ' editing' : ''}`}>
@@ -40,7 +37,7 @@ export default function OverlayRoot() {
   )
 }
 
-function OverlayHud({ s, now, route }: { s: CommanderState; now: number; route?: Route }) {
+function OverlayHud({ s, now, route, wp }: { s: CommanderState; now: number; route?: Route; wp?: Waypoint }) {
   const st = s.status
   const fresh = !!st && now - Date.parse(st.timestamp) < 6 * 3600_000 && st.flags !== 0
   if (!fresh) {
@@ -83,6 +80,7 @@ function OverlayHud({ s, now, route }: { s: CommanderState; now: number; route?:
         <span className="ov-mode">{modeLabel(flags, st.flags2)}</span>
       </div>
       {chips.length ? <div className="ov-chips">{chips.map((c) => <span key={c.label} className={`chip ${c.tone}`}>{c.label}</span>)}</div> : null}
+      {wp ? <OverlayCompass s={s} wp={wp} /> : null}
 
       {fuelCap > 0 || st.fuelMain != null ? (
         <div className="ov-g">
@@ -144,6 +142,20 @@ function OverlayHud({ s, now, route }: { s: CommanderState; now: number; route?:
         ) : null}
       </dl>
     </section>
+  )
+}
+
+/** The followed waypoint: arrow, distance and bearing. */
+function OverlayCompass({ s, wp }: { s: CommanderState; wp: Waypoint }) {
+  const g = guide(s.status, wp)
+  return (
+    <div className="ov-wp">
+      <CompassArrow g={g} size={56} />
+      <div>
+        <b>{wp.name}</b>
+        <span className={g.kind === 'ok' ? '' : 'dim'}>{guidanceText(g, wp)}</span>
+      </div>
+    </div>
   )
 }
 

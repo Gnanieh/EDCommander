@@ -1,8 +1,10 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { OverlayState, Snapshot, UpdateState } from '../shared/types'
+import type { LiveStatus, OverlayState, Snapshot, UpdateState } from '../shared/types'
 import type { Quest } from '../shared/quests'
 import type { Route } from '../shared/route'
 import type { Pin } from '../shared/engineering'
+import type { Waypoints } from '../shared/waypoints'
+import type { NotesState } from '../shared/changelog'
 
 const api = {
   getState: (): Promise<Snapshot | undefined> => ipcRenderer.invoke('state:get'),
@@ -10,6 +12,12 @@ const api = {
     const listener = (_e: IpcRendererEvent, snap: Snapshot) => cb(snap)
     ipcRenderer.on('state:push', listener)
     return () => ipcRenderer.removeListener('state:push', listener)
+  },
+  /** Live status alone, when only your position changed: merge it into the last snapshot. */
+  onStatus: (cb: (st: LiveStatus | undefined) => void): (() => void) => {
+    const listener = (_e: IpcRendererEvent, st: LiveStatus | undefined) => cb(st)
+    ipcRenderer.on('status:push', listener)
+    return () => ipcRenderer.removeListener('status:push', listener)
   },
   chooseFolder: (): Promise<boolean> => ipcRenderer.invoke('folder:choose'),
   openFolder: (): Promise<string> => ipcRenderer.invoke('folder:open'),
@@ -46,6 +54,20 @@ const api = {
   pins: {
     get: (): Promise<Pin[]> => ipcRenderer.invoke('pins:get'),
     save: (list: Pin[]): Promise<Pin[]> => ipcRenderer.invoke('pins:save', list)
+  },
+  notes: {
+    get: (): Promise<NotesState> => ipcRenderer.invoke('notes:get'),
+    /** The player closed the update notes: don't show them again for this version. */
+    seen: (): Promise<void> => ipcRenderer.invoke('notes:seen')
+  },
+  waypoints: {
+    get: (): Promise<Waypoints> => ipcRenderer.invoke('waypoints:get'),
+    save: (w: Waypoints): Promise<Waypoints> => ipcRenderer.invoke('waypoints:save', w),
+    on: (cb: (w: Waypoints) => void): (() => void) => {
+      const listener = (_e: IpcRendererEvent, w: Waypoints) => cb(w)
+      ipcRenderer.on('waypoints:push', listener)
+      return () => ipcRenderer.removeListener('waypoints:push', listener)
+    }
   },
   overlay: {
     get: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:get'),
