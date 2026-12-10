@@ -46,6 +46,14 @@ for (const r of await table('material')) {
   const category = r.category && r.category !== 'None' ? r.category : undefined
   materials[r.symbol.toLowerCase()] = { name: r.name.trim(), type: r.type, grade: Number(r.rarity), category }
 }
+// Names the game writes that EDCD's tables don't list yet. Names are the journal's own _Localised text,
+// grades from EDDI's Material.cs. An entry upstream always wins, so these drop out once EDCD adds them.
+const EXTRA_MATERIALS = {
+  tg_causticshard: { name: 'Caustic Shard', type: 'Manufactured', grade: 2 },
+  tg_causticgeneratorparts: { name: 'Corrosive Mechanisms', type: 'Manufactured', grade: 3 },
+  tg_causticcrystal: { name: 'Caustic Crystal', type: 'Manufactured', grade: 4 }
+}
+for (const [k, m] of Object.entries(EXTRA_MATERIALS)) materials[k] ??= m
 await save('materials', materials)
 
 // Engineering recipes from EDCD/coriolis-data, keyed by the journal's BlueprintName / ExperimentalEffect.
@@ -123,4 +131,6 @@ await save('commodities', commodities)
 
 const micro = {}
 for (const r of await table('microresources')) micro[r.symbol.toLowerCase()] = { name: r['English name'], cat: r.category }
+// Powerplay data the game writes that EDCD doesn't list yet (name and category from the journal).
+micro.powerspyware ??= { name: 'Power Tracker Malware', cat: 'Data' }
 await save('microresources', micro)

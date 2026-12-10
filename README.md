@@ -213,6 +213,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 - Faster start-up: the app saves the state it reads from your journals in `replay-cache.json` and, on the next start, reads only the journals written since. An older journal that changed, another folder or a new app version makes it read them all again. Importing a Spansh route still reads every journal, so earlier scans tick their rows.
+- Game data refreshed from EDCD. Caustic Shard, Corrosive Mechanisms and Caustic Crystal (Thargoid Titan materials) and Power Tracker Malware (Powerplay data) now show with their names and grades; EDCD doesn't list them yet, so the build script adds them until it does.
 
 ### 0.11.0 (2026-12-09)
 
