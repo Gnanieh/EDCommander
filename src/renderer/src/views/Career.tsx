@@ -1,6 +1,7 @@
 import type { CommanderState } from '@shared/types'
 import { Empty, Fig, Panel } from '../components/ui'
 import { credits, duration, num } from '../format'
+import Sessions from './Sessions'
 
 type Stats = Record<string, Record<string, number | string>>
 const g = (st: Stats | undefined, sec: string, key: string): number => {
@@ -8,7 +9,23 @@ const g = (st: Stats | undefined, sec: string, key: string): number => {
   return typeof v === 'number' ? v : 0
 }
 
-export default function Career({ s }: { s: CommanderState }) {
+export default function Career({ s, sub }: { s: CommanderState; sub: string }) {
+  const subs: [string, string, number?][] = [['overview', 'Overview'], ['sessions', 'Sessions', s.sessions.length]]
+  return (
+    <>
+      <div className="subnav" role="tablist">
+        {subs.map(([id, label, n]) => (
+          <a key={id} role="tab" aria-selected={sub === id} href={id === 'overview' ? '#career' : `#career-${id}`} className={sub === id ? 'on' : ''}>
+            {label}{n != null ? <span className="cnt">{num(n)}</span> : null}
+          </a>
+        ))}
+      </div>
+      {sub === 'sessions' ? <Sessions s={s} /> : <Overview s={s} />}
+    </>
+  )
+}
+
+function Overview({ s }: { s: CommanderState }) {
   const st = s.statistics as Stats | undefined
   if (!st) return <Empty>No career statistics yet. They're written each time you log in.</Empty>
 

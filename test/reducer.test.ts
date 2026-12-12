@@ -284,7 +284,8 @@ describe('reducer', () => {
     expect(s.unbanked.organic.map((x) => x.name)).toEqual(['Bacterium Cerbrus', 'Stratum Paleas'])
     applyEvent(s, ev('SellOrganicData', { MarketID: 1, BioData: [{ Species: '$Codex_Ent_Bacterial_12_Name;', Value: 1689800, Bonus: 0 }] }))
     expect(s.unbanked.organic.map((x) => x.name)).toEqual(['Stratum Paleas'])
-    expect(s.session.exploration).toBe(1689800)
+    expect(s.session.organic).toBe(1689800)
+    expect(s.session.exploration).toBe(0)
     analyse('$Codex_Ent_Bacterial_12_Name;', 'Bacterium Cerbrus')
     const t = unbankedTotals(s.unbanked)
     expect([t.samples, t.organic, t.organicUnpriced]).toEqual([2, 1689800, 1])
@@ -354,6 +355,67 @@ describe('reducer', () => {
     scan('Analyse')
     expect(s.bodies['Al Mina'][0].bio?.analysed.map((x) => x.name)).toEqual(['Stratum Tectonicas'])
     expect(s.bodies['LHS 2471']).toBeUndefined()
+  })
+
+  it('counts scans, maps and analysed samples per session', () => {
+    const s = createState()
+    applyEvent(s, ev('LoadGame', { Credits: 1 }))
+    applyEvent(s, ev('FSDJump', { StarSystem: 'A', SystemAddress: 1, StarPos: [0, 0, 0] }))
+    const scan = (BodyID: number, ScanType = 'Detailed') => applyEvent(s, ev('Scan', { ScanType, StarSystem: 'A', BodyID, PlanetClass: 'Icy body' }))
+    scan(1)
+    scan(1)
+    scan(2, 'NavBeaconDetail')
+    scan(3, 'AutoScan')
+    applyEvent(s, ev('SAAScanComplete', { SystemAddress: 1, BodyID: 1, BodyName: 'A 1' }))
+    applyEvent(s, ev('ScanOrganic', { ScanType: 'Log', Species: 'x', SystemAddress: 1, Body: 1 }))
+    applyEvent(s, ev('ScanOrganic', { ScanType: 'Analyse', Species: 'x', SystemAddress: 1, Body: 1 }))
+    expect([s.session.scans, s.session.mapped, s.session.samples]).toEqual([2, 1, 1])
+    applyEvent(s, ev('Shutdown'))
+    expect(s.sessions[0]).toMatchObject({ scans: 2, mapped: 1, samples: 1 })
+  })
+
+  it('keeps ended sessions as a history, newest first', () => {
+    const s = createState()
+    const at = (timestamp: string, event: string, rest: Record<string, unknown> = {}) => applyEvent(s, { timestamp, event, ...rest })
+    at('2026-12-10T18:00:00Z', 'LoadGame', { Credits: 1000 })
+    at('2026-12-10T18:10:00Z', 'FSDJump', { StarSystem: 'A', StarPos: [0, 0, 0], JumpDist: 12 })
+    at('2026-12-10T20:00:00Z', 'Shutdown')
+    expect(s.sessions).toHaveLength(1)
+    expect(s.sessions[0]).toMatchObject({ start: '2026-12-10T18:00:00Z', end: '2026-12-10T20:00:00Z', jumps: 1, distance: 12, startCredits: 1000 })
+    expect(s.sessions[0].endCredits).toBeUndefined()
+
+    // The next login gives the credits the last session ended with.
+    at('2026-12-11T17:00:00Z', 'LoadGame', { Credits: 5000 })
+    expect(s.sessions[0].endCredits).toBe(5000)
+    expect(s.session).toMatchObject({ start: '2026-12-11T17:00:00Z', jumps: 0 })
+
+    // No Shutdown (a crash): the session ends at its last event when the next one starts.
+    at('2026-12-11T17:30:00Z', 'FSDJump', { StarSystem: 'B', StarPos: [1, 0, 0], JumpDist: 5 })
+    at('2026-12-11T19:00:00Z', 'LoadGame', { Credits: 7000 })
+    expect(s.sessions.map((x) => [x.start, x.end, x.endCredits])).toEqual([
+      ['2026-12-11T17:00:00Z', '2026-12-11T17:30:00Z', 7000],
+      ['2026-12-10T18:00:00Z', '2026-12-10T20:00:00Z', 5000]
+    ])
+    // A crash, then the game starts again: the session ends at the old journal's last event, not at the next login.
+    at('2026-12-11T19:40:00Z', 'FSDJump', { StarSystem: 'C', StarPos: [2, 0, 0], JumpDist: 5 })
+    at('2026-12-11T21:00:00Z', 'Fileheader', { part: 1 })
+    at('2026-12-11T21:00:30Z', 'Commander', { Name: 'X' })
+    at('2026-12-11T21:00:30Z', 'LoadGame', { Credits: 8000 })
+    expect(s.sessions[0]).toMatchObject({ start: '2026-12-11T19:00:00Z', end: '2026-12-11T19:40:00Z', endCredits: 8000 })
+    // A second part of the same journal keeps the session going.
+    at('2026-12-11T21:30:00Z', 'Fileheader', { part: 2 })
+    expect(s.session.end).toBeUndefined()
+    // Back to the main menu, then a login 30 minutes later: the session ended when you left, not at the next login.
+    at('2026-12-11T22:00:00Z', 'Music', { MusicTrack: 'MainMenu' })
+    at('2026-12-11T22:30:00Z', 'Commander', { Name: 'X' })
+    at('2026-12-11T22:30:00Z', 'LoadGame', { Credits: 9000 })
+    expect(s.sessions[0]).toMatchObject({ start: '2026-12-11T21:00:30Z', end: '2026-12-11T22:00:00Z', endCredits: 9000 })
+    // A Shutdown with no login before it adds nothing, and the history doesn't follow the running session.
+    at('2026-12-11T19:05:00Z', 'Shutdown')
+    at('2026-12-11T19:06:00Z', 'Shutdown')
+    expect(s.sessions).toHaveLength(5)
+    s.session.jumps = 99
+    expect(s.sessions[0].jumps).toBe(0)
   })
 
   it('loses everything unbanked when the ship is destroyed, but keeps what it learned', () => {

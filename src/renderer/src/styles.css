@@ -369,16 +369,16 @@ table.route input { accent-color: var(--or); }
   .view { animation: rise var(--t-enter) var(--ease-out) both; }
   /* Table pages: rows follow each other 30 ms apart, capped so a page settles within 300 ms.
      Rows are keyed, so live journal updates don't replay this; only a new page or filter does. */
-  table.quests tbody tr, table.stations tbody tr { animation: rise var(--t-enter) var(--ease-out) both; animation-delay: calc(var(--stagger) * 10); }
-  table.quests tbody tr:nth-child(1), table.stations tbody tr:nth-child(1) { animation-delay: 0ms; }
-  table.quests tbody tr:nth-child(2), table.stations tbody tr:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
-  table.quests tbody tr:nth-child(3), table.stations tbody tr:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
-  table.quests tbody tr:nth-child(4), table.stations tbody tr:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
-  table.quests tbody tr:nth-child(5), table.stations tbody tr:nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
-  table.quests tbody tr:nth-child(6), table.stations tbody tr:nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
-  table.quests tbody tr:nth-child(7), table.stations tbody tr:nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
-  table.quests tbody tr:nth-child(8), table.stations tbody tr:nth-child(8) { animation-delay: calc(var(--stagger) * 7); }
-  table.quests tbody tr:nth-child(9), table.stations tbody tr:nth-child(9) { animation-delay: calc(var(--stagger) * 8); }
+  table.quests tbody tr, table.stations tbody tr, table.sessions tbody tr { animation: rise var(--t-enter) var(--ease-out) both; animation-delay: calc(var(--stagger) * 10); }
+  table.quests tbody tr:nth-child(1), table.stations tbody tr, table.sessions tbody tr:nth-child(1) { animation-delay: 0ms; }
+  table.quests tbody tr:nth-child(2), table.stations tbody tr, table.sessions tbody tr:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+  table.quests tbody tr:nth-child(3), table.stations tbody tr, table.sessions tbody tr:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+  table.quests tbody tr:nth-child(4), table.stations tbody tr, table.sessions tbody tr:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+  table.quests tbody tr:nth-child(5), table.stations tbody tr, table.sessions tbody tr:nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+  table.quests tbody tr:nth-child(6), table.stations tbody tr, table.sessions tbody tr:nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
+  table.quests tbody tr:nth-child(7), table.stations tbody tr, table.sessions tbody tr:nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
+  table.quests tbody tr:nth-child(8), table.stations tbody tr, table.sessions tbody tr:nth-child(8) { animation-delay: calc(var(--stagger) * 7); }
+  table.quests tbody tr:nth-child(9), table.stations tbody tr, table.sessions tbody tr:nth-child(9) { animation-delay: calc(var(--stagger) * 8); }
   /* The quest popup: backdrop fades, the panel arrives first, then its steps settle in after it. */
   .qdialog[open] { animation: settle var(--t-enter) var(--ease-out) both; }
   .qdialog[open]::backdrop { animation: fade var(--t-enter) var(--ease-out) both; }
@@ -480,6 +480,8 @@ table.quests .inline-bar { grid-template-columns: minmax(0, 1fr) auto; padding-t
 table.quests .fig { font: 700 16px Rajdhani, sans-serif; white-space: nowrap; }
 .qrow { all: unset; cursor: pointer; font-weight: 600; }
 .qrow:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+table.sessions tr.sel td { background: #1a1009; }
+table.sessions tr.sel .qrow { color: var(--or); }
 .qsum { margin: 0 0 10px; color: var(--dim); }
 .qsteps { margin: 14px 0 0; padding: 0; list-style: none; }
 .qsteps li { padding: 10px 0; border-bottom: 1px solid var(--line); }
