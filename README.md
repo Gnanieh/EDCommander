@@ -18,7 +18,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
 | **Route** | A route you imported from Spansh, with the next target and rows that tick themselves off from your journals (see below) |
 | **Waypoints** | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
-| **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
+| **Engineers** | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
 | **Career** | Earnings by activity, logbook totals and your most visited systems |
 
@@ -83,6 +83,12 @@ The HUD's **Exobiology** panel shows up in any system with biological signals, a
 - **Distance:** each sample's position comes from `Status.json`, so the panel shows how far you are from your earlier samples and in which direction. It says **Move 150 m more** until you're at the genus's minimum distance from all of them, then **Far enough for sample 3**. The overlay shows the same.
 
 Positions are only known for samples taken while the app runs: the journal doesn't record where a sample was taken. The minimum distances (for example Bacterium and Stratum 500 m, Frutexa 150 m, Osseus 800 m) come from community data and haven't been checked in game yet. A genus without one shows the distance only.
+
+## Engineer planner
+
+**Engineers** lists all 25 ship engineers, also the ones your journals don't name yet. Click a name to see the module types that engineer works on, each with the highest grade they offer. Click a module type to see its blueprints: the materials for one roll at each grade, with what you hold, and the experimental effects for that module type. The popup says whether the engineer is unlocked and up to which grade you can roll with them now. Odyssey engineers are listed, but suit and weapon engineering isn't in the planner.
+
+**Pin** adds the blueprint at the highest grade the engineer offers, with an experimental if you pick one, to the pins in the Material trader (below). Which engineer offers what comes from [coriolis-data](https://github.com/EDCD/coriolis-data), the same source as the recipes, and isn't checked in game.
 
 ## Material trader and pinned blueprints
 
@@ -239,6 +245,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 ### Unreleased
 
 - Exobiology on the HUD: in a system with biological signals, each body shows the species left and its genera, green once analysed. While you sample, the HUD and the overlay count your 3 samples and say how far you are from the earlier ones against the genus's minimum distance, then **Far enough** when you can take the next. An analysis the game writes after you've left the system still counts for the body you sampled.
+- Engineer planner: click a ship engineer in **Engineers** to see the module types they engineer with their highest grade, then each blueprint's materials per grade (with what you hold) and the experimental effects. **Pin** adds a blueprint to the Material trader pins. All 25 ship engineers are listed, also the ones your journals don't name yet.
 
 ### 0.13.0 (2026-12-10)
 
