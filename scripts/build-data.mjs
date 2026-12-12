@@ -58,12 +58,13 @@ await save('materials', materials)
 
 // Engineering recipes from EDCD/coriolis-data, keyed by the journal's BlueprintName / ExperimentalEffect.
 // Material names become symbols; an unknown name stops the build so a rename upstream can't slip through.
-const CORIOLIS = 'https://raw.githubusercontent.com/EDCD/coriolis-data/master/modifications/'
-async function coriolis(name) {
-  const res = await fetch(CORIOLIS + name + '.json')
-  if (!res.ok) throw new Error(`${name}.json: HTTP ${res.status}`)
-  return res.json()
+const CORIOLIS = 'https://raw.githubusercontent.com/EDCD/coriolis-data/master/'
+async function coriolisRaw(path) {
+  const res = await fetch(CORIOLIS + path)
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`)
+  return res.text()
 }
+const coriolis = async (name) => JSON.parse(await coriolisRaw(`modifications/${name}.json`))
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
 const bySymbolName = new Map(Object.entries(materials).map(([k, m]) => [norm(m.name), k]))
 bySymbolName.set(norm('Adaptive Encyptors Capture'), 'adaptiveencryptors') // typo upstream
@@ -89,15 +90,17 @@ for (const [k, x] of Object.entries(specials)) {
   if (x.components) experimentals[k] = { name: x.name, cost: recipe(x.components, k) }
 }
 // Which experimentals each blueprint's modules accept, from coriolis' per-module lists.
+const coriolisModules = await coriolis('modules')
 const accepts = {}
-for (const m of Object.values(await coriolis('modules'))) {
+for (const m of Object.values(coriolisModules)) {
   for (const b of Object.keys(m.blueprints ?? {})) {
     accepts[b] ??= new Set()
     for (const x of m.specials ?? []) if (experimentals[x]) accepts[b].add(x)
   }
 }
+const coriolisBlueprints = await coriolis('blueprints')
 const blueprints = {}
-for (const [k, b] of Object.entries(await coriolis('blueprints'))) {
+for (const [k, b] of Object.entries(coriolisBlueprints)) {
   if (k !== b.fdname) continue // coriolis-only variants (MC_Overcharged): the journal never names them
   const grades = {}
   for (const [g, v] of Object.entries(b.grades)) grades[g] = recipe(v.components, `${k} G${g}`)
@@ -120,6 +123,46 @@ for (const r of await table('outfitting')) {
   modules[key] = { name: r.name, cat: r.category, cls: r.class, rating: r.rating, mount: r.mount || undefined }
 }
 await save('modules', modules)
+
+// Which engineer offers which blueprint up to which grade, per coriolis module type: the lists differ
+// per type (Efficient has other engineers on lasers than on plasma accelerators). Shape:
+// engineers[name][type][blueprint] = highest grade. A type's name is the FDevIDs name of the first
+// module in its coriolis file; an unknown type, blueprint or symbol stops the build.
+const ENGINEER_NAMES = {
+  'Felicty Farseer': 'Felicity Farseer', // typo upstream
+  'Tod "The Blaster" McQuinn': "Tod 'The Blaster' McQuinn" // the journal's spelling
+}
+const TYPE_NAMES = { bh: 'Bulkheads' } // bulkheads live in coriolis' ship files, not a module file
+const moduleFiles = Object.fromEntries(
+  [...(await coriolisRaw('modules/index.js')).matchAll(/(\w+): require\('\.\/([\w/]+?)(?:\.json)?'\)/g)].map((m) => [m[1], m[2]]))
+const engineers = {}
+const moduleTypes = {}
+for (const [type, m] of Object.entries(coriolisModules)) {
+  if (!Object.keys(m.blueprints ?? {}).length) continue
+  let name = TYPE_NAMES[type]
+  if (!name) {
+    if (!moduleFiles[type]) throw new Error(`module type ${type}: no file in modules/index.js`)
+    const list = JSON.parse(await coriolisRaw(`modules/${moduleFiles[type]}.json`))[type]
+    const sym = (Array.isArray(list) ? list : Object.values(list ?? {}))[0]?.symbol
+    name = modules[sym?.toLowerCase()]?.name
+    if (!name) throw new Error(`module type ${type}: no FDevIDs name for ${sym}`)
+  }
+  // One entry per experimental name, as for blueprints above.
+  const x = (m.specials ?? []).filter((id, i, all) => experimentals[id] && all.findIndex((o) => experimentals[o]?.name === experimentals[id].name) === i)
+  moduleTypes[type] = { name, x: x.length ? x : undefined }
+  for (const [k, v] of Object.entries(m.blueprints)) {
+    const bp = coriolisBlueprints[k]?.fdname // coriolis-only variants (MC_Overcharged) map to the journal's name
+    if (!blueprints[bp]) throw new Error(`${type}: unknown blueprint ${k}`)
+    for (const [g, gv] of Object.entries(v.grades ?? {})) {
+      for (const raw of gv.engineers ?? []) {
+        const offers = ((engineers[ENGINEER_NAMES[raw] ?? raw] ??= {})[type] ??= {})
+        offers[bp] = Math.max(offers[bp] ?? 0, Number(g))
+      }
+    }
+  }
+}
+await save('engineers', engineers)
+await save('moduletypes', moduleTypes)
 
 const ships = {}
 for (const r of await table('shipyard')) ships[r.symbol.toLowerCase()] = r.name

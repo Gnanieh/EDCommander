@@ -1,6 +1,8 @@
-// Material trader rates and pinned engineering blueprints. Pure: no fs or Electron.
+// Material trader rates, pinned engineering blueprints and what each engineer offers. Pure: no fs or Electron.
 import blueprintsData from './data/blueprints.json'
 import experimentalsData from './data/experimentals.json'
+import engineersData from './data/engineers.json'
+import moduleTypesData from './data/moduletypes.json'
 import { MATERIALS } from './names'
 import type { CommanderState, ShipModule } from './types'
 
@@ -181,3 +183,54 @@ export function sanitizePins(v: unknown): Pin[] {
   }
   return out
 }
+
+// ---- engineer planner ----
+
+/** A coriolis module type ("fsd", "mc"): its name and the experimentals it accepts. */
+export const MODULE_TYPES = moduleTypesData as Record<string, { name: string; x?: string[] }>
+/** Ship engineers from coriolis-data: module type → blueprint → highest grade they offer. */
+const ENGINEERS = engineersData as Record<string, Record<string, Record<string, number>>>
+export const SHIP_ENGINEERS = Object.keys(ENGINEERS).sort((a, b) => a.localeCompare(b))
+
+const nameKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '')
+const BY_KEY = new Map(SHIP_ENGINEERS.map((n) => [nameKey(n), n]))
+
+/** The data's name for an engineer the journal names, or undefined for an on-foot engineer. Case and quotes don't count. */
+export const shipEngineer = (name: string): string | undefined => BY_KEY.get(nameKey(name))
+
+export interface ModuleOffer { type: string; name: string; top: number }
+
+/** Module types an engineer works on, with the highest grade they offer on each, by name. */
+export function engineerOffers(engineer: string): ModuleOffer[] {
+  const types = ENGINEERS[shipEngineer(engineer) ?? '']
+  if (!types) return []
+  return Object.entries(types)
+    .map(([type, bps]) => ({ type, name: MODULE_TYPES[type].name, top: Math.max(...Object.values(bps)) }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
+/** An engineer's blueprints for one module type, each with its highest grade, and the experimentals of that type. */
+export function moduleOffer(engineer: string, type: string): { blueprints: { blueprint: string; top: number }[]; x: string[] } {
+  const bps = ENGINEERS[shipEngineer(engineer) ?? '']?.[type]
+  if (!bps) return { blueprints: [], x: [] }
+  const blueprints = Object.entries(bps)
+    .map(([blueprint, top]) => ({ blueprint, top }))
+    .sort((a, b) => BLUEPRINTS[a.blueprint].name.localeCompare(BLUEPRINTS[b.blueprint].name))
+  return { blueprints, x: MODULE_TYPES[type].x ?? [] }
+}
+
+const sameExperimental = (a: string, b: string): boolean => {
+  const x = EXPERIMENTALS[a]
+  const y = EXPERIMENTALS[b]
+  if (!x || !y || x.name !== y.name) return false
+  const keys = Object.keys(x.cost)
+  return keys.length === Object.keys(y.cost).length && keys.every((k) => x.cost[k] === y.cost[k])
+}
+
+/**
+ * The id a blueprint accepts for an experimental, so a pin keeps it (sanitizePins). coriolis has two
+ * ids for Plasma Slug (rail gun, plasma accelerator) with one recipe, and a blueprint keeps one of them.
+ * Same name alone isn't enough: Double Braced on weapons and on an FSD cost different materials.
+ */
+export const acceptedExperimental = (blueprint: string, id: string): string | undefined =>
+  BLUEPRINTS[blueprint]?.x?.find((o) => o === id || sameExperimental(o, id))

@@ -17,7 +17,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
 | **Route** | A route you imported from Spansh, with the next target and rows that tick themselves off from your journals (see below) |
 | **Waypoints** | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
-| **Engineers** | Unlock status, grade and progress to the next grade for each engineer |
+| **Engineers** | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
 | **Career** | Earnings by activity, logbook totals and your most visited systems |
 
@@ -72,6 +72,12 @@ The **Waypoints** tab keeps spots on planets: your ship, a settlement, a crashed
 - **The arrow** points to the waypoint from where you face: straight up means ahead. It works in the ship, the SRV and on foot. Within 50 m it turns into a dot and says you're there. Without a heading from the game it points to the bearing with north up.
 
 Positions come from `Status.json`, which the game writes whenever you're near a planet: latitude, longitude, heading, altitude, the body's name and its radius. Away from a planet, or on another body, the compass says so. While you follow a waypoint the app reads that file every 150 ms instead of every 500, so the arrow keeps up as you turn. Waypoints are saved in `waypoints.json` next to the app's settings.
+
+## Engineer planner
+
+**Engineers** lists all 25 ship engineers, also the ones your journals don't name yet. Click a name to see the module types that engineer works on, each with the highest grade they offer. Click a module type to see its blueprints: the materials for one roll at each grade, with what you hold, and the experimental effects for that module type. The popup says whether the engineer is unlocked and up to which grade you can roll with them now. Odyssey engineers are listed, but suit and weapon engineering isn't in the planner.
+
+**Pin** adds the blueprint at the highest grade the engineer offers, with an experimental if you pick one, to the pins in the Material trader (below). Which engineer offers what comes from [coriolis-data](https://github.com/EDCD/coriolis-data), the same source as the recipes, and isn't checked in game.
 
 ## Material trader and pinned blueprints
 
@@ -228,7 +234,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Engineer planner: click a ship engineer in **Engineers** to see the module types they engineer with their highest grade, then each blueprint's materials per grade (with what you hold) and the experimental effects. **Pin** adds a blueprint to the Material trader pins. All 25 ship engineers are listed, also the ones your journals don't name yet.
 
 ### 0.13.0 (2026-12-10)
 

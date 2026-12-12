@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyEvent, createState, type JEvent } from '../src/main/journal/reducer'
-import { BLUEPRINTS, EXPERIMENTALS, pinNeeds, pinPlan, sanitizePins, tradeOptions, tradeRate, type Pin } from '../src/shared/engineering'
+import { BLUEPRINTS, EXPERIMENTALS, MODULE_TYPES, acceptedExperimental, SHIP_ENGINEERS, engineerOffers, moduleOffer, pinNeeds, pinPlan, sanitizePins, shipEngineer, tradeOptions, tradeRate, type Pin } from '../src/shared/engineering'
 import { MATERIALS } from '../src/shared/names'
 
 const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
@@ -139,5 +139,59 @@ describe('pinned blueprints', () => {
       { id: 'd', blueprint: 'FSD_LongRange', grade: 3 },
       { id: 'f', blueprint: 'FSD_LongRange', grade: 2 }
     ])
+  })
+})
+
+describe('engineer planner', () => {
+  it('covers the 25 ship engineers with known blueprints, grades 1 to 5 and pinnable experimentals', () => {
+    expect(SHIP_ENGINEERS).toHaveLength(25)
+    expect(SHIP_ENGINEERS).toContain('Felicity Farseer')
+    for (const e of SHIP_ENGINEERS) {
+      const offers = engineerOffers(e)
+      expect(offers.length, e).toBeGreaterThan(0)
+      for (const o of offers) {
+        const { blueprints, x } = moduleOffer(e, o.type)
+        for (const b of blueprints) {
+          expect(BLUEPRINTS[b.blueprint], b.blueprint).toBeDefined()
+          expect(b.top).toBeGreaterThanOrEqual(1)
+          expect(b.top).toBeLessThanOrEqual(5)
+          // A pin keeps its experimental only if the blueprint accepts it (sanitizePins).
+          for (const id of x) expect(acceptedExperimental(b.blueprint, id), `${o.type} ${b.blueprint} ${id}`).toBeDefined()
+        }
+        expect(o.top).toBe(Math.max(...blueprints.map((b) => b.top)))
+      }
+    }
+    for (const t of Object.values(MODULE_TYPES)) for (const id of t.x ?? []) expect(EXPERIMENTALS[id], id).toBeDefined()
+  })
+
+  it('matches journal names whatever the quotes, and leaves on-foot engineers out', () => {
+    expect(shipEngineer("Tod 'The Blaster' McQuinn")).toBe("Tod 'The Blaster' McQuinn")
+    expect(shipEngineer('Tod "The Blaster" McQuinn')).toBe("Tod 'The Blaster' McQuinn")
+    expect(shipEngineer('Domino Green')).toBeUndefined()
+    expect(engineerOffers('Domino Green')).toEqual([])
+    expect(shipEngineer('constructor')).toBeUndefined()
+  })
+
+  it('pins the Plasma Slug id the blueprint accepts, and only experimentals it accepts', () => {
+    const id = acceptedExperimental('Weapon_LightWeight', 'special_plasma_slug_cooled')!
+    expect(EXPERIMENTALS[id].name).toBe('Plasma Slug')
+    const pin = { id: 'p1', blueprint: 'Weapon_LightWeight', grade: 5, experimental: id }
+    expect(sanitizePins([pin])).toEqual([{ ...pin, ship: undefined, slot: undefined }])
+    expect(acceptedExperimental('FSD_LongRange', 'special_fsd_heavy')).toBe('special_fsd_heavy')
+    expect(acceptedExperimental('FSD_LongRange', 'special_weapon_toughened')).toBeUndefined()
+  })
+
+  it('lists module types with their highest grade, then blueprints and experimentals per type', () => {
+    const fsd = engineerOffers('Felicity Farseer').find((o) => o.type === 'fsd')
+    expect(fsd).toEqual({ type: 'fsd', name: 'Frame Shift Drive', top: 5 })
+    expect(engineerOffers('Professor Palin').find((o) => o.type === 'fsd')?.top).toBe(3)
+    const offer = moduleOffer('Felicity Farseer', 'fsd')
+    expect(offer.blueprints).toContainEqual({ blueprint: 'FSD_LongRange', top: 5 })
+    expect(offer.x).toContain('special_fsd_heavy')
+    // Lists differ per module type: Efficient on plasma accelerators isn't on lasers.
+    expect(moduleOffer('Bill Turner', 'pa').blueprints.map((b) => b.blueprint)).toContain('Weapon_Efficient')
+    expect(moduleOffer('Bill Turner', 'bl').blueprints).toEqual([])
+    // coriolis' MC_Overcharged is the journal's Weapon_Overcharged.
+    expect(moduleOffer("Tod 'The Blaster' McQuinn", 'mc').blueprints.map((b) => b.blueprint)).toContain('Weapon_Overcharged')
   })
 })

@@ -530,3 +530,19 @@ table.wps td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rn ul { margin: 0; padding-left: 20px; }
 .rn li { margin: 6px 0; line-height: 1.5; }
 .rn code { font: 13px Consolas, ui-monospace, monospace; background: #07090c; border: 1px solid var(--line); padding: 0 4px; }
+
+/* Engineer planner popup (views/Engineers.tsx) */
+.qdialog.eplan { width: min(860px, calc(100vw - 32px)); }
+.etypes { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 16px; }
+.etype { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: 500 13px Saira, sans-serif; cursor: pointer; }
+.etype:hover { border-color: var(--or2); }
+.etype[aria-pressed="true"] { border-color: var(--or); color: var(--or); }
+.etype:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.ebps { list-style: none; margin: 0; padding: 0; }
+.ebps > li { padding: 10px 0 4px; border-top: 1px solid var(--line); }
+.ebp-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.ebp-h .btn { margin-left: auto; }
+.ecost th { width: 1%; padding-right: 16px; white-space: nowrap; }
+.ecost th, .ecost td { padding-top: 5px; padding-bottom: 5px; }
+.ecost .short { color: var(--or); }
+.ebps .ecost tr:last-child > * { border-bottom: 0; }
