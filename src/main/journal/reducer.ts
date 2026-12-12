@@ -1,5 +1,5 @@
 import type {
-  Body, CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
+  Body, Build, CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
 } from '../../shared/types'
 import { MATERIAL_CAP, cleanSymbol, commodityName, materialInfo, microName, moduleName, shipName } from '../../shared/names'
 import { rankName, RANK_LABELS } from '../../shared/ranks'
@@ -26,6 +26,7 @@ export function createState(): CommanderState {
     engineers: {},
     missions: {},
     stations: {},
+    builds: {},
     unbanked: emptyUnbanked(),
     materials: { Raw: {}, Manufactured: {}, Encoded: {} },
     materialLabels: {},
@@ -196,6 +197,52 @@ function largestPad(p: unknown): Station['pad'] {
   const pads = p as Record<string, unknown>
   const n = (k: string) => typeof pads[k] === 'number' && (pads[k] as number) > 0
   return n('Large') ? 'L' : n('Medium') ? 'M' : n('Small') ? 'S' : undefined
+}
+
+// ---- colonisation ----
+// Shapes from jixxed/ed-journal-schemas and kayahr/ed-journal; not checked against real journals yet.
+
+const tonnes = (v: unknown): number => (typeof v === 'number' && v > 0 ? Math.round(v) : 0)
+
+function build(s: CommanderState, e: JEvent): Build | undefined {
+  if (typeof e.MarketID !== 'number') return undefined
+  return (s.builds[String(e.MarketID)] ??= { marketId: e.MarketID, progress: 0, complete: false, failed: false, goods: [], contributed: {}, firstSeen: e.timestamp, updatedAt: e.timestamp })
+}
+
+/** The depot's snapshot, written every 15 s while you're docked there: it replaces what the build needs. */
+function recordDepot(s: CommanderState, e: JEvent) {
+  const b = build(s, e)
+  if (!b) return
+  if (typeof e.ConstructionProgress === 'number') b.progress = Math.min(1, Math.max(0, e.ConstructionProgress))
+  b.complete = e.ConstructionComplete === true
+  b.failed = e.ConstructionFailed === true
+  if (Array.isArray(e.ResourcesRequired)) {
+    b.goods = e.ResourcesRequired.filter((r: JEvent) => typeof r?.Name === 'string').map((r: JEvent) => {
+      // Names come as "$aluminium_name;" or "$Aluminium_name;"; Cargo.json says "aluminium".
+      const name = cleanSymbol(r.Name)
+      const required = tonnes(r.RequiredAmount)
+      return { name, label: commodityName(name, str(r.Name_Localised)), required, provided: Math.min(required, tonnes(r.ProvidedAmount)) }
+    })
+  }
+  b.updatedAt = e.timestamp
+}
+
+/** Your delivery. The next depot snapshot overwrites the totals; until then they move by what you delivered. */
+function recordContribution(s: CommanderState, e: JEvent) {
+  const b = build(s, e)
+  if (!b) return
+  const done: string[] = []
+  for (const c of Array.isArray(e.Contributions) ? e.Contributions : []) {
+    const amount = tonnes(c?.Amount)
+    if (!amount || typeof c?.Name !== 'string') continue
+    const name = cleanSymbol(c.Name)
+    b.contributed[name] = (b.contributed[name] ?? 0) + amount
+    const g = b.goods.find((x) => x.name === name)
+    if (g) g.provided = Math.min(g.required, g.provided + amount)
+    done.push(`${amount} t ${g?.label ?? commodityName(name, str(c.Name_Localised))}`)
+  }
+  b.updatedAt = e.timestamp
+  if (done.length) feed(s, e, 'info', `Delivered ${done.join(', ')} to ${s.stations[String(b.marketId)]?.name ?? 'a construction site'}`)
 }
 
 function recordDock(s: CommanderState, e: JEvent) {
@@ -685,6 +732,12 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       }
       break
     }
+    case 'ColonisationConstructionDepot':
+      recordDepot(s, e)
+      break
+    case 'ColonisationContribution':
+      recordContribution(s, e)
+      break
     case 'SellExplorationData':
       s.session.exploration += e.TotalEarnings ?? (e.BaseValue ?? 0) + (e.Bonus ?? 0)
       sellExploration(s, Array.isArray(e.Systems) ? e.Systems.map(String) : [], e.TotalEarnings ?? (e.BaseValue ?? 0) + (e.Bonus ?? 0))

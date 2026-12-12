@@ -14,6 +14,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Unbanked** (on the HUD) | Bounty vouchers and combat bonds by faction, unsold exploration data (systems, bodies, first discoveries) and analysed organic samples, against your current rebuy. All of it is lost if the ship is destroyed. Exploration value is estimated from your own average payout per system, because the journal gives no value per body. Organic samples are priced from what Vista Genomics last paid you for that species |
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. In a wing, it names your wingmates and notes that missions they share with you can't be listed: the game only writes those to the journal of the wingmate who took them. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
+| **Colonisation** | Each construction site you supply: progress, the goods still needed, your cargo against them and the trips left (see below) |
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
 | **Route** | A route you imported from Spansh, with the next target and rows that tick themselves off from your journals (see below) |
 | **Waypoints** | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
@@ -41,7 +42,7 @@ The overlay works when the game runs in **borderless** or **windowed** mode. Not
 
 Under **Missions → Personal quests** you can plan a goal with any AI assistant and track it in the app:
 
-1. Pick a template and fill in what it asks for: *Outfit a ship* (pick one of your ships and a role such as combat, AX, exploration, mining or trading; its current fit goes into the prompt), *Engineer my ship*, *Unlock engineers*, *Rank up*, *Earn credits*, *Get a new ship* or *My own goal*.
+1. Pick a template and fill in what it asks for: *Outfit a ship* (pick one of your ships and a role such as combat, AX, exploration, mining or trading; its current fit goes into the prompt), *Engineer my ship*, *Unlock engineers*, *Rank up*, *Earn credits*, *Get a new ship*, *Supply a build* (pick one of your colonisation builds) or *My own goal*.
 2. Copy the prompt. The app writes in your ranks, ships and their engineering, engineers and materials from your journals. It leaves out your commander name and account ID.
 3. Paste it into Claude, ChatGPT or any other assistant, then paste the whole reply back and import it.
 
@@ -72,6 +73,21 @@ The **Waypoints** tab keeps spots on planets: your ship, a settlement, a crashed
 - **The arrow** points to the waypoint from where you face: straight up means ahead. It works in the ship, the SRV and on foot. Within 50 m it turns into a dot and says you're there. Without a heading from the game it points to the bearing with north up.
 
 Positions come from `Status.json`, which the game writes whenever you're near a planet: latitude, longitude, heading, altitude, the body's name and its radius. Away from a planet, or on another body, the compass says so. While you follow a waypoint the app reads that file every 150 ms instead of every 500, so the arrow keeps up as you turn. Waypoints are saved in `waypoints.json` next to the app's settings.
+
+## Colonisation tracker
+
+The **Colonisation** tab follows each construction site you supply. Dock at a site and it shows up.
+
+- **Progress:** how far the build is, the tonnes still needed out of the total, and when the app last read the site.
+- **Goods:** each commodity the site asks for, with how much is needed, delivered and left, how much you carry, and how much you delivered yourself. The goods with the most left come first. Goods with nothing left are marked done.
+- **Trips left:** the tonnes left divided by the cargo capacity of the ship you fly now, rounded up. The load in your hold counts as one of them.
+- **Finished builds:** complete and failed sites, listed below the active ones.
+
+The game writes a report on the site (`ColonisationConstructionDepot`) every 15 seconds while you're docked there, and a `ColonisationContribution` event when you deliver. Between visits, the app adds your own deliveries. Deliveries by other commanders show after your next visit. To find where to buy a commodity, use Inara or Spansh: the tab links to the site's system on both.
+
+**Missions → Personal quests → Supply a build** writes a prompt with what the build still needs and your cargo capacity. It asks the AI assistant for one step per trip and which station economies sell each good.
+
+The app reads these events in the shapes the community schemas give ([jixxed/ed-journal-schemas](https://github.com/jixxed/ed-journal-schemas), [kayahr/ed-journal](https://github.com/kayahr/ed-journal)). They aren't checked against real journals yet. If a figure looks wrong, please report it with the journal lines.
 
 ## Material trader and pinned blueprints
 
@@ -189,7 +205,7 @@ Updates come from the public [releases page](https://github.com/Gnanieh/EDComman
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh and GitHub (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
-- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups and the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius).
+- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left) and the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius).
 - **Motion** is CSS only (no animation library), in `styles.css`: entrances ease out over 200 ms, bars glide between values, buttons dip to 97% while pressed, table pages stagger in 30 ms a row, and a confirmation pulses once. Only `transform` and `opacity` animate, and Windows' *Show animations* setting (reduced motion) turns movement off.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
@@ -200,27 +216,26 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 
 **Now**
 
-1. **Colonisation tracker:** goods still needed for each build you're working on, your cargo against them and trips left, from `ColonisationConstructionDepot` and `ColonisationContribution`. A quest template for a build.
-2. **Exobiology helper:** bio signals per body and species left, and progress on the 3 samples, from `FSSBodySignals`, `SAASignalsFound` and `ScanOrganic`. Each sample's position is recorded from `Status.json` (latitude, longitude and `PlanetRadius`), so the HUD shows live distance and bearing from your earlier samples against the genus's minimum spacing, and says when you're far enough for the next one.
+1. **Exobiology helper:** bio signals per body and species left, and progress on the 3 samples, from `FSSBodySignals`, `SAASignalsFound` and `ScanOrganic`. Each sample's position is recorded from `Status.json` (latitude, longitude and `PlanetRadius`), so the HUD shows live distance and bearing from your earlier samples against the genus's minimum spacing, and says when you're far enough for the next one.
 
 **Next**
 
-3. **Session log:** when you quit, a card with credits by source, jumps, light years, scans and missions, kept as a history you can browse.
-4. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
-5. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
-6. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
+2. **Session log:** when you quit, a card with credits by source, jumps, light years, scans and missions, kept as a history you can browse.
+3. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
+4. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
+5. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
 
 **Then**
 
-7. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
-8. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
+6. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
+7. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
 
 **Later**
 
-9. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
-10. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
-11. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
-12. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
+8. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
+9. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
+10. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
+11. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
 Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them.
 
@@ -228,7 +243,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Colonisation tab: each construction site you supply, with its progress, the goods still needed, your cargo against them and the trips left in the ship you fly. It reads `ColonisationConstructionDepot` and `ColonisationContribution` in the shapes the community schemas give; they aren't checked against real journals yet. A new personal quest template, **Supply a build**, plans the buying and the trips for one build.
 
 ### 0.13.0 (2026-12-10)
 

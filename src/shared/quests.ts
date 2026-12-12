@@ -2,6 +2,7 @@
 // and the reply's JSON block comes back in as a step-by-step goal tracker. No API calls: the
 // player copies and pastes. Steps with a `track` tick themselves off from the journal state.
 import type { CommanderState } from './types'
+import { activeBuilds, buildName, buildNeeds } from './colony'
 import { blueprintName, findMaterial, findShipType, isCosmetic, MATERIAL_CAP, materialInfo, moduleName, normName, shipName, slotInfo } from './names'
 import { RANK_LABELS, RANK_NAMES, RANK_ORDER, rankName, repLabel } from './ranks'
 
@@ -65,6 +66,14 @@ export function ownedShipOptions(s: CommanderState): [string, string][] {
   return Object.values(s.ships)
     .sort((a, b) => (b.id === s.currentShipId ? 1 : 0) - (a.id === s.currentShipId ? 1 : 0) || shipName(a.type).localeCompare(shipName(b.type)))
     .map((x) => [String(x.id), `${shipLabel(x)}${x.id === s.currentShipId ? ' (flying now)' : x.station ?? x.system ? ` (at ${x.station ?? x.system})` : ''}`])
+}
+
+/** Colonisation builds under way, the latest first: [MarketID, name and system]. */
+export function buildOptions(s: CommanderState): [string, string][] {
+  return activeBuilds(s).map((b) => {
+    const system = s.stations[String(b.marketId)]?.system
+    return [String(b.marketId), `${buildName(b, s)}${system ? ` (${system})` : ''}`]
+  })
 }
 
 export const ROLES: [string, string][] = [
@@ -184,6 +193,26 @@ Give me a complete fit for that role: every core, optional and utility module an
     inputs: [{ id: 'ship', label: 'Which ship, and for what?', placeholder: 'e.g. Python Mk II for combat', required: true }],
     ask: (v) =>
       `I want this ship: ${v.ship}. Plan how to get it: credits, ranks or permits I still need, where to buy it, a solid fit for the role, and the first engineering to do. Include a ship step for buying it.`
+  },
+  {
+    id: 'supply-build',
+    title: 'Supply a build',
+    blurb: 'A buying and hauling plan for a colonisation build you are working on: what to buy, which markets sell it, and one step per trip.',
+    inputs: [
+      { id: 'build', label: 'Which build?', options: buildOptions, required: true },
+      { id: 'notes', label: 'Anything else?', placeholder: 'e.g. large pads only, I have a fleet carrier, avoid Thargoid space' }
+    ],
+    ask: (v, s) => {
+      const b = s.builds[v.build]
+      if (!b) return 'Plan how to supply a colonisation build. My journals have no build yet, so give the general approach.'
+      const need = buildNeeds(b, s)
+      const system = s.stations[String(b.marketId)]?.system
+      const goods = need.goods.filter((g) => g.left).map((g) => `- ${g.label}: ${n(g.left)} t${g.inHold ? ` (${n(Math.min(g.inHold, g.left))} t already in my hold)` : ''}`)
+      const more = [need.cap ? `My ship carries ${n(need.cap)} t a load, so that is about ${n(need.trips ?? 0)} trips.` : '', v.notes ? `Also: ${v.notes}.` : ''].filter(Boolean)
+      return `Plan how to supply my colonisation build "${buildName(b, s)}"${system ? ` in ${system}` : ''}. It is ${Math.round(b.progress * 100)}% done and still needs, in tonnes:
+${goods.length ? goods.join('\n') : '- nothing: check whether it is complete'}
+${more.length ? `${more.join(' ')}\n` : ''}For each good, say which station economies usually sell it (for example refinery, industrial or extraction) so I can find a market near the build on Inara or Spansh. Group the goods into full loads and make each trip one step, with a cargo need for the whole load (tonnes to have in the hold). If two trips carry the same goods, put the cargo needs only on the first one: I tick the rest by hand.`
+    }
   },
   {
     id: 'custom',

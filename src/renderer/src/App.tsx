@@ -10,6 +10,7 @@ import Inventory from './views/Inventory'
 import Career from './views/Career'
 import Missions from './views/Missions'
 import Stations from './views/Stations'
+import Colony from './views/Colony'
 import StarMap from './views/StarMap'
 import Route from './views/Route'
 import WaypointsView from './views/Waypoints'
@@ -20,6 +21,7 @@ const TABS: [string, string][] = [
   ['hud', 'Live HUD'],
   ['missions', 'Missions'],
   ['stations', 'Stations'],
+  ['colony', 'Colonisation'],
   ['map', 'Map'],
   ['route', 'Route'],
   ['waypoints', 'Waypoints'],
@@ -97,6 +99,7 @@ export default function App() {
   if (hash.startsWith('ship-')) view = <ShipDetail s={s} id={hash.slice(5)} />
   else if (tab === 'missions') view = <Missions s={s} now={now} sub={hash.split('-')[1] ?? 'active'} />
   else if (tab === 'stations') view = <Stations s={s} now={now} />
+  else if (tab === 'colony') view = <Colony s={s} now={now} />
   else if (tab === 'map') view = <StarMap s={s} />
   else if (tab === 'route') view = <Route route={route} />
   else if (tab === 'waypoints') view = <WaypointsView s={s} waypoints={waypoints} markKey={ov?.keys.mark} />

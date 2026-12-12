@@ -154,6 +154,64 @@ describe('reducer', () => {
     expect(Object.keys(s.stations)).toEqual(['3700000000'])
   })
 
+  // Colonisation fixtures follow jixxed/ed-journal-schemas (with its examples) and kayahr/ed-journal.
+  // The owner's journals have no colonisation events, so these shapes aren't checked against real play.
+  const depot = (rest: Record<string, unknown> = {}) =>
+    ev('ColonisationConstructionDepot', {
+      MarketID: 4217038595,
+      ConstructionProgress: 0.141462,
+      ConstructionComplete: false,
+      ConstructionFailed: false,
+      ResourcesRequired: [
+        { Name: '$aluminium_name;', Name_Localised: 'Aluminium', RequiredAmount: 43618, ProvidedAmount: 621, Payment: 3239 },
+        { Name: '$CMMComposite_name;', Name_Localised: 'CMM Composite', RequiredAmount: 4000, ProvidedAmount: 4000, Payment: 6788 }
+      ],
+      ...rest
+    })
+
+  it('records a construction site from the depot snapshot', () => {
+    const s = createState()
+    applyEvent(s, ev('Docked', { StarSystem: 'HIP 20485', StationName: '$EXT_PANEL_ColonisationShip; Kuo Base', StationName_Localised: 'System Colonisation Ship', MarketID: 4217038595 }))
+    applyEvent(s, depot())
+    const b = s.builds['4217038595']
+    expect(b).toMatchObject({ marketId: 4217038595, progress: 0.141462, complete: false, failed: false, contributed: {} })
+    // Symbols are cleaned and lower-cased, so they match Cargo.json names.
+    expect(b.goods).toEqual([
+      { name: 'aluminium', label: 'Aluminium', required: 43618, provided: 621 },
+      { name: 'cmmcomposite', label: 'CMM Composite', required: 4000, provided: 4000 }
+    ])
+    expect(s.stations['4217038595'].system).toBe('HIP 20485')
+    // The next snapshot replaces the goods and flags.
+    applyEvent(s, depot({ ConstructionProgress: 1, ConstructionComplete: true, ResourcesRequired: [{ Name: '$Aluminium_name;', RequiredAmount: 43618, ProvidedAmount: 43618 }] }))
+    expect(b.complete).toBe(true)
+    expect(b.goods).toEqual([{ name: 'aluminium', label: 'Aluminium', required: 43618, provided: 43618 }])
+    // No MarketID: nothing to key on.
+    applyEvent(s, ev('ColonisationConstructionDepot', { ConstructionProgress: 0.5 }))
+    expect(Object.keys(s.builds)).toEqual(['4217038595'])
+  })
+
+  it('adds your deliveries to the build until the next depot snapshot', () => {
+    const s = createState()
+    applyEvent(s, ev('Docked', { StationName: 'Kuo Base', MarketID: 4217038595 }))
+    applyEvent(s, depot())
+    applyEvent(s, ev('ColonisationContribution', { MarketID: 4217038595, Contributions: [{ Name: '$Aluminium_name;', Name_Localised: 'Aluminium', Amount: 724 }] }))
+    const b = s.builds['4217038595']
+    expect(b.goods[0].provided).toBe(621 + 724)
+    expect(b.contributed).toEqual({ aluminium: 724 })
+    expect(s.feed[0].text).toBe('Delivered 724 t Aluminium to Kuo Base')
+    // Never more than the build asks for.
+    applyEvent(s, ev('ColonisationContribution', { MarketID: 4217038595, Contributions: [{ Name: '$CMMComposite_name;', Amount: 10 }] }))
+    expect(b.goods[1].provided).toBe(4000)
+    expect(b.contributed).toEqual({ aluminium: 724, cmmcomposite: 10 })
+  })
+
+  it('keeps a delivery made before any depot snapshot', () => {
+    const s = createState()
+    applyEvent(s, ev('ColonisationContribution', { MarketID: 3705689344, Contributions: [{ Name: '$steel_name;', Name_Localised: 'Steel', Amount: 500 }, { Name: '$steel_name;', Amount: 0 }] }))
+    expect(s.builds['3705689344']).toMatchObject({ goods: [], contributed: { steel: 500 } })
+    expect(s.feed[0].text).toBe('Delivered 500 t Steel to a construction site')
+  })
+
   it('holds bounty vouchers and combat bonds until redeemed per faction', () => {
     const s = createState()
     applyEvent(s, ev('Bounty', { Rewards: [{ Faction: 'UPF', Reward: 1000 }, { Faction: 'Alliance', Reward: 500 }], TotalReward: 1500, Target: 'cobramkiii' }))

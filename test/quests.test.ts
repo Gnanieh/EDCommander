@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { applyEvent, createState, type JEvent } from '../src/main/journal/reducer'
-import { commanderBrief, importQuest, latchQuests, missingInput, ownedShipOptions, questPrompt, QUEST_TEMPLATES, sanitizeQuests, stepDone, templateValues, trackName, trackProgress } from '../src/shared/quests'
+import { applyCargoFile, applyEvent, createState, type JEvent } from '../src/main/journal/reducer'
+import { buildOptions, commanderBrief, importQuest, latchQuests, missingInput, ownedShipOptions, questPrompt, QUEST_TEMPLATES, sanitizeQuests, stepDone, templateValues, trackName, trackProgress } from '../src/shared/quests'
 
 const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
 
@@ -63,6 +63,30 @@ describe('personal quests', () => {
     expect(questPrompt(t, { ship: '3', role: 'mining' }, s)).toContain('Outfit my Krait MkII for Laser mining. It is the ship I am flying now')
     expect(missingInput(t, templateValues(t, {}, s))).toBeUndefined()
     expect(missingInput(t, templateValues(t, {}, createState()))?.id).toBe('ship') // no ships known yet
+  })
+
+  it('plans the supply of a colonisation build from what it still needs', () => {
+    const s = commander()
+    applyEvent(s, ev('Loadout', { ShipID: 7, Ship: 'type9', CargoCapacity: 720, Modules: [] }))
+    applyEvent(s, ev('Docked', { StarSystem: 'HIP 20485', StationName: 'Kuo Base', MarketID: 1 }))
+    // Shape from jixxed/ed-journal-schemas; not checked against real journals.
+    applyEvent(s, ev('ColonisationConstructionDepot', {
+      MarketID: 1, ConstructionProgress: 0.4, ConstructionComplete: false, ConstructionFailed: false,
+      ResourcesRequired: [
+        { Name: '$steel_name;', Name_Localised: 'Steel', RequiredAmount: 2000, ProvidedAmount: 500, Payment: 5000 },
+        { Name: '$cmmcomposite_name;', Name_Localised: 'CMM Composite', RequiredAmount: 100, ProvidedAmount: 100, Payment: 6800 }
+      ]
+    }))
+    applyCargoFile(s, { timestamp: 'x', event: 'Cargo', Vessel: 'Ship', Count: 300, Inventory: [{ Name: 'steel', Count: 300 }] })
+    const t = QUEST_TEMPLATES.find((x) => x.id === 'supply-build')!
+    expect(buildOptions(s)).toEqual([['1', 'Kuo Base (HIP 20485)']])
+    expect(templateValues(t, {}, s)).toEqual({ build: '1', notes: '' })
+    const p = questPrompt(t, { build: '1', notes: 'large pads only' }, s)
+    expect(p).toContain('Plan how to supply my colonisation build "Kuo Base" in HIP 20485. It is 40% done and still needs, in tonnes:\n- Steel: 1,500 t (300 t already in my hold)\n')
+    expect(p).not.toContain('CMM Composite: ')
+    expect(p).toContain('My ship carries 720 t a load, so that is about 3 trips. Also: large pads only.')
+    // No build yet: the field is missing, so the form asks for it.
+    expect(missingInput(t, templateValues(t, {}, createState()))?.id).toBe('build')
   })
 
   it('imports a reply, resolving needs by the names an LLM writes', () => {

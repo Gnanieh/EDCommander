@@ -225,6 +225,34 @@ export interface Station {
   docks: number
 }
 
+/** One commodity a colonisation build asks for. */
+export interface BuildGood {
+  /** Commodity symbol, lower case without `$` and `_name;`, as Cargo.json names it. */
+  name: string
+  label: string
+  required: number
+  /** Delivered so far. Inference, not checked in game: this includes what other commanders delivered. */
+  provided: number
+}
+
+/**
+ * A colonisation construction site, keyed by the depot's MarketID. The site's name and system come from `stations`.
+ * Shapes are from the community schemas (jixxed/ed-journal-schemas, kayahr/ed-journal), not checked against real journals yet.
+ */
+export interface Build {
+  marketId: number
+  /** 0 to 1, from `ColonisationConstructionDepot`. */
+  progress: number
+  complete: boolean
+  failed: boolean
+  /** Empty until the first depot snapshot: a contribution alone doesn't list what the build needs. */
+  goods: BuildGood[]
+  /** What you delivered yourself, in tonnes per commodity symbol. */
+  contributed: Record<string, number>
+  firstSeen: string
+  updatedAt: string
+}
+
 /** Exploration data scanned in one system and not sold yet. */
 export interface UnsoldSystem {
   /** BodyIDs scanned (nav beacon data excluded: it can't be sold). */
@@ -305,6 +333,8 @@ export interface CommanderState {
   /** The wing you're in this session; undefined when not in one. Cleared on login, logout and leaving. */
   wing?: { members: string[]; since: string }
   stations: Record<string, Station>
+  /** Colonisation construction sites, by MarketID. Never cleared: a complete or failed build stays listed. */
+  builds: Record<string, Build>
   unbanked: Unbanked
   materials: Record<MaterialType, Record<string, number>>
   materialLabels: Record<string, string>

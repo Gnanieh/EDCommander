@@ -329,6 +329,7 @@ table.missions .soon { color: var(--or); font-weight: 600; }
 .stn-links { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: baseline; margin-top: 12px; }
 table.stations td { vertical-align: top; }
 table.stations .fig { font: 700 18px Rajdhani, sans-serif; }
+.bld-bar { margin: 14px 0 16px; }
 .rt-act { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 12px; }
 table.route tr.here td:first-child { box-shadow: inset 3px 0 0 var(--or); padding-left: 10px; }
 table.route input { accent-color: var(--or); }
