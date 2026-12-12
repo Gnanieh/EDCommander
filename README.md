@@ -256,6 +256,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.14.0 (2026-12-12)
+
 - Exobiology on the HUD: in a system with biological signals, each body shows the species left and its genera, green once analysed. While you sample, the HUD and the overlay count your 3 samples and say how far you are from the earlier ones against the genus's minimum distance, then **Far enough** when you can take the next. An analysis the game writes after you've left the system still counts for the body you sampled.
 - Engineer planner: click a ship engineer in **Engineers** to see the module types they engineer with their highest grade, then each blueprint's materials per grade (with what you hold) and the experimental effects. **Pin** adds a blueprint to the Material trader pins. All 25 ship engineers are listed, also the ones your journals don't name yet.
 - Colonisation tab: each construction site you supply, with its progress, the goods still needed, your cargo against them and the trips left in the ship you fly. It reads `ColonisationConstructionDepot` and `ColonisationContribution` in the shapes the community schemas give; they aren't checked against real journals yet. A new personal quest template, **Supply a build**, plans the buying and the trips for one build.
