@@ -156,19 +156,33 @@ export interface FeedItem {
   text: string
 }
 
+/** One play session, from LoadGame to Shutdown, to the main menu, or to the last event before a crash. */
 export interface Session {
   start?: string
   startCredits?: number
+  /** When the session ended; undefined while it runs. */
+  end?: string
+  /** Credits at the next login. The journal gives credits only at login, so this stays empty until then. */
+  endCredits?: number
   jumps: number
   distance: number
   bounties: number
   bonds: number
   missions: number
   missionRewards: number
+  /** Cartographic data sold. */
   exploration: number
+  /** Organic data sold to Vista Genomics, bonuses included. */
+  organic: number
   trade: number
   materials: number
   merits: number
+  /** Bodies scanned that you could sell data for (nav beacon data left out; a body counts once until you sell it). */
+  scans: number
+  /** Bodies mapped with probes. */
+  mapped: number
+  /** Organic species analysed (3 samples each). */
+  samples: number
 }
 
 export type MaterialType = 'Raw' | 'Manufactured' | 'Encoded'
@@ -390,6 +404,8 @@ export interface CommanderState {
   recentJumps: string[]
   feed: FeedItem[]
   session: Session
+  /** Ended sessions, newest first, at most 500. */
+  sessions: Session[]
   lastEventAt?: string
   journalFile?: string
   eventsProcessed: number

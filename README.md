@@ -21,7 +21,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Waypoints** | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
-| **Career** | Earnings by activity, logbook totals and your most visited systems |
+| **Career** | Earnings by activity, logbook totals and your most visited systems. **Sessions** keeps every play session with what it earned and what you did (see below) |
 
 While the game is running, the panel updates live as the game writes to the journal, `Status.json`, `Cargo.json`, `ShipLocker.json`, `Backpack.json` and `NavRoute.json`.
 
@@ -105,6 +105,15 @@ The game writes a report on the site (`ColonisationConstructionDepot`) every 15 
 **Missions → Personal quests → Supply a build** writes a prompt with what the build still needs and your cargo capacity. It asks the AI assistant for one step per trip and which station economies sell each good.
 
 The app reads these events in the shapes the community schemas give ([jixxed/ed-journal-schemas](https://github.com/jixxed/ed-journal-schemas), [kayahr/ed-journal](https://github.com/kayahr/ed-journal)). They aren't checked against real journals yet. If a figure looks wrong, please report it with the journal lines.
+
+## Session log
+
+**Career → Sessions** keeps a record of every play session in your journals, so it starts with your history on the first run.
+
+- **The card** shows the last session, or any one you click in the table: credits by source (bounties, combat bonds, missions, exploration data, organic data and trade profit), time played, jumps, distance, bodies scanned and mapped, species analysed and missions.
+- **The table** lists every session, newest first, 15 to a page, with its length and what it earned.
+
+A session runs from login to quitting the game, going back to the main menu, or the last event before a crash. The journal gives your balance only when you log in, so a session's closing balance shows after your next login. The session you're in shows on the HUD, where organic data sales now have their own figure. Up to 500 sessions are kept.
 
 ## Material trader and pinned blueprints
 
@@ -233,22 +242,21 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 
 **Next**
 
-1. **Session log:** when you quit, a card with credits by source, jumps, light years, scans and missions, kept as a history you can browse.
-2. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
-3. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
-4. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
+1. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
+2. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
+3. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
 
 **Then**
 
-5. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
-6. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
+4. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
+5. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
 
 **Later**
 
-7. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
-8. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
-9. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
-10. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
+6. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
+7. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
+8. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
+9. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
 Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them.
 
@@ -256,7 +264,8 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Session log: **Career → Sessions** lists every play session from your journals, newest first, with its length, what it earned and what you did. Click one to see its credits by source, jumps, distance, bodies scanned and mapped, species analysed and missions. A session ends when you quit, go back to the main menu or the game crashes.
+- The HUD's **This session** panel shows organic data sales on their own, apart from exploration data.
 
 ### 0.14.0 (2026-12-12)
 

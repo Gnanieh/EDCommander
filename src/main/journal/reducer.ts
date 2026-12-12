@@ -10,6 +10,7 @@ export type JEvent = Record<string, any> & { event: string; timestamp: string }
 
 const FEED_MAX = 80
 const RECENT_JUMPS = 60
+const SESSIONS_MAX = 500
 
 const emptyLocker = (): Locker => ({ items: [], components: [], consumables: [], data: [] })
 
@@ -39,6 +40,7 @@ export function createState(): CommanderState {
     recentJumps: [],
     feed: [],
     session: newSession(),
+    sessions: [],
     eventsProcessed: 0
   }
 }
@@ -71,6 +73,7 @@ function recordScan(s: CommanderState, e: JEvent) {
   if (x.bodies.includes(e.BodyID)) return
   x.bodies.push(e.BodyID)
   if (e.WasDiscovered === false) x.firstDiscoveries++
+  s.session.scans++
 }
 
 function body(s: CommanderState, sys: string, id: number, name: unknown): Body {
@@ -163,8 +166,17 @@ function sellExploration(s: CommanderState, systems: string[], credits: number) 
   }
 }
 
+/** Moves the running session into the history; a session that already ended is left alone. */
+function endSession(s: CommanderState, end: string | undefined) {
+  const ss = s.session
+  if (!ss.start || ss.end) return
+  ss.end = end ?? ss.start
+  s.sessions.unshift({ ...ss })
+  if (s.sessions.length > SESSIONS_MAX) s.sessions.length = SESSIONS_MAX
+}
+
 function newSession(start?: string, credits?: number): CommanderState['session'] {
-  return { start, startCredits: credits, jumps: 0, distance: 0, bounties: 0, bonds: 0, missions: 0, missionRewards: 0, exploration: 0, trade: 0, materials: 0, merits: 0 }
+  return { start, startCredits: credits, jumps: 0, distance: 0, bounties: 0, bonds: 0, missions: 0, missionRewards: 0, exploration: 0, organic: 0, trade: 0, materials: 0, merits: 0, scans: 0, mapped: 0, samples: 0 }
 }
 
 const cr = (n: number) => `${Math.round(n).toLocaleString('en-GB')} cr`
@@ -398,21 +410,28 @@ function visit(s: CommanderState, e: JEvent, count: boolean) {
 export function applyEvent(s: CommanderState, e: JEvent): void {
   if (!e || typeof e.event !== 'string') return
   s.eventsProcessed++
+  const before = s.lastEventAt
   s.lastEventAt = e.timestamp
   const L = s.location
 
   switch (e.event) {
     case 'Fileheader':
+      // A new game start with no Shutdown before it (a crash): the open session ended at the last event of the old journal.
+      // Part 2 and on continue the same session in a new file.
+      if (e.part == null || e.part === 1) endSession(s, before)
       s.gameRunning = true
       s.commander.gameVersion = e.gameversion
       s.commander.build = e.build
       break
     case 'Shutdown':
       s.gameRunning = false
+      endSession(s, e.timestamp)
       s.wing = undefined
       feed(s, e, 'info', 'Game closed')
       break
     case 'Commander':
+      // The first event of a login. Back from the main menu, the last session ended at the event before this one, not now.
+      endSession(s, before)
       s.commander.name = e.Name
       s.commander.fid = e.FID
       break
@@ -428,6 +447,9 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
         if (e.ShipName != null) sh.name = String(e.ShipName).trim()
         if (e.ShipIdent != null) sh.ident = String(e.ShipIdent).trim()
       }
+      // Normally Shutdown, Fileheader or Commander already ended the last session; this is the fallback.
+      endSession(s, before)
+      if (s.sessions[0] && s.sessions[0].endCredits == null && typeof e.Credits === 'number') s.sessions[0].endCredits = e.Credits
       s.session = newSession(e.timestamp, e.Credits)
       s.wing = undefined
       feed(s, e, 'info', `Logged in${e.GameMode ? ` (${e.GameMode})` : ''}`)
@@ -818,7 +840,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
         const i = u.organic.findIndex((x) => x.species === sp)
         if (i >= 0) u.organic.splice(i, 1)
       }
-      s.session.exploration += v
+      s.session.organic += v
       feed(s, e, 'money', `Sold organic data: ${cr(v)}`)
       break
     }
@@ -845,6 +867,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       // Log and Sample are the first two of three samples; Analyse completes it.
       if (e.ScanType === 'Analyse' && e.Species) {
         s.unbanked.organic.push({ species: String(e.Species), name: str(e.Species_Localised) ?? str(e.Genus_Localised) ?? 'Unknown species', at: e.timestamp })
+        s.session.samples++
       }
       recordBioScan(s, e)
       break
@@ -880,6 +903,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     case 'SAAScanComplete':
       // The event has no system name, but you can only map bodies in the system you're in.
       if (L.system && e.SystemAddress != null && e.SystemAddress === L.systemAddress && typeof e.BodyID === 'number') body(s, L.system, e.BodyID, e.BodyName).mapped = true
+      s.session.mapped++
       feed(s, e, 'travel', `Mapped ${e.BodyName}`)
       break
     case 'HullDamage':

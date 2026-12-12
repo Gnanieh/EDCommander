@@ -107,7 +107,7 @@ export default function App() {
   else if (tab === 'fleet') view = <Fleet s={s} />
   else if (tab === 'engineers') view = <Engineers s={s} />
   else if (tab === 'inventory') view = <Inventory s={s} sub={hash.split('-')[1] ?? 'materials'} />
-  else if (tab === 'career') view = <Career s={s} />
+  else if (tab === 'career') view = <Career s={s} sub={hash.split('-')[1] ?? 'overview'} />
   else view = <Hud s={s} now={now} />
 
   return (

@@ -132,6 +132,7 @@ export default function Hud({ s, now }: { s: CommanderState; now: number }) {
             [ss.bonds, 'Combat bonds'],
             [ss.missionRewards, `${ss.missions} mission${ss.missions === 1 ? '' : 's'}`],
             [ss.exploration, 'Exploration sold'],
+            [ss.organic, 'Organic data sold'],
             [ss.trade, 'Trade profit']
           ] as [number, string][]).filter(([v]) => v !== 0).map(([v, l]) => <Fig key={l} value={credits(v)} label={l} />)}
           {ss.materials ? <Fig value={num(ss.materials)} label="Materials picked up" /> : null}
