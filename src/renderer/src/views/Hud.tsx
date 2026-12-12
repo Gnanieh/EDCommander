@@ -1,7 +1,9 @@
-import type { CommanderState, Vec3 } from '@shared/types'
+import type { BioScan, Body, CommanderState, Vec3 } from '@shared/types'
 import { shipName } from '@shared/names'
 import { FLAG, FLAG2, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
+import { generaLeft, spacing, spacingVerdict, speciesLeft } from '@shared/exobio'
+import { formatBearing, formatDistance, sameBody } from '@shared/waypoints'
 import { Bar, Empty, ExtLinks, Fig, Panel } from '../components/ui'
 import { ago, clock, credits, num, pct } from '../format'
 
@@ -45,6 +47,11 @@ export default function Hud({ s, now }: { s: CommanderState; now: number }) {
     return { ...h, d }
   })
 
+  // Exobiology: a scan in progress, or one finished in this system, and this system's bodies with bio signals.
+  const scan = s.bioScan && (!s.bioScan.analysed || s.bioScan.systemAddress === L.systemAddress) ? s.bioScan : undefined
+  const bioBodies = (L.system ? s.bodies[L.system] ?? [] : []).filter((b) => b.bio).sort((a, b) => (a.distanceLs ?? Infinity) - (b.distanceLs ?? Infinity))
+  const showBio = !!scan || bioBodies.length > 0
+
   const ss = s.session
   const facts: [string, string | undefined][] = [
     ['Allegiance', L.allegiance],
@@ -57,7 +64,7 @@ export default function Hud({ s, now }: { s: CommanderState; now: number }) {
   ]
 
   return (
-    <div className="hud">
+    <div className={`hud${showBio ? ' bio' : ''}`}>
       <Panel className="loc" title={<span className="tag big">{mode}</span>} aside={<span className="dim sm">Updated {ago(st?.timestamp ?? s.lastEventAt, now)}</span>}>
         <h2 className="sys">{L.system ?? 'Unknown system'}</h2>
         <p className="where">{where}{st?.destination && fresh ? <> · Target: <b>{st.destination}</b></> : null}</p>
@@ -134,6 +141,8 @@ export default function Hud({ s, now }: { s: CommanderState; now: number }) {
 
       <UnbankedPanel s={s} rebuy={cur?.rebuy} />
 
+      {showBio ? <ExoPanel s={s} now={now} scan={scan} bodies={bioBodies} here={(fresh && st!.bodyName) || L.body} /> : null}
+
       <Panel className="feed" title="Event log" aside={<span className="dim sm">Newest first</span>}>
         {s.feed.length ? (
           <ul className="feedl">
@@ -158,6 +167,66 @@ function Gauge({ label, value, text, tone }: { label: string; value: number; tex
       <div className="gl"><span>{label}</span><b>{text}</b></div>
       <Bar value={value} tone={tone} label={label} />
     </div>
+  )
+}
+
+function ExoPanel({ s, now, scan, bodies, here }: { s: CommanderState; now: number; scan?: BioScan; bodies: Body[]; here?: string }) {
+  const sys = s.location.system ?? ''
+  const left = bodies.reduce((a, b) => a + (speciesLeft(b.bio!) ?? 0), 0)
+  return (
+    <Panel className="exo" title="Exobiology" aside={scan ? <span className="dim sm">{ago(scan.at, now)}</span> : null}>
+      {scan ? <ScanProgress s={s} b={scan} /> : (
+        <p className="exo-h">{left ? `${plural(left, 'species', 'species')} left on ${plural(bodies.filter((b) => speciesLeft(b.bio!)).length, 'body', 'bodies')}` : 'Every species found here is analysed'}</p>
+      )}
+      {bodies.length ? (
+        <ul className="bodies">
+          {bodies.map((b) => {
+            const bio = b.bio!
+            const n = speciesLeft(bio)
+            const todo = generaLeft(bio)
+            return (
+              <li key={b.id} className={sameBody(b.name, here) ? 'here' : ''}>
+                <b title={b.name}>{b.name.startsWith(sys + ' ') ? b.name.slice(sys.length + 1) : b.name}</b>
+                <span className="dim">
+                  {n == null ? `${num(bio.analysed.length)} analysed` : n ? `${n} of ${bio.signals} left` : 'All analysed'}
+                  {b.distanceLs ? ` · ${num(b.distanceLs)} ls` : ''}
+                </span>
+                <span className="tags">
+                  {(bio.genera ?? []).map((g) => {
+                    const done = !todo.includes(g)
+                    return <span key={g.id} className={`chip tiny nom ${done ? 'ok' : 'warn'}`} title={done ? 'Analysed' : 'Not analysed yet'}>{g.name}</span>
+                  })}
+                  {!bio.genera ? bio.analysed.map((x) => <span key={x.species} className="chip ok tiny nom">{x.name}</span>) : null}
+                  {!bio.genera && n ? <span className="chip info tiny nom">Map it to see the genera</span> : null}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+    </Panel>
+  )
+}
+
+function ScanProgress({ s, b }: { s: CommanderState; b: BioScan }) {
+  const sp = spacing(b, s.status)
+  return (
+    <>
+      <p className="exo-h">{b.analysed ? `${b.name} is analysed` : `${b.name}: ${b.samples} of 3 samples${b.samples >= 3 ? ', analysing' : ''}`}</p>
+      <Bar value={(b.samples / 3) * 100} tone={b.analysed ? 'green' : 'orange'} label="Samples" />
+      {sp ? (
+        <p className={`exo-go${sp.clear ? ' ok' : ''}`}>
+          {spacingVerdict(sp, b)}
+          {sp.min != null ? <span className="dim sm"> · nearest sample {formatDistance(sp.nearest)} away, {b.genus ?? 'this genus'} needs {formatDistance(sp.min)}</span> : <span className="dim sm"> · minimum distance for {b.genus ?? 'this genus'} not known</span>}
+        </p>
+      ) : null}
+      {sp?.samples.length ? (
+        <dl className="ro">
+          {sp.samples.map((x, i) => <div key={i}><dt>Earlier sample {i + 1}</dt><dd>{formatDistance(x.distance)} · {formatBearing(x.bearing)}</dd></div>)}
+        </dl>
+      ) : null}
+      {!b.analysed && !b.points?.length ? <p className="dim sm unb-note">Distances to earlier samples show for samples taken while the app runs.</p> : null}
+    </>
   )
 }
 

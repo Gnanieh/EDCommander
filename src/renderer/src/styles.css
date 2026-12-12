@@ -150,6 +150,11 @@ tr.muted td { color: var(--dim); }
 .sess { grid-area: sess; align-self: stretch; }
 .feed { grid-area: feed; }
 .unb { grid-area: unb; }
+.hud.bio { grid-template-areas: 'loc shipp' 'route sess' 'route unb' 'route exo' 'feed feed'; }
+.exo { grid-area: exo; }
+.exo-h { margin: 0 0 10px; font: 600 18px Rajdhani, sans-serif; }
+.exo-go { margin: 12px 0 4px; font: 600 17px Rajdhani, sans-serif; color: var(--or); }
+.exo-go.ok { color: var(--ok); }
 .unb-h { margin: 0 0 10px; font: 600 18px Rajdhani, sans-serif; }
 .unb-h.warn { color: var(--bad); }
 .tag.warn { color: var(--bad); border-color: var(--bad); }
@@ -310,6 +315,7 @@ table.tneeds td.short b { color: var(--or); }
 .bodies li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .bodies .tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .bodies .tags:empty { display: none; }
+.exo .bodies li.here b { color: var(--or); }
 
 /* missions */
 .mb { margin-bottom: 16px; }
@@ -342,6 +348,7 @@ table.route input { accent-color: var(--or); }
 @media (max-width: 900px) {
   .stn-top { grid-template-columns: minmax(0, 1fr); }
   .hud { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'loc' 'shipp' 'route' 'sess' 'unb' 'feed'; }
+  .hud.bio { grid-template-areas: 'loc' 'shipp' 'route' 'sess' 'unb' 'exo' 'feed'; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
   .mapgrid { grid-template-columns: minmax(0, 1fr); }
   .mod { grid-template-columns: 6.5em minmax(0, 1fr) 3em; }
@@ -419,6 +426,7 @@ html.ov #root { height: 100%; }
 .ov-rows dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ov-rows dd .star { margin-left: 6px; font-size: 12px; padding: 0 4px; min-width: 0; }
 .ov-rows .warn, .ov-rows .soon { color: var(--or); font-weight: 600; }
+.ov-rows .ov-go { color: var(--ok); font-weight: 600; }
 .ov-scoop { margin-left: 4px; color: var(--or); font: 700 12px Rajdhani, sans-serif; text-transform: uppercase; }
 .ov-min { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 10px; background: rgba(14, 18, 23, 0.6); color: var(--dim); font-size: 13px; border-left: 3px solid #4a5260; }
 .ov-edit { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; background: rgba(14, 18, 23, 0.92); border-top: 1px solid var(--or2); font-size: 12px; }

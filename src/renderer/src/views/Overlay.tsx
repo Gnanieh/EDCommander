@@ -3,7 +3,8 @@ import type { CommanderState, OverlayState } from '@shared/types'
 import { FLAG, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
 import { nextRow, type Route } from '@shared/route'
-import { guide, type Waypoint } from '@shared/waypoints'
+import { guide, sameBody, type Waypoint } from '@shared/waypoints'
+import { generaLeft, spacing, spacingVerdict, speciesLeft } from '@shared/exobio'
 import { Bar } from '../components/ui'
 import { CompassArrow, guidanceText } from '../components/Compass'
 import { credits, num, pct, timeLeft } from '../format'
@@ -58,6 +59,10 @@ function OverlayHud({ s, now, route, wp }: { s: CommanderState; now: number; rou
   const legal = st.legalState ? st.legalState.replace(/([a-z])([A-Z])/g, '$1 $2') : undefined
 
   const unb = unbankedTotals(s.unbanked)
+  const sp = spacing(s.bioScan, st)
+  const sampling = s.bioScan && !s.bioScan.analysed ? s.bioScan : undefined
+  const bio = !sampling && L.system && st.bodyName ? s.bodies[L.system]?.find((b) => sameBody(b.name, st.bodyName))?.bio : undefined
+  const bioLeft = bio ? speciesLeft(bio) : undefined
   const atRisk = !!cur?.rebuy && unb.total > cur.rebuy
   const next = s.navRoute[0]
   const scoop = next ? SCOOPABLE.has(next.starClass?.[0]) : false
@@ -131,6 +136,26 @@ function OverlayHud({ s, now, route, wp }: { s: CommanderState; now: number; rou
             ) : <span className="dim">None active</span>}
           </dd>
         </div>
+        {sampling ? (
+          <div>
+            <dt>Sample</dt>
+            <dd title={sampling.body}>
+              <b>{sampling.samples} of 3</b>
+              {sampling.samples >= 3 ? <span className="dim"> · analysing</span> : null}
+              {sp ? <span className={sp.clear ? 'ov-go' : 'soon'}> · {spacingVerdict(sp, sampling)}</span> : null}
+              <span className="dim"> · {sampling.name}</span>
+            </dd>
+          </div>
+        ) : null}
+        {bio && bioLeft ? (
+          <div>
+            <dt>Bio</dt>
+            <dd>
+              <b>{bioLeft} of {bio.signals} left</b>
+              {generaLeft(bio).length ? <span className="dim"> · {generaLeft(bio).map((g) => g.name).join(', ')}</span> : null}
+            </dd>
+          </div>
+        ) : null}
         {unb.total ? (
           <div>
             <dt>Unbanked</dt>

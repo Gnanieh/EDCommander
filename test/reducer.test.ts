@@ -232,6 +232,72 @@ describe('reducer', () => {
     expect([t.samples, t.organic, t.organicUnpriced]).toEqual([2, 1689800, 1])
   })
 
+  it('counts samples on the organism you are scanning', () => {
+    const s = createState()
+    applyEvent(s, ev('Location', { StarSystem: 'LHS 1918', SystemAddress: 9 }))
+    applyEvent(s, ev('Scan', { ScanType: 'Detailed', StarSystem: 'LHS 1918', BodyID: 5, BodyName: 'LHS 1918 B 3', PlanetClass: 'Rocky body' }))
+    const scan = (ScanType: string, Species = '$Codex_Ent_Stratum_07_Name;', Body = 5) =>
+      applyEvent(s, ev('ScanOrganic', { ScanType, Genus_Localised: 'Stratum', Species, Species_Localised: Species.includes('07') ? 'Stratum Tectonicas' : 'Bacterium Cerbrus', SystemAddress: 9, Body }))
+    scan('Log')
+    expect(s.bioScan).toMatchObject({ name: 'Stratum Tectonicas', genus: 'Stratum', body: 'LHS 1918 B 3', samples: 1, analysed: false })
+    scan('Sample')
+    scan('Sample')
+    expect(s.bioScan?.samples).toBe(3)
+    scan('Analyse')
+    expect(s.bioScan).toMatchObject({ samples: 3, analysed: true })
+    expect(s.feed[0].text).toBe('Analysed Stratum Tectonicas')
+    // A Log of another species starts over, and so does a Sample on another body.
+    scan('Log', '$Codex_Ent_Bacterial_12_Name;')
+    scan('Sample', '$Codex_Ent_Bacterial_12_Name;')
+    expect(s.bioScan).toMatchObject({ name: 'Bacterium Cerbrus', samples: 2 })
+    scan('Log')
+    expect(s.bioScan).toMatchObject({ name: 'Stratum Tectonicas', samples: 1 })
+    scan('Sample', '$Codex_Ent_Stratum_07_Name;', 6)
+    expect(s.bioScan).toMatchObject({ bodyId: 6, samples: 2, body: undefined })
+    applyEvent(s, ev('Died', {}))
+    expect(s.bioScan).toBeUndefined()
+  })
+
+  it('keeps bio signals per body and the species analysed there', () => {
+    const s = createState()
+    applyEvent(s, ev('FSDJump', { StarSystem: 'LHS 1918', SystemAddress: 9, StarPos: [0, 0, 0] }))
+    const bio = (Count: number) => ({ Type: '$SAA_SignalType_Biological;', Type_Localised: 'Biological', Count })
+    applyEvent(s, ev('FSSBodySignals', { SystemAddress: 9, BodyID: 5, BodyName: 'LHS 1918 B 3', Signals: [bio(2), { Type: '$SAA_SignalType_Human;', Count: 5 }] }))
+    applyEvent(s, ev('FSSBodySignals', { SystemAddress: 9, BodyID: 6, BodyName: 'LHS 1918 B 4', Signals: [{ Type: '$PlanetaryMiningLocation_Name;', Count: 3 }] }))
+    // Another system's event is left alone: the body would land in the wrong system.
+    applyEvent(s, ev('FSSBodySignals', { SystemAddress: 10, BodyID: 1, BodyName: 'Elsewhere 1', Signals: [bio(1)] }))
+    expect(s.bodies['LHS 1918'].map((b) => [b.name, b.bio?.signals])).toEqual([['LHS 1918 B 3', 2]])
+    applyEvent(s, ev('SAASignalsFound', {
+      SystemAddress: 9, BodyID: 5, BodyName: 'LHS 1918 B 3', Signals: [bio(2)],
+      Genuses: [{ Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum' }, { Genus: '$Codex_Ent_Bacterial_Genus_Name;', Genus_Localised: 'Bacterium' }]
+    }))
+    const scan = (ScanType: string) => applyEvent(s, ev('ScanOrganic', { ScanType, Genus: '$Codex_Ent_Stratum_Genus_Name;', Genus_Localised: 'Stratum', Species: '$Codex_Ent_Stratum_07_Name;', Species_Localised: 'Stratum Tectonicas', SystemAddress: 9, Body: 5 }))
+    scan('Log')
+    expect(s.bodies['LHS 1918'][0].bio?.analysed).toEqual([])
+    scan('Analyse')
+    scan('Analyse')
+    expect(s.bodies['LHS 1918'][0].bio).toEqual({
+      signals: 2,
+      genera: [{ id: '$Codex_Ent_Stratum_Genus_Name;', name: 'Stratum' }, { id: '$Codex_Ent_Bacterial_Genus_Name;', name: 'Bacterium' }],
+      analysed: [{ genusId: '$Codex_Ent_Stratum_Genus_Name;', species: '$Codex_Ent_Stratum_07_Name;', name: 'Stratum Tectonicas' }]
+    })
+  })
+
+  it('credits an analysis the game writes after you have left the system', () => {
+    const s = createState()
+    applyEvent(s, ev('FSDJump', { StarSystem: 'Al Mina', SystemAddress: 9, StarPos: [0, 0, 0] }))
+    applyEvent(s, ev('FSSBodySignals', { SystemAddress: 9, BodyID: 11, BodyName: 'Al Mina 4', Signals: [{ Type: '$SAA_SignalType_Biological;', Count: 1 }] }))
+    const scan = (ScanType: string) => applyEvent(s, ev('ScanOrganic', { ScanType, Genus: '$Codex_Ent_Stratum_Genus_Name;', Species: '$Codex_Ent_Stratum_07_Name;', Species_Localised: 'Stratum Tectonicas', SystemAddress: 9, Body: 11 }))
+    scan('Log')
+    scan('Sample')
+    scan('Sample')
+    expect(s.bioScan).toMatchObject({ system: 'Al Mina', samples: 3, analysed: false })
+    applyEvent(s, ev('FSDJump', { StarSystem: 'LHS 2471', SystemAddress: 10, StarPos: [1, 0, 0] }))
+    scan('Analyse')
+    expect(s.bodies['Al Mina'][0].bio?.analysed.map((x) => x.name)).toEqual(['Stratum Tectonicas'])
+    expect(s.bodies['LHS 2471']).toBeUndefined()
+  })
+
   it('loses everything unbanked when the ship is destroyed, but keeps what it learned', () => {
     const s = createState()
     applyEvent(s, ev('Bounty', { Rewards: [{ Faction: 'UPF', Reward: 1000 }], TotalReward: 1000 }))
