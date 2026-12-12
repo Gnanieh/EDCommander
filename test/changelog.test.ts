@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { compareVersions, notesOnStart, notesSince, parseChangelog } from '../src/shared/changelog'
+import { compareVersions, noteItems, notesOnStart, notesSince, parseChangelog, updateNotes } from '../src/shared/changelog'
 
 const MD = `# App
 
@@ -74,5 +74,47 @@ describe('changelog', () => {
     expect(r.find((x) => x.version === '0.12.0')?.items.length).toBe(2)
     expect(r.at(-1)?.version).toBe('0.1.0')
     expect(r.every((x) => x.version === 'Unreleased' || /^\d+\.\d+\.\d+$/.test(x.version))).toBe(true)
+  })
+})
+
+describe('updateNotes', () => {
+  // What GitHub's releases feed carries: the README changelog section rendered to HTML.
+  const HTML = `<ul>
+<li>Added a <strong>Check for updates</strong> button &amp; a popup.</li>
+<li>Reads <code>Status.json</code>
+  more often.</li>
+<li><a href="https://example.com">Linked</a> text &lt;b&gt; stays text</li>
+</ul>`
+
+  it('turns list items into changelog markup', () => {
+    expect(noteItems(HTML)).toEqual([
+      'Added a **Check for updates** button & a popup.',
+      'Reads `Status.json` more often.',
+      'Linked text <b> stays text'
+    ])
+  })
+
+  it('falls back to paragraphs, then the whole text', () => {
+    expect(noteItems('<p>One</p><p>Two &#x2014; &#8212;</p>')).toEqual(['One', 'Two — —'])
+    expect(noteItems('Just text')).toEqual(['Just text'])
+    expect(noteItems('')).toEqual([])
+  })
+
+  it('takes one release as a string, or several, newest first', () => {
+    expect(updateNotes(HTML, '0.16.0')).toEqual([{ version: '0.16.0', items: noteItems(HTML) }])
+    expect(
+      updateNotes([
+        { version: '0.16.0', note: '<ul><li>a</li></ul>' },
+        { version: '0.17.0', note: '<ul><li>b</li></ul>' },
+        { version: 'nightly', note: '<li>c</li>' },
+        { version: '0.18.0', note: null },
+        'junk'
+      ])
+    ).toEqual([
+      { version: '0.17.0', items: ['b'] },
+      { version: '0.16.0', items: ['a'] }
+    ])
+    expect(updateNotes(null, '0.16.0')).toEqual([])
+    expect(updateNotes({ note: 'x' })).toEqual([])
   })
 })

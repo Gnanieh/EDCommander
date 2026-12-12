@@ -427,7 +427,10 @@ export interface OverlayState {
 
 /** Self-update state, owned by the main process and pushed to the main window. */
 export interface UpdateState {
-  /** disabled: dev build or turned off in settings. error: the check failed (offline, or no public releases). */
+  /**
+   * disabled: a dev build, which can't update. idle: no check yet (or automatic checks are off in settings).
+   * error: the check failed (offline, or no public releases).
+   */
   status: 'disabled' | 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'error'
   /** The running version. */
   current: string
@@ -436,4 +439,8 @@ export interface UpdateState {
   percent?: number
   /** Portable builds can't replace themselves: they link to the release page instead. */
   manualUrl?: string
+  /** What's new in each release since the running one, newest first, from GitHub's release notes. */
+  notes?: { version: string; items: string[] }[]
+  /** The version the player chose Later on: its popup doesn't open again by itself. */
+  skipped?: string
 }

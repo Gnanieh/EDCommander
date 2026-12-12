@@ -11,7 +11,7 @@ import { sanitizePins, type Pin } from '../shared/engineering'
 import { sanitizeWaypoints, waypointHere, type Waypoints } from '../shared/waypoints'
 import { notesOnStart, type NotesState } from '../shared/changelog'
 import icon from '../../resources/icon.ico?asset'
-import { installUpdate, startUpdater, updateState } from './updater'
+import { checkForUpdate, installUpdate, skipUpdate, startUpdater, updateState } from './updater'
 import { isAppUrl, isExternalAllowed } from './security'
 
 // Must match build.appId so the taskbar groups the window with the installed shortcut.
@@ -23,8 +23,10 @@ interface Settings {
   bounds?: Electron.Rectangle
   maximized?: boolean
   overlay?: OverlaySettings
-  /** false turns off the update check against GitHub Releases. */
+  /** false turns off the automatic update check against GitHub Releases. Check for updates still works. */
   checkForUpdates?: boolean
+  /** The newer version the player chose Later on: its popup doesn't open by itself again. */
+  skippedUpdate?: string
   /** The version whose update notes the player last closed: newer ones show once at start-up. */
   lastSeenVersion?: string
 }
@@ -494,6 +496,8 @@ if (!app.requestSingleInstanceLock()) {
     handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
     handle('update:get', () => updateState())
     handle('update:install', () => installUpdate())
+    handle('update:check', () => checkForUpdate())
+    handle('update:skip', (_e, v: unknown) => skipUpdate(v))
     handle('overlay:get', () => overlayState())
     handle('overlay:show', (_e, show: unknown) => setOverlayVisible(show === true))
     handle('overlay:edit', (_e, on: unknown) => setEditing(on === true))
@@ -514,8 +518,16 @@ if (!app.requestSingleInstanceLock()) {
     createWindow()
     registerShortcuts()
     if (settings.overlay?.visible) setOverlayVisible(true)
-    startUpdater(settings.checkForUpdates !== false, (st) => {
-      if (win && !win.isDestroyed()) win.webContents.send('update:push', st)
+    startUpdater({
+      auto: settings.checkForUpdates !== false,
+      skipped: settings.skippedUpdate,
+      onChange: (st) => {
+        if (win && !win.isDestroyed()) win.webContents.send('update:push', st)
+      },
+      onSkip: (v) => {
+        settings.skippedUpdate = v
+        saveSettings(settings)
+      }
     })
   })
 

@@ -536,6 +536,12 @@ table.wps td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Update notes: the quest popup's frame, with one section per release. */
 .qdialog.notes { width: min(720px, calc(100vw - 32px)); }
+.qdialog.upop { width: min(620px, calc(100vw - 32px)); }
+.upop-lead { margin: 0 0 6px; font-size: 17px; }
+.upop-lead b { color: var(--or); }
+.upop-dl .bar { margin: 10px 0 8px; }
+.upop-h { margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.btn.ok { color: var(--ok); }
 .rn + .rn { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .rn h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 0 0 6px; font: 700 20px Rajdhani, sans-serif; color: var(--or); }
 .rn ul { margin: 0; padding-left: 20px; }

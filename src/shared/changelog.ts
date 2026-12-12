@@ -73,3 +73,55 @@ export function notesOnStart(current: string, lastSeen: string | undefined, hadS
   if (lastSeen) return { current, updatedFrom: lastSeen, show: compareVersions(current, lastSeen) > 0 }
   return { current, show: hadSettings }
 }
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+
+function decode(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    if (e[0] !== '#') return ENTITIES[e.toLowerCase()] ?? m
+    const n = e[1] === 'x' || e[1] === 'X' ? Number.parseInt(e.slice(2), 16) : Number.parseInt(e.slice(1), 10)
+    return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m
+  })
+}
+
+/**
+ * One release's notes as GitHub serves them to the updater: the README changelog rendered to HTML.
+ * Gives back the list items as plain text in the changelog's own markup (`code`, **bold**), so the
+ * window shows them with the same renderer as the bundled notes and never renders downloaded HTML.
+ */
+export function noteItems(html: string): string[] {
+  const text = (frag: string) =>
+    decode(
+      frag
+        .replace(/<code>([\s\S]*?)<\/code>/gi, (_m, c: string) => '`' + c.replace(/<[^>]*>/g, '') + '`')
+        .replace(/<(strong|b)>([\s\S]*?)<\/\1>/gi, (_m, _t, c: string) => '**' + c + '**')
+        .replace(/<[^>]*>/g, '')
+    )
+      .replace(/\s+/g, ' ')
+      .trim()
+  const blocks = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => m[1])
+  const parts = blocks.length ? blocks : [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1])
+  const items = (parts.length ? parts : [html]).map(text).filter(Boolean)
+  return items.slice(0, 40)
+}
+
+/**
+ * The updater's `releaseNotes`: one HTML string for the newest release, or a list of
+ * { version, note } for every release since yours. Unknown shapes give nothing.
+ */
+export function updateNotes(notes: unknown, version?: string): Release[] {
+  if (typeof notes === 'string') {
+    const items = noteItems(notes)
+    return items.length && version ? [{ version, items }] : []
+  }
+  if (!Array.isArray(notes)) return []
+  const out: Release[] = []
+  for (const n of notes.slice(0, 20)) {
+    if (!n || typeof n !== 'object') continue
+    const { version: v, note } = n as { version?: unknown; note?: unknown }
+    if (typeof v !== 'string' || !isVersion(v) || typeof note !== 'string') continue
+    const items = noteItems(note)
+    if (items.length) out.push({ version: v, items })
+  }
+  return out.sort((a, b) => compareVersions(b.version, a.version))
+}

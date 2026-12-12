@@ -28,7 +28,11 @@ const api = {
       ipcRenderer.on('update:push', listener)
       return () => ipcRenderer.removeListener('update:push', listener)
     },
-    install: (): Promise<void> => ipcRenderer.invoke('update:install')
+    install: (): Promise<void> => ipcRenderer.invoke('update:install'),
+    /** Checks GitHub now, whatever the automatic check is set to, and resolves with what it found. */
+    check: (): Promise<UpdateState> => ipcRenderer.invoke('update:check'),
+    /** Later: the popup for this version doesn't open by itself again. */
+    skip: (version: string): Promise<void> => ipcRenderer.invoke('update:skip', version)
   },
   quests: {
     get: (): Promise<Quest[]> => ipcRenderer.invoke('quests:get'),
