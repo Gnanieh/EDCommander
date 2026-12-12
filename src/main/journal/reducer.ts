@@ -1,5 +1,5 @@
 import type {
-  Body, CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
+  Body, BodyBio, CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
 } from '../../shared/types'
 import { MATERIAL_CAP, cleanSymbol, commodityName, materialInfo, microName, moduleName, shipName } from '../../shared/names'
 import { rankName, RANK_LABELS } from '../../shared/ranks'
@@ -91,6 +91,66 @@ function recordBody(s: CommanderState, e: JEvent) {
   if (e.TerraformState === 'Terraformable') b.terraformable = true
   // A rescan after selling says WasDiscovered: true, so keep the first answer.
   if (e.WasDiscovered === false) b.firstDiscovered = true
+}
+
+/** A body in the system you're in, for events that give only SystemAddress and BodyID. */
+function bodyHere(s: CommanderState, e: JEvent, id: unknown, name?: unknown): Body | undefined {
+  const L = s.location
+  if (!L.system || e.SystemAddress == null || e.SystemAddress !== L.systemAddress || typeof id !== 'number') return undefined
+  return body(s, L.system, id, name)
+}
+
+/** Biological signal count, and genera when the event lists them (FSSBodySignals, SAASignalsFound). */
+function recordBioSignals(s: CommanderState, e: JEvent) {
+  const signals: JEvent[] = Array.isArray(e.Signals) ? e.Signals : []
+  const count = signals.find((x) => x?.Type === '$SAA_SignalType_Biological;')?.Count
+  const genera: JEvent[] = Array.isArray(e.Genuses) ? e.Genuses : []
+  if (typeof count !== 'number' || count <= 0) return
+  const b = bodyHere(s, e, e.BodyID, e.BodyName)
+  if (!b) return
+  const bio: BodyBio = (b.bio ??= { analysed: [] })
+  bio.signals = count
+  if (genera.length) bio.genera = genera.map((g) => ({ id: String(g.Genus ?? ''), name: str(g.Genus_Localised) ?? 'Unknown genus' }))
+}
+
+/** Sample progress on the organism you're scanning. Log starts a new one; Sample and Analyse continue it. */
+function recordBioScan(s: CommanderState, e: JEvent) {
+  const species = str(e.Species)
+  if (!species) return
+  const name = str(e.Species_Localised) ?? str(e.Genus_Localised) ?? 'Unknown species'
+  let b = s.bioScan
+  if (e.ScanType === 'Log' || !b || b.analysed || b.species !== species || b.bodyId !== e.Body || b.systemAddress !== e.SystemAddress) {
+    const L = s.location
+    const here = L.systemAddress != null && L.systemAddress === e.SystemAddress
+    const known = here && L.system && typeof e.Body === 'number' ? s.bodies[L.system]?.find((x) => x.id === e.Body)?.name : undefined
+    // A Sample with no Log before it (a journal that starts mid-scan) is at least the second.
+    b = s.bioScan = {
+      species, name, genus: str(e.Genus_Localised), genusId: str(e.Genus), systemAddress: e.SystemAddress, system: here ? L.system : undefined, bodyId: e.Body,
+      body: known ?? (here ? L.body : undefined), samples: e.ScanType === 'Sample' ? 2 : 1, points: [], analysed: false, at: e.timestamp
+    }
+  } else if (e.ScanType === 'Sample') {
+    b.samples = Math.min(3, b.samples + 1)
+  }
+  b.at = e.timestamp
+  // Status.json is only read after the start-up replay, so replayed samples get no position.
+  // A Status.json written well after the sample isn't where it was taken either.
+  const st = s.status
+  if (e.ScanType !== 'Analyse' && st?.latitude != null && st.longitude != null && Date.parse(st.timestamp) <= Date.parse(e.timestamp) + 5_000) {
+    b.points ??= []
+    b.points.push({ lat: st.latitude, lon: st.longitude })
+    b.body ??= st.bodyName
+  }
+  if (e.ScanType === 'Analyse') {
+    // You may have left the system by now: then the body is where the first sample was taken.
+    const where = bodyHere(s, e, e.Body) ?? (b.system && typeof e.Body === 'number' ? body(s, b.system, e.Body, b.body) : undefined)
+    if (where) {
+      const bio = (where.bio ??= { analysed: [] })
+      if (!bio.analysed.some((x) => x.species === species)) bio.analysed.push({ genusId: str(e.Genus), species, name })
+    }
+    b.samples = 3
+    b.analysed = true
+    feed(s, e, 'info', `Analysed ${name}`)
+  }
 }
 
 function sellExploration(s: CommanderState, systems: string[], credits: number) {
@@ -733,6 +793,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       if (e.ScanType === 'Analyse' && e.Species) {
         s.unbanked.organic.push({ species: String(e.Species), name: str(e.Species_Localised) ?? str(e.Genus_Localised) ?? 'Unknown species', at: e.timestamp })
       }
+      recordBioScan(s, e)
       break
     case 'Died': {
       const u = s.unbanked
@@ -743,6 +804,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
         feed(s, e, 'alert', `Lost ${parts.join(', ')}`)
       }
       s.unbanked = { ...emptyUnbanked(), explorationSold: u.explorationSold, organicPrices: u.organicPrices }
+      s.bioScan = undefined
       feed(s, e, 'alert', `Ship destroyed${e.KillerName_Localised || e.KillerName ? ` by ${e.KillerName_Localised ?? e.KillerName}` : ''}`)
       break
     }
@@ -757,6 +819,10 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       break
     case 'FSSAllBodiesFound':
       feed(s, e, 'travel', `All ${e.Count} bodies found in ${e.SystemName}`)
+      break
+    case 'FSSBodySignals':
+    case 'SAASignalsFound':
+      recordBioSignals(s, e)
       break
     case 'SAAScanComplete':
       // The event has no system name, but you can only map bodies in the system you're in.

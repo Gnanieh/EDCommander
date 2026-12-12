@@ -250,12 +250,50 @@ export interface Body {
   /** Mapped with probes. */
   mapped?: boolean
   landed?: boolean
+  bio?: BodyBio
+}
+
+/** Biological signals on a body, and the species you analysed there. */
+export interface BodyBio {
+  /** One signal per species, from `FSSBodySignals` or `SAASignalsFound`. Undefined if you analysed without scanning. */
+  signals?: number
+  /** Genera found by mapping the body (`SAASignalsFound`). */
+  genera?: { id: string; name: string }[]
+  analysed: { genusId?: string; species: string; name: string }[]
 }
 
 /** An exobiology sample analysed and not sold yet. */
 export interface OrganicSample {
   species: string
   name: string
+  at: string
+}
+
+/**
+ * The organism you're sampling now: Log is sample 1, the next two Sample events are 2 and 3, then Analyse completes it.
+ * Analyse can come long after the third sample, often just before the next Log. A Log of another species starts over, as the game does.
+ */
+export interface BioScan {
+  /** Species symbol, as `ScanOrganic` gives it. */
+  species: string
+  name: string
+  genus?: string
+  /** Genus symbol, for the minimum distance between samples. */
+  genusId?: string
+  systemAddress?: number
+  /** System name, when you were there at the first scan: the game may write Analyse after you've left. */
+  system?: string
+  bodyId?: number
+  /** Body name, when the app knows it from your location. */
+  body?: string
+  /** 1 to 3. */
+  samples: number
+  /**
+   * Where you took each sample, from Status.json. Only for samples taken while the app runs:
+   * the journal has no position, so a replay records none.
+   */
+  points?: { lat: number; lon: number }[]
+  analysed: boolean
   at: string
 }
 
@@ -306,6 +344,8 @@ export interface CommanderState {
   wing?: { members: string[]; since: string }
   stations: Record<string, Station>
   unbanked: Unbanked
+  /** Undefined until your first organic scan; cleared when the ship is destroyed. */
+  bioScan?: BioScan
   materials: Record<MaterialType, Record<string, number>>
   materialLabels: Record<string, string>
   cargo: { items: InvItem[]; count: number; at?: string }

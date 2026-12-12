@@ -12,6 +12,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Ranks** | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
 | **Fleet** | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
 | **Unbanked** (on the HUD) | Bounty vouchers and combat bonds by faction, unsold exploration data (systems, bodies, first discoveries) and analysed organic samples, against your current rebuy. All of it is lost if the ship is destroyed. Exploration value is estimated from your own average payout per system, because the journal gives no value per body. Organic samples are priced from what Vista Genomics last paid you for that species |
+| **Exobiology** (on the HUD) | In a system with biological signals, each body with how many species are left and its genera, green once analysed. While you sample, the count of 3 and how far you are from your earlier samples against the genus's minimum distance (see below) |
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. In a wing, it names your wingmates and notes that missions they share with you can't be listed: the game only writes those to the journal of the wingmate who took them. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
@@ -25,7 +26,7 @@ While the game is running, the panel updates live as the game writes to the jour
 
 ### In-game overlay
 
-A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked), the next target of your Spansh route, the mission that expires soonest, your unbanked total when you have one, and a compass to the waypoint you follow. It's click-through, so it never takes the mouse or focus from the game.
+A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked), the next target of your Spansh route, the mission that expires soonest, your unbanked total when you have one, a compass to the waypoint you follow, and your exobiology samples: the count of 3 and whether you're far enough for the next one, or the species left on the body you're near. It's click-through, so it never takes the mouse or focus from the game.
 
 | Shortcut | Does |
 | --- | --- |
@@ -72,6 +73,16 @@ The **Waypoints** tab keeps spots on planets: your ship, a settlement, a crashed
 - **The arrow** points to the waypoint from where you face: straight up means ahead. It works in the ship, the SRV and on foot. Within 50 m it turns into a dot and says you're there. Without a heading from the game it points to the bearing with north up.
 
 Positions come from `Status.json`, which the game writes whenever you're near a planet: latitude, longitude, heading, altitude, the body's name and its radius. Away from a planet, or on another body, the compass says so. While you follow a waypoint the app reads that file every 150 ms instead of every 500, so the arrow keeps up as you turn. Waypoints are saved in `waypoints.json` next to the app's settings.
+
+## Exobiology helper
+
+The HUD's **Exobiology** panel shows up in any system with biological signals, and while you sample.
+
+- **Bodies:** each body with bio signals, nearest first, with the species left (`FSSBodySignals`) and its genera once you've mapped it (`SAASignalsFound`). A genus turns green when you've analysed a species of it there. The body you're near is marked.
+- **Samples:** the species you're sampling and how many of the 3 samples you have. Log is the first, the next two samples are 2 and 3, and the game analyses it after that. The game sometimes writes the analysis later, even after you've left the system; the app gives it to the body you sampled.
+- **Distance:** each sample's position comes from `Status.json`, so the panel shows how far you are from your earlier samples and in which direction. It says **Move 150 m more** until you're at the genus's minimum distance from all of them, then **Far enough for sample 3**. The overlay shows the same.
+
+Positions are only known for samples taken while the app runs: the journal doesn't record where a sample was taken. The minimum distances (for example Bacterium and Stratum 500 m, Frutexa 150 m, Osseus 800 m) come from community data and haven't been checked in game yet. A genus without one shows the distance only.
 
 ## Material trader and pinned blueprints
 
@@ -189,7 +200,7 @@ Updates come from the public [releases page](https://github.com/Gnanieh/EDComman
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh and GitHub (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
-- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups and the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius).
+- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius) and the exobiology sample spacing (`exobio.ts`).
 - **Motion** is CSS only (no animation library), in `styles.css`: entrances ease out over 200 ms, bars glide between values, buttons dip to 97% while pressed, table pages stagger in 30 ms a row, and a confirmation pulses once. Only `transform` and `opacity` animate, and Windows' *Show animations* setting (reduced motion) turns movement off.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
@@ -201,26 +212,25 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 **Now**
 
 1. **Colonisation tracker:** goods still needed for each build you're working on, your cargo against them and trips left, from `ColonisationConstructionDepot` and `ColonisationContribution`. A quest template for a build.
-2. **Exobiology helper:** bio signals per body and species left, and progress on the 3 samples, from `FSSBodySignals`, `SAASignalsFound` and `ScanOrganic`. Each sample's position is recorded from `Status.json` (latitude, longitude and `PlanetRadius`), so the HUD shows live distance and bearing from your earlier samples against the genus's minimum spacing, and says when you're far enough for the next one.
 
 **Next**
 
-3. **Session log:** when you quit, a card with credits by source, jumps, light years, scans and missions, kept as a history you can browse.
-4. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
-5. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
-6. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
+2. **Session log:** when you quit, a card with credits by source, jumps, light years, scans and missions, kept as a history you can browse.
+3. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
+4. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
+5. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
 
 **Then**
 
-7. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
-8. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
+6. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
+7. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
 
 **Later**
 
-9. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
-10. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
-11. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
-12. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
+8. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
+9. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
+10. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
+11. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
 Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them.
 
@@ -228,7 +238,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Exobiology on the HUD: in a system with biological signals, each body shows the species left and its genera, green once analysed. While you sample, the HUD and the overlay count your 3 samples and say how far you are from the earlier ones against the genus's minimum distance, then **Far enough** when you can take the next. An analysis the game writes after you've left the system still counts for the body you sampled.
 
 ### 0.13.0 (2026-12-10)
 
