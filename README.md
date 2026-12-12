@@ -264,6 +264,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.15.0 (2026-12-12)
+
 - Session log: **Career → Sessions** lists every play session from your journals, newest first, with its length, what it earned and what you did. Click one to see its credits by source, jumps, distance, bodies scanned and mapped, species analysed and missions. A session ends when you quit, go back to the main menu or the game crashes.
 - The HUD's **This session** panel shows organic data sales on their own, apart from exploration data.
 
