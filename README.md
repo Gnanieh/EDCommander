@@ -2,7 +2,7 @@
 
 A desktop companion for Elite Dangerous. It reads the journal files the game writes on your PC and turns them into a live, navigable commander panel: HUD, ranks, fleet loadouts, engineers, inventory and career stats.
 
-It works offline. It needs no account or key, and everything it shows comes from the files in your journal folder. The only thing it fetches is its own updates: the installed app checks GitHub Releases at start-up and every 6 hours (see [Updates](#updates)).
+It works offline. It needs no account or key, and everything it shows comes from the files in your journal folder. The only thing it fetches is its own updates: the app checks GitHub Releases at start-up, every 6 hours and when you click **Check for updates** (see [Updates](#updates)).
 
 ## What it shows
 
@@ -159,8 +159,8 @@ The first start reads every journal, which takes a while with years of them. The
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
-- **Update check:** at start-up and every 6 hours the app asks GitHub for the latest release. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
+- **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
+- **Update check:** at start-up, every 6 hours and when you click **Check for updates**, the app asks GitHub for the latest release and its notes. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
 - **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings, quests, route, pins and waypoints. Delete that folder to remove them.
@@ -220,9 +220,15 @@ The workflow stops if the tag doesn't match the version in `package.json`.
 
 The installed app looks for a newer release on GitHub at start-up and every 6 hours. It downloads it in the background, then the footer shows **Restart to update**; if you don't click it, the update installs when you next quit. The portable exe can't replace itself, so it shows **vX available** instead, linking to the release page. The running version is shown in the footer.
 
+When a new version is ready to install (or, for the portable exe, ready to download), a popup says so, with what's new in every release since yours. **Restart now** installs it; the portable popup has **Open release page**. **Later** closes it, and it doesn't open by itself again for that version, though the footer still shows it.
+
+**Check for updates** in the footer checks right away. It says **Up to date** when you have the newest version, or **Couldn't check** when GitHub can't be reached. When it finds one, the popup opens at once, even for a version you chose Later on, and the installed app shows the download's progress there.
+
 The first time the app opens after an update, a popup shows what changed: every version since the one you had, newest first. Close it (Got it, Close, Esc or a click outside) and it doesn't come back for that version. **Update notes** in the footer shows the whole changelog any time. A fresh install skips the popup.
 
-Updates come from the public [releases page](https://github.com/Gnanieh/EDCommander/releases). If the check fails (offline, GitHub down) it does so quietly and nothing changes. To turn the check off, add `"checkForUpdates": false` to `%APPDATA%\ed-commander\settings.json`.
+Updates come from the public [releases page](https://github.com/Gnanieh/EDCommander/releases). If the automatic check fails (offline, GitHub down) it does so quietly and nothing changes. To turn the automatic check off, add `"checkForUpdates": false` to `%APPDATA%\ed-commander\settings.json`; **Check for updates** still works.
+
+A dev build can't update. To try the footer and the popup anyway, set `ED_UPDATE_DEMO` to `installed`, `portable` or `latest` (nothing new) before `npm run dev`: it fakes a check that finds v9.9.9.
 
 ### How it fits together
 
@@ -264,7 +270,8 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- **Check for updates** in the footer: checks GitHub right away and says **Up to date**, or opens the update popup when there's a new version.
+- Update popup: when a new version is ready to install, a popup says so with what's new in each release since yours, and **Restart now** or **Later**. The portable exe's popup links to the release page. Later keeps it from opening again for that version.
 
 ### 0.15.0 (2026-12-12)
 

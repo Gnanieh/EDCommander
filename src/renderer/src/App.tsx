@@ -15,6 +15,7 @@ import StarMap from './views/StarMap'
 import Route from './views/Route'
 import WaypointsView from './views/Waypoints'
 import { UpdateNotes } from './components/UpdateNotes'
+import { UpdateCheckButton, UpdatePopup, useUpdatePrompt } from './components/UpdatePrompt'
 import { keyLabel, useNow, useOverlayState, useRoute, useSnapshot, useUpdateState, useWaypoints } from './hooks'
 
 const TABS: [string, string][] = [
@@ -49,6 +50,7 @@ export default function App() {
   const now = useNow()
   const ov = useOverlayState()
   const up = useUpdateState()
+  const prompt = useUpdatePrompt(up)
   const route = useRoute()
   const waypoints = useWaypoints()
   const [notes, setNotes] = useState<NotesState>()
@@ -152,7 +154,9 @@ export default function App() {
                 Restart to update to v{up.version}
               </button>
             ) : up?.status === 'downloading' ? (
-              <span className="dim sm upd">Downloading v{up.version}… {up.percent ?? 0}%</span>
+              <button className="btn sm upd" aria-haspopup="dialog" onClick={() => void prompt.check()} title="Shows the update and what's new">
+                Downloading v{up.version}… {up.percent ?? 0}%
+              </button>
             ) : up?.status === 'available' && up.manualUrl ? (
               <a className="btn sm primary" href={up.manualUrl} target="_blank" rel="noreferrer" title="Opens the release page in your browser">
                 v{up.version} available
@@ -169,12 +173,14 @@ export default function App() {
               </>
             ) : null}
             <button className="btn sm" aria-haspopup="dialog" onClick={() => setNotesOpen('all')}>Update notes</button>
+            <UpdateCheckButton up={up} checking={prompt.checking} result={prompt.result} onCheck={() => void prompt.check()} />
             <button className="btn sm" onClick={() => void window.ed.openFolder()}>Open folder</button>
             <button className="btn sm" onClick={() => void window.ed.chooseFolder()}>Change folder</button>
           </span>
         </div>
       </footer>
       {notesOpen && notes ? <UpdateNotes mode={notesOpen} current={notes.current} updatedFrom={notes.updatedFrom} onClose={closeNotes} /> : null}
+      {prompt.open && up?.version ? <UpdatePopup up={{ ...up, version: up.version }} onClose={prompt.close} /> : null}
     </>
   )
 }

@@ -17,6 +17,8 @@ declare global {
         get(): Promise<UpdateState>
         on(cb: (s: UpdateState) => void): () => void
         install(): Promise<void>
+        check(): Promise<UpdateState>
+        skip(version: string): Promise<void>
       }
       quests: {
         get(): Promise<Quest[]>

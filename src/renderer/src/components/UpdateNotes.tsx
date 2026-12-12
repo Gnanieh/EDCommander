@@ -20,7 +20,7 @@ function inline(text: string): ReactNode {
 const day = (d?: string) =>
   d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : undefined
 
-function ReleaseNotes({ r, current }: { r: Release; current: string }) {
+export function ReleaseNotes({ r, current }: { r: Release; current: string }) {
   const label = r.version === 'Unreleased' ? 'Not released yet' : `v${r.version}`
   return (
     <section className="rn">
