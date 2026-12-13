@@ -17,7 +17,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
 | **Colonisation** | Each construction site you supply: progress, the goods still needed, your cargo against them and the trips left (see below) |
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
-| **Route** | A route you imported from Spansh, with the next target and rows that tick themselves off from your journals (see below) |
+| **Route** | A route you imported from Spansh or EDGalaxy, with the next target and rows that tick themselves off from your journals (see below) |
 | **Waypoints** | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
@@ -51,7 +51,7 @@ The reply ends in a JSON block the app reads into a checklist. A step can list s
 
 Your quests are listed in a table, 6 to a page, under **Active**, **Completed** and **All** tabs, with a progress bar and the next step for each. You can filter by template and sort by newest, most progress or least progress. Click a quest to open its checklist in a popup; close it with Close, Esc or a click outside it.
 
-## Spansh routes
+## Spansh and EDGalaxy routes
 
 Plot any route on [Spansh](https://spansh.co.uk) (exobiology, neutron, road to riches, fleet carrier and the rest), choose **Download as CSV**, then use **Import Spansh CSV** on the **Route** tab. The tab shows the next target with a **Copy system** button for the galaxy map search, the targets and systems left, the value left when the route has a value column, and every column of the CSV in a table, 25 to a page. The overlay shows the next target too.
 
@@ -63,7 +63,9 @@ Rows tick themselves off from your journals. The CSV's columns decide how:
 | Body Name | that body is scanned | Road to riches |
 | neither | you arrive in that system after the import | Neutron, fleet carrier |
 
-Scans count even if you made them before the import: the import reads all your journals again, which takes as long as the app's first start. Species are matched by their English names. You can tick or untick a row by hand, and then the journal leaves it alone. A new import replaces the route. The app makes no call to Spansh: it only reads the file you pick. The route is saved in `route.json` next to the app's settings.
+From [EDGalaxy.net](https://edgalaxy.net), select a results table (System, Dist., Jumps, Bodies), copy it, then use **Paste EDGalaxy table** on the **Route** tab. Each body listed becomes a row, named after its system (`Body  B 3` in `Synuefe VT-F b44-2` is `Synuefe VT-F b44-2 B 3`), with its distance to arrival, the leg's distance and jumps, and it ticks when that body is scanned. A table with no bodies becomes a system route. **Import Spansh CSV** also opens an EDGalaxy page you saved as `.html`.
+
+Scans count even if you made them before the import: the import reads all your journals again, which takes as long as the app's first start. Species are matched by their English names. You can tick or untick a row by hand, and then the journal leaves it alone. A new import replaces the route. The app makes no call to Spansh or EDGalaxy: it only reads the file you pick or the table you copied. The route is saved in `route.json` next to the app's settings.
 
 ## Surface waypoints and compass
 
@@ -159,7 +161,7 @@ The first start reads every journal, which takes a while with years of them. The
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
+- **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh or EDGalaxy route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
 - **Update check:** at start-up, every 6 hours and when you click **Check for updates**, the app asks GitHub for the latest release and its notes. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
@@ -270,6 +272,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+- Route tab: **Paste EDGalaxy table** imports a results table copied from EDGalaxy.net (or a saved page): one row per listed body, ticked when you scan it.
 - **Check for updates** in the footer: checks GitHub right away and says **Up to date**, or opens the update popup when there's a new version.
 - Update popup: when a new version is ready to install, a popup says so with what's new in each release since yours, and **Restart now** or **Later**. The portable exe's popup links to the release page. Later keeps it from opening again for that version.
 

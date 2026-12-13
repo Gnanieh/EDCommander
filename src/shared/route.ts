@@ -183,3 +183,62 @@ export function sanitizeRoute(v: unknown): Route | undefined {
   if (!rows.length) return undefined
   return { name: text(r.name, MAX.name) ?? 'Spansh route', importedAt, kind, columns, rows }
 }
+
+// EDGalaxy.net results tables (System, Dist., Jumps, Bodies), pasted as the page's HTML or as
+// the tab-separated text a browser copies from a selected table. Each listed body is a row.
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+const decode = (s: string): string =>
+  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
+    if (e[0] !== '#') return ENTITIES[e.toLowerCase()] ?? m
+    const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))
+    return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m
+  })
+
+/** Table HTML → one line per row, cells split by tabs, so both kinds of paste read the same. */
+function htmlToTsv(html: string): string {
+  return decode(
+    html
+      .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
+      .replace(/\s+/g, ' ')
+      .replace(/<\/t[dh]\s*>/gi, '\t')
+      .replace(/<\/tr\s*>/gi, '\n')
+      .replace(/<[^>]*>/g, '')
+  )
+}
+
+// Icon fonts leave private-use characters in copied text.
+const clean = (s: string): string => s.replace(/[\uE000-\uF8FF\u200B]/g, '').replace(/\s+/g, ' ').trim()
+const LY = /^(\d[\d,]*(?:\.\d+)?)\s*ly$/i
+const BODY = /Body\s+(.+?)\s*\(\s*(\d[\d,]*(?:\.\d+)?)\s*ls\s*\)/gi
+const plain = (n: string) => n.replace(/,/g, '')
+
+export function parseEdGalaxy(text: string, now: string): { route: Route } | { error: string } {
+  if (text.length > MAX.bytes) return { error: 'The table is too large for a route.' }
+  const tsv = /<t[dr][\s>]/i.test(text) ? htmlToTsv(text) : text
+  const legs: { system: string; dist: string; jumps: string; bodies: { name: string; ls: string }[] }[] = []
+  for (const line of tsv.split(/\r?\n/)) {
+    const cells = line.split('\t').map(clean)
+    // The distance cell ("23 Ly") anchors the row: the system is before it, jumps right after.
+    const d = cells.findIndex((c) => LY.test(c))
+    if (d < 1) continue
+    const system = [...cells.slice(0, d)].reverse().find(Boolean)
+    if (!system) continue
+    const rest = cells.slice(d + 2).join(' ')
+    const bodies = [...rest.matchAll(BODY)].map((m) => ({ name: `${system} ${m[1].trim()}`.slice(0, MAX.cell), ls: plain(m[2]) }))
+    legs.push({ system: system.slice(0, MAX.cell), dist: plain(LY.exec(cells[d])![1]), jumps: /^\d+$/.test(cells[d + 1] ?? '') ? cells[d + 1] : '', bodies })
+  }
+  if (!legs.length) return { error: 'No EDGalaxy table found. Copy the results table (System, Dist., Jumps, Bodies) and try again.' }
+  const withBodies = legs.some((l) => l.bodies.length)
+  const columns = withBodies
+    ? ['System Name', 'Body Name', 'Distance To Arrival', 'Distance (Ly)', 'Jumps']
+    : ['System Name', 'Distance (Ly)', 'Jumps']
+  const rows: RouteRow[] = []
+  for (const l of legs) {
+    // The start system (0 Ly, no bodies) has nothing to scan, so a body route leaves it out.
+    if (!withBodies) rows.push({ system: l.system, cells: [l.system, l.dist, l.jumps] })
+    for (const b of l.bodies) rows.push({ system: l.system, body: b.name, cells: [l.system, b.name, b.ls, l.dist, l.jumps] })
+  }
+  if (!rows.length) return { error: 'The EDGalaxy table has no rows.' }
+  return { route: { name: `EDGalaxy from ${legs[0].system}`.slice(0, MAX.name), importedAt: now, kind: withBodies ? 'body' : 'system', columns, rows: rows.slice(0, MAX.rows) } }
+}

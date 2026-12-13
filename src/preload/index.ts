@@ -48,6 +48,7 @@ const api = {
     get: (): Promise<Route | undefined> => ipcRenderer.invoke('route:get'),
     /** Opens a file picker in the main process; the renderer never sees a path. */
     import: (): Promise<{ route?: Route; error?: string; canceled?: boolean }> => ipcRenderer.invoke('route:import'),
+    paste: (): Promise<{ route?: Route; error?: string }> => ipcRenderer.invoke('route:paste'),
     tick: (index: number, done: boolean): Promise<Route | undefined> => ipcRenderer.invoke('route:tick', index, done),
     on: (cb: (r: Route | undefined) => void): (() => void) => {
       const listener = (_e: IpcRendererEvent, r: Route | undefined) => cb(r)

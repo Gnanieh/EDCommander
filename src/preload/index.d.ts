@@ -28,6 +28,7 @@ declare global {
       route: {
         get(): Promise<Route | undefined>
         import(): Promise<{ route?: Route; error?: string; canceled?: boolean }>
+        paste(): Promise<{ route?: Route; error?: string }>
         tick(index: number, done: boolean): Promise<Route | undefined>
         on(cb: (r: Route | undefined) => void): () => void
       }

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -6,7 +6,7 @@ import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
 import type { OverlayState, Snapshot } from '../shared/types'
 import { latchQuests, sanitizeQuests, type Quest } from '../shared/quests'
-import { parseSpanshCsv, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../shared/route'
+import { parseEdGalaxy, parseSpanshCsv, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../shared/route'
 import { sanitizePins, type Pin } from '../shared/engineering'
 import { sanitizeWaypoints, waypointHere, type Waypoints } from '../shared/waypoints'
 import { notesOnStart, type NotesState } from '../shared/changelog'
@@ -454,27 +454,49 @@ if (!app.requestSingleInstanceLock()) {
     handle('quests:get', () => quests)
     handle('quests:save', (_e, list: unknown) => saveQuests(list))
     handle('route:get', () => route)
+    /** Keeps a parsed import, then replays every journal so scans made before it tick their rows too. */
+    const takeRoute = (parsed: { route: Route } | { error: string }) => {
+      if ('error' in parsed) return parsed
+      route = parsed.route
+      saveRoute()
+      pushRoute()
+      if (service) startService(service.dir, true)
+      return { route }
+    }
     handle('route:import', async () => {
       const res = await dialog.showOpenDialog(win!, {
-        title: 'Import a Spansh route (CSV download)',
-        filters: [{ name: 'Spansh route', extensions: ['csv'] }],
+        title: 'Import a route (Spansh CSV or saved EDGalaxy page)',
+        filters: [{ name: 'Spansh CSV or EDGalaxy page', extensions: ['csv', 'html', 'htm', 'txt'] }],
         properties: ['openFile']
       })
       const file = res.filePaths[0]
       if (res.canceled || !file) return { canceled: true }
+      let parsed: { route: Route } | { error: string }
       try {
-        if (statSync(file).size > 5_000_000) return { error: 'The file is too large for a Spansh route.' }
-        const parsed = parseSpanshCsv(readFileSync(file, 'utf8'), file, new Date().toISOString())
-        if ('error' in parsed) return parsed
-        route = parsed.route
+        if (statSync(file).size > 5_000_000) return { error: 'The file is too large for a route.' }
+        const text = readFileSync(file, 'utf8')
+        const now = new Date().toISOString()
+        parsed = /\.csv$/i.test(file) ? parseSpanshCsv(text, file, now) : parseEdGalaxy(text, now)
       } catch (err) {
         return { error: `Could not read the file: ${(err as Error).message}` }
       }
-      saveRoute()
-      pushRoute()
-      // Replay every journal so scans made before the import tick their rows too.
-      if (service) startService(service.dir, true)
-      return { route }
+      return takeRoute(parsed)
+    })
+    // EDGalaxy results copied from the browser: the selected table's HTML, or its text.
+    handle('route:paste', async () => {
+      let html = ''
+      try {
+        for (const item of await clipboard.read()) {
+          if (item.types.includes('text/html')) html += await ((await item.getType('text/html')) as Blob).text()
+        }
+      } catch {
+        // No HTML on the clipboard: the plain text below still works.
+      }
+      const text = await clipboard.readText()
+      const source = /<t[dr][\s>]/i.test(html) ? html : text
+      if (source.length > 5_000_000) return { error: 'The clipboard holds too much for a route.' }
+      if (!source.trim()) return { error: 'The clipboard is empty. Copy the EDGalaxy results table first.' }
+      return takeRoute(parseEdGalaxy(source, new Date().toISOString()))
     })
     handle('route:tick', (_e, index: unknown, done: unknown) => {
       if (!route || typeof index !== 'number' || !Number.isInteger(index) || !route.rows[index]) return route
