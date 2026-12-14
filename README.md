@@ -123,6 +123,14 @@ Pin the blueprints you plan to roll. Pick a blueprint (grouped by module), a tar
 
 Two figures are estimates. Rolls assume full engineer reputation, where grade N takes N rolls. The trade rates are 6 to 1 for one grade up, 1 to 3 for one grade down, and 6 times the cost across categories of the same type, rounded up to whole trades. Pins are saved in `pins.json` next to the app's settings.
 
+## Tips
+
+**Tips** collects farming methods and general advice from the Frontier forums, the Elite Dangerous wiki, the official update notes and recent guides. It has one tab per topic: credits, materials, on-foot materials, Guardian and Thargoid, exobiology, mining, trading, combat, ranks and reputation, engineers, ARX, and general tips. **Recent changes** lists the 2026 updates that changed older advice, and **Patched & nerfed** lists methods that no longer work as guides describe.
+
+Each tip says how to do it, gives a rough rate where a source has one, links its sources and gives the date of the newest one. A **Current** tag means an official note or a source from the last 6 months backs it. **Check** means the sources are older, disagree, or a recent update may have changed it, so verify it in game. Rates are player claims, not measurements. The search box looks through every tab.
+
+The tips are in `src/shared/data/tips.json`, so they can be edited without touching code. [docs/TIPS-DRAFT.md](docs/TIPS-DRAFT.md) keeps the research behind them.
+
 ## Install and run
 
 You need [Node.js](https://nodejs.org/) 22.12 or newer on Windows.
@@ -162,7 +170,7 @@ ED Commander collects nothing about you. It has no server and no account to send
 - **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
 - **Update check:** at start-up, every 6 hours and when you click **Check for updates**, the app asks GitHub for the latest release and its notes. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
-- **Links:** Inara, Spansh and GitHub links open in your browser, where those sites' own policies apply.
+- **Links:** Inara, Spansh and GitHub links, and the sources linked from Tips, open in your browser, where those sites' own policies apply.
 - **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings, quests, route, pins and waypoints. Delete that folder to remove them.
 
 ## Development
@@ -234,10 +242,10 @@ A dev build can't update. To try the footer and the popup anyway, set `ED_UPDATE
 
 - **`src/main/journal/reducer.ts`** is a pure state machine: `applyEvent(state, event)` folds journal events into one `CommanderState`. It has no Electron or file-system imports, so it's easy to test and reuse.
 - **`src/main/journal/service.ts`** replays every `Journal.*.log` in order at start-up (from the replay cache when the older journals are unchanged), then tails the newest journal and polls the companion JSON files, pushing throttled snapshots to the window. When only your position in `Status.json` changed, it sends just the live status, so a compass can follow you without resending the whole state.
-- **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh and GitHub (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
+- **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh, GitHub and the sites the Tips tab cites (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
-- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left), the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius) and the exobiology sample spacing (`exobio.ts`).
+- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left), the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius), the exobiology sample spacing (`exobio.ts`) and the Tips text (`tips.ts`, reading `data/tips.json`).
 - **Motion** is CSS only (no animation library), in `styles.css`: entrances ease out over 200 ms, bars glide between values, buttons dip to 97% while pressed, table pages stagger in 30 ms a row, and a confirmation pulses once. Only `transform` and `opacity` animate, and Windows' *Show animations* setting (reduced motion) turns movement off.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
@@ -270,6 +278,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+- **Tips** tab: farming methods and general advice, with a tab per topic, a search box, a status tag on each tip (Current or Check), its sources and the date they were last confirmed. **Recent changes** covers the 2026 updates up to Law & Disorder, and **Patched & nerfed** lists methods that no longer work.
 - **Check for updates** in the footer: checks GitHub right away and says **Up to date**, or opens the update popup when there's a new version.
 - Update popup: when a new version is ready to install, a popup says so with what's new in each release since yours, and **Restart now** or **Later**. The portable exe's popup links to the release page. Later keeps it from opening again for that version.
 

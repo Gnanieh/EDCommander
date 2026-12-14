@@ -27,6 +27,8 @@ describe('window and IPC URL checks', () => {
     expect(isExternalAllowed('https://spansh.co.uk/search/Sol')).toBe(true)
     expect(isExternalAllowed('https://github.com/Gnanieh/EDCommander/releases/latest')).toBe(true)
     expect(isExternalAllowed('https://www.inara.cz/')).toBe(true)
+    expect(isExternalAllowed('https://forums.frontier.co.uk/threads/x.1/')).toBe(true) // a Tips source
+    expect(isExternalAllowed('https://evil.forums.frontier.co.uk/')).toBe(false)
     expect(isExternalAllowed('http://inara.cz/')).toBe(false)
     expect(isExternalAllowed('https://inara.cz.evil.com/')).toBe(false)
     expect(isExternalAllowed('https://evil.com/?u=https://inara.cz')).toBe(false)
