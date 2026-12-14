@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { JournalService } from '../src/main/journal/service'
-import { nextRow, parseSpanshCsv, routeName, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../src/shared/route'
+import { nextRow, parseEdGalaxy, parseSpanshCsv, routeName, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../src/shared/route'
 
 const IMPORTED = '2026-12-08T12:00:00Z'
 const ev = (event: string, rest: Record<string, unknown> = {}, timestamp = '2026-12-08T20:00:00Z'): RouteEvent => ({ timestamp, event, ...rest })
@@ -136,5 +136,68 @@ describe('Spansh routes', () => {
     await svc.tick()
     expect(route.rows[1].done).toBe('2026-12-08T11:10:00Z')
     svc.stop()
+  })
+})
+
+// EDGalaxy.net results, first rows as the page writes them (the owner's paste, 2026-12-13).
+const ico = '<i class="fa-solid fa-fw fa-external-link-alt"></i>'
+const tr = (sys: string, dist: string, jumps: string, bodies: string) =>
+  `<tr><td class="col-1"><input type="checkbox" onclick="navigator.clipboard.writeText('${sys}');"></td><td><a href="https://spansh.co.uk/system/1" target="_blank">${ico} ${sys}</a></td><td class="col-1">${dist}</td><td class="col-1">${jumps}</td><td class="col">${bodies}</td></tr>`
+const body = (b: string, ls: string) => `<a href="https://spansh.co.uk/body/1" target="_blank">${ico} Body  ${b}</a> (${ls} ls)`
+const EDG = '<div class="table-responsive"><table class="table mb-3 "><thead class="thead-light"><tr><th></th><th>System</th><th>Dist.</th><th>Jumps</th><th>Bodies</th></tr></thead><tbody>' +
+  tr('Synuefe AA-P c22-7', '0 Ly', '-', '') +
+  tr('Synuefe CI-H d11-35', '23 Ly', '1', body('2', '1562')) +
+  tr('Synuefe WT-F b44-1', '50.3 Ly', '1', body('AB 1', '25')) +
+  tr('Synuefe VT-F b44-2', '47.7 Ly', '1', `${body('A 7', '249')}, ${body('B 3', '2520')}`) +
+  tr('IC 2391 Sector DL-Y c35', '103.2 Ly', '1', body('B 5', '8250')) +
+  '</tbody></table></div>'
+
+function edg(text: string): Route {
+  const res = parseEdGalaxy(text, IMPORTED)
+  if ('error' in res) throw new Error(res.error)
+  return res.route
+}
+
+describe('EDGalaxy tables', () => {
+  it('reads the page HTML as a body route, one row per body', () => {
+    const r = edg(EDG)
+    expect(r.kind).toBe('body')
+    expect(r.name).toBe('EDGalaxy from Synuefe AA-P c22-7')
+    expect(r.columns).toEqual(['System Name', 'Body Name', 'Distance To Arrival', 'Distance (Ly)', 'Jumps'])
+    expect(r.rows.map((x) => x.body)).toEqual([
+      'Synuefe CI-H d11-35 2', 'Synuefe WT-F b44-1 AB 1', 'Synuefe VT-F b44-2 A 7', 'Synuefe VT-F b44-2 B 3', 'IC 2391 Sector DL-Y c35 B 5'
+    ])
+    expect(r.rows[3].cells).toEqual(['Synuefe VT-F b44-2', 'Synuefe VT-F b44-2 B 3', '2520', '47.7', '1'])
+  })
+
+  it('reads the text a browser copies from the selected table', () => {
+    const text = [
+      '\tSystem\tDist.\tJumps\tBodies',
+      '\t\uF35D Synuefe AA-P c22-7\t0 Ly\t-\t',
+      '\t\uF35D Synuefe CI-H d11-35\t23 Ly\t1\t\uF35D Body  2 (1562 ls)',
+      '\t Synuefe VT-F b44-2\t47.7 Ly\t1\t Body  A 7 (249 ls),  Body  B 3 (2,520 ls)'
+    ].join('\r\n')
+    const r = edg(text)
+    expect(r.rows.map((x) => [x.system, x.body, x.cells[2]])).toEqual([
+      ['Synuefe CI-H d11-35', 'Synuefe CI-H d11-35 2', '1562'],
+      ['Synuefe VT-F b44-2', 'Synuefe VT-F b44-2 A 7', '249'],
+      ['Synuefe VT-F b44-2', 'Synuefe VT-F b44-2 B 3', '2520']
+    ])
+  })
+
+  it('makes a system route when no row lists bodies', () => {
+    const r = edg('<table><tr><td></td><td>Sol</td><td>0 Ly</td><td>-</td></tr><tr><td></td><td>Achenar</td><td>12.5 Ly</td><td>1</td></tr></table>')
+    expect(r.kind).toBe('system')
+    expect(r.rows.map((x) => x.cells)).toEqual([['Sol', '0', ''], ['Achenar', '12.5', '1']])
+  })
+
+  it('ticks a body when the journal scans it', () => {
+    const r = replay(edg(EDG), [ev('Scan', { BodyName: 'Synuefe VT-F b44-2 B 3' })])
+    expect(r.rows.filter((x) => x.done).map((x) => x.body)).toEqual(['Synuefe VT-F b44-2 B 3'])
+  })
+
+  it('rejects text with no table', () => {
+    expect(parseEdGalaxy('hello', IMPORTED)).toHaveProperty('error')
+    expect(parseEdGalaxy('', IMPORTED)).toHaveProperty('error')
   })
 })

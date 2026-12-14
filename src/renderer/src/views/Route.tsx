@@ -15,6 +15,7 @@ function cell(column: string, v: string): string {
   const n = Number(v)
   if (/value/i.test(column)) return credits(n)
   if (/distance to arrival/i.test(column)) return `${num(n)} ls`
+  if (/\(ly\)/i.test(column)) return `${num(n, Number.isInteger(n) ? 0 : 1)} Ly`
   return num(n, Number.isInteger(n) || Math.abs(n) >= 100 ? 0 : 2)
 }
 
@@ -28,24 +29,29 @@ export default function Route({ route }: { route?: SpanshRoute }) {
   const [copied, setCopied] = useState<string>()
   const [page, setPage] = useState<number>()
 
-  const doImport = async () => {
+  const doImport = async (how: 'import' | 'paste') => {
     setError(undefined)
-    const res = await window.ed.route.import()
+    const res = await window.ed.route[how]()
     if (res.error) setError(res.error)
     else if (res.route) setPage(undefined)
   }
   const importBtn = (primary: boolean) => (
-    <button className={`btn sm${primary ? ' primary' : ''}`} onClick={() => void doImport()} title="Pick the CSV you downloaded from a Spansh route. It replaces the current route.">
-      Import Spansh CSV
-    </button>
+    <span className="rt-imp">
+      <button className={`btn sm${primary ? ' primary' : ''}`} onClick={() => void doImport('import')} title="Pick the CSV you downloaded from a Spansh route, or an EDGalaxy results page you saved. It replaces the current route.">
+        Import Spansh CSV
+      </button>
+      <button className="btn sm" onClick={() => void doImport('paste')} title="Select the results table on EDGalaxy.net, copy it, then click here. It replaces the current route.">
+        Paste EDGalaxy table
+      </button>
+    </span>
   )
   const err = error ? <p className="bad sm" role="alert">{error}</p> : null
 
   if (!route) {
     return (
       <>
-        <h2 className="title">No Spansh route imported</h2>
-        <Empty>Plot a route on Spansh (exobiology, neutron, road to riches, fleet carrier or any other), choose Download as CSV, then import the file here. Rows tick themselves off from your journals.</Empty>
+        <h2 className="title">No route imported</h2>
+        <Empty>Plot a route on Spansh (exobiology, neutron, road to riches, fleet carrier or any other), choose Download as CSV, then import the file here. Or select a results table on EDGalaxy.net, copy it and paste it here. Rows tick themselves off from your journals.</Empty>
         {importBtn(true)}
         {err}
       </>

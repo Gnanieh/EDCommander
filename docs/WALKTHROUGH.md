@@ -12,7 +12,7 @@
 2. **Missions**: active missions sorted by time left. Missions for your current system are marked. If you're in a wing, it lists your wingmates. Sub-tab **Personal quests** is covered in section 3.
 3. **Stations**: every station you have docked at. The current or last one is shown first, then a filterable table with 15 per page. There are links to Inara and Spansh.
 4. **Map**: a map of the systems you have visited. Drag to pan and scroll to zoom. You can search, filter by scanned, mapped or landed, and click a system to list its bodies.
-5. **Route**: import a Spansh CSV. Rows tick themselves off when you analyse the species, scan the body or arrive in the system. **Copy system** copies the next target.
+5. **Route**: import a Spansh CSV, or paste a results table copied from EDGalaxy.net. Rows tick themselves off when you analyse the species, scan the body or arrive in the system. **Copy system** copies the next target.
 6. **Waypoints** (new in 0.13): saved spots on planet surfaces. Paste coordinates from a guide, click **Use my position**, or press `Ctrl+Shift+W` to mark where you are. A compass gives the distance and bearing in the ship, the SRV and on foot.
 7. **Ranks**: pilot and navy ranks with progress, superpower reputation and Powerplay.
 8. **Fleet**: every ship you own, with a search for modules across ships. Click a ship to see its full loadout and the engineering on each module.
