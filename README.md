@@ -9,16 +9,16 @@ It works offline. It needs no account or key, and everything it shows comes from
 | View | What's in it |
 | --- | --- |
 | **Live HUD** | Current ship, system and station facts, fuel, cargo, legal state, jump range, plotted route, this session's totals, what you're carrying unbanked, and an event log |
-| **Ranks** | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
-| **Fleet** | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
+| **Ranks** (under Career) | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
+| **Fleet** (under Engineers) | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
 | **Unbanked** (on the HUD) | Bounty vouchers and combat bonds by faction, unsold exploration data (systems, bodies, first discoveries) and analysed organic samples, against your current rebuy. All of it is lost if the ship is destroyed. Exploration value is estimated from your own average payout per system, because the journal gives no value per body. Organic samples are priced from what Vista Genomics last paid you for that species |
 | **Exobiology** (on the HUD) | In a system with biological signals, each body with how many species are left and its genera, green once analysed. While you sample, the count of 3 and how far you are from your earlier samples against the genus's minimum distance (see below) |
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. In a wing, it names your wingmates and notes that missions they share with you can't be listed: the game only writes those to the journal of the wingmate who took them. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
 | **Stations** | Every station you've docked at, newest first: the current or last one with its services, faction, economy and largest pad, then a filterable table, 15 to a page, with dock counts and dates. Each station and system links to Inara and Spansh for market, outfitting and shipyard lookups |
-| **Colonisation** | Each construction site you supply: progress, the goods still needed, your cargo against them and the trips left (see below) |
+| **Colonisation** (under Stations) | Each construction site you supply: progress, the goods still needed, your cargo against them and the trips left (see below) |
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
-| **Route** | A route you imported from Spansh or EDGalaxy, with the next target and rows that tick themselves off from your journals (see below) |
-| **Waypoints** | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
+| **Route** (under Map) | A route you imported from Spansh or EDGalaxy, with the next target and rows that tick themselves off from your journals (see below) |
+| **Waypoints** (under Map) | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
 | **Engineers** | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
 | **Career** | Earnings by activity, logbook totals and your most visited systems. **Sessions** keeps every play session with what it earned and what you did (see below) |
@@ -53,7 +53,7 @@ Your quests are listed in a table, 6 to a page, under **Active**, **Completed** 
 
 ## Spansh and EDGalaxy routes
 
-Plot any route on [Spansh](https://spansh.co.uk) (exobiology, neutron, road to riches, fleet carrier and the rest), choose **Download as CSV**, then use **Import Spansh CSV** on the **Route** tab. The tab shows the next target with a **Copy system** button for the galaxy map search, the targets and systems left, the value left when the route has a value column, and every column of the CSV in a table, 25 to a page. The overlay shows the next target too.
+Plot any route on [Spansh](https://spansh.co.uk) (exobiology, neutron, road to riches, fleet carrier and the rest), choose **Download as CSV**, then use **Import Spansh CSV** on **Map → Route**. The tab shows the next target with a **Copy system** button for the galaxy map search, the targets and systems left, the value left when the route has a value column, and every column of the CSV in a table, 25 to a page. The overlay shows the next target too.
 
 Rows tick themselves off from your journals. The CSV's columns decide how:
 
@@ -63,13 +63,13 @@ Rows tick themselves off from your journals. The CSV's columns decide how:
 | Body Name | that body is scanned | Road to riches |
 | neither | you arrive in that system after the import | Neutron, fleet carrier |
 
-From [EDGalaxy.net](https://edgalaxy.net), select a results table (System, Dist., Jumps, Bodies), copy it, then use **Paste EDGalaxy table** on the **Route** tab. Each body listed becomes a row, named after its system (`Body  B 3` in `Synuefe VT-F b44-2` is `Synuefe VT-F b44-2 B 3`), with its distance to arrival, the leg's distance and jumps, and it ticks when that body is scanned. A table with no bodies becomes a system route. **Import Spansh CSV** also opens an EDGalaxy page you saved as `.html`.
+From [EDGalaxy.net](https://edgalaxy.net), select a results table (System, Dist., Jumps, Bodies), copy it, then use **Paste EDGalaxy table** on **Map → Route**. Each body listed becomes a row, named after its system (`Body  B 3` in `Synuefe VT-F b44-2` is `Synuefe VT-F b44-2 B 3`), with its distance to arrival, the leg's distance and jumps, and it ticks when that body is scanned. A table with no bodies becomes a system route. **Import Spansh CSV** also opens an EDGalaxy page you saved as `.html`.
 
 Scans count even if you made them before the import: the import reads all your journals again, which takes as long as the app's first start. Species are matched by their English names. You can tick or untick a row by hand, and then the journal leaves it alone. A new import replaces the route. The app makes no call to Spansh or EDGalaxy: it only reads the file you pick or the table you copied. The route is saved in `route.json` next to the app's settings.
 
 ## Surface waypoints and compass
 
-The **Waypoints** tab keeps spots on planets: your ship, a settlement, a crashed ship from a guide, a colony you want to come back to. Follow one and a compass points to it, with the distance and the compass bearing, on the tab and on the overlay.
+The **Waypoints** tab (under **Map**) keeps spots on planets: your ship, a settlement, a crashed ship from a guide, a colony you want to come back to. Follow one and a compass points to it, with the distance and the compass bearing, on the tab and on the overlay.
 
 - **Add one** with a name, the body and its coordinates. Paste them the way guides write them (`-12.3456, 45.6789`, `Lat: 12.5 Lon: -170.25`, `12.5 S, 33.1 W`); the form shows how it read them. The body defaults to the one you're near, and **Use my position** fills in where you are.
 - **Mark here** (or `Ctrl+Shift+W` in game) adds a waypoint where you stand and follows it, so you can walk or drive off and find your way back.
@@ -95,7 +95,7 @@ Positions are only known for samples taken while the app runs: the journal doesn
 
 ## Colonisation tracker
 
-The **Colonisation** tab follows each construction site you supply. Dock at a site and it shows up.
+The **Colonisation** tab (under **Stations**) follows each construction site you supply. Dock at a site and it shows up.
 
 - **Progress:** how far the build is, the tonnes still needed out of the total, and when the app last read the site.
 - **Goods:** each commodity the site asks for, with how much is needed, delivered and left, how much you carry, and how much you delivered yourself. The goods with the most left come first. Goods with nothing left are marked done.
@@ -280,7 +280,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- Fewer tabs along the top: **Ranks** is now under **Career**, **Route** and **Waypoints** under **Map**, **Fleet** under **Engineers**, and **Colonisation** under **Stations**, each as a tab of its own there. Old links still open the right page.
 
 ### 0.16.0 (2026-12-14)
 

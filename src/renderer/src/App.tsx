@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { NotesState } from '@shared/changelog'
 import { shipName } from '@shared/names'
-import { ago, credits, signed } from './format'
+import { ago, credits, num, signed } from './format'
 import Hud from './views/Hud'
-import Ranks from './views/Ranks'
 import Fleet, { ShipDetail } from './views/Fleet'
 import Engineers from './views/Engineers'
 import Inventory from './views/Inventory'
@@ -15,6 +14,7 @@ import StarMap from './views/StarMap'
 import Route from './views/Route'
 import WaypointsView from './views/Waypoints'
 import Tips from './views/Tips'
+import { SubNav } from './components/ui'
 import { UpdateNotes } from './components/UpdateNotes'
 import { UpdateCheckButton, UpdatePopup, useUpdatePrompt } from './components/UpdatePrompt'
 import { keyLabel, useNow, useOverlayState, useRoute, useSnapshot, useUpdateState, useWaypoints } from './hooks'
@@ -23,20 +23,27 @@ const TABS: [string, string][] = [
   ['hud', 'Live HUD'],
   ['missions', 'Missions'],
   ['stations', 'Stations'],
-  ['colony', 'Colonisation'],
   ['map', 'Map'],
-  ['route', 'Route'],
-  ['waypoints', 'Waypoints'],
-  ['ranks', 'Ranks'],
-  ['fleet', 'Fleet'],
   ['engineers', 'Engineers'],
   ['inventory', 'Inventory'],
   ['career', 'Career'],
   ['tips', 'Tips']
 ]
 
+// Sections that became sub-tabs, so old links still land in the right place.
+const MOVED: Record<string, string> = {
+  colony: 'stations-colony',
+  route: 'map-route',
+  waypoints: 'map-waypoints',
+  ranks: 'career-ranks',
+  fleet: 'engineers-fleet'
+}
+
 function useHash(): string {
-  const read = () => decodeURIComponent(location.hash.slice(1)) || 'hud'
+  const read = () => {
+    const h = decodeURIComponent(location.hash.slice(1)) || 'hud'
+    return MOVED[h] ?? h
+  }
   const [h, setH] = useState(read)
   useEffect(() => {
     const on = () => setH(read())
@@ -95,24 +102,39 @@ export default function App() {
   }
 
   const cur = s.currentShipId != null ? s.ships[String(s.currentShipId)] : undefined
-  const tab = hash.startsWith('ship-') ? 'fleet' : hash.split('-')[0]
+  const tab = hash.startsWith('ship-') ? 'engineers' : hash.split('-')[0]
+  const sub = hash.startsWith('ship-') ? 'fleet' : hash.split('-')[1]
   const live = s.gameRunning && s.lastEventAt != null && now - Date.parse(s.lastEventAt) < 3 * 3600_000
   const delta = s.commander.credits != null && s.session.startCredits != null ? s.commander.credits - s.session.startCredits : 0
 
   let view
-  if (hash.startsWith('ship-')) view = <ShipDetail s={s} id={hash.slice(5)} />
-  else if (tab === 'missions') view = <Missions s={s} now={now} sub={hash.split('-')[1] ?? 'active'} />
-  else if (tab === 'stations') view = <Stations s={s} now={now} />
-  else if (tab === 'colony') view = <Colony s={s} now={now} />
-  else if (tab === 'map') view = <StarMap s={s} />
-  else if (tab === 'route') view = <Route route={route} />
-  else if (tab === 'waypoints') view = <WaypointsView s={s} waypoints={waypoints} markKey={ov?.keys.mark} />
-  else if (tab === 'ranks') view = <Ranks s={s} />
-  else if (tab === 'fleet') view = <Fleet s={s} />
-  else if (tab === 'engineers') view = <Engineers s={s} />
-  else if (tab === 'inventory') view = <Inventory s={s} sub={hash.split('-')[1] ?? 'materials'} />
-  else if (tab === 'career') view = <Career s={s} sub={hash.split('-')[1] ?? 'overview'} />
-  else if (tab === 'tips') view = <Tips sub={hash.split('-')[1] ?? 'recent'} />
+  if (tab === 'missions') view = <Missions s={s} now={now} sub={sub ?? 'active'} />
+  else if (tab === 'stations') {
+    view = (
+      <>
+        <SubNav base="stations" cur={sub ?? 'stations'} subs={[['stations', 'Stations'], ['colony', 'Colonisation']]} />
+        {sub === 'colony' ? <Colony s={s} now={now} /> : <Stations s={s} now={now} />}
+      </>
+    )
+  } else if (tab === 'map') {
+    view = (
+      <>
+        <SubNav base="map" cur={sub ?? 'map'} subs={[['map', 'Map'], ['route', 'Route'], ['waypoints', 'Waypoints']]} />
+        {sub === 'route' ? <Route route={route} />
+          : sub === 'waypoints' ? <WaypointsView s={s} waypoints={waypoints} markKey={ov?.keys.mark} />
+          : <StarMap s={s} />}
+      </>
+    )
+  } else if (tab === 'engineers') {
+    view = (
+      <>
+        <SubNav base="engineers" cur={sub ?? 'engineers'} subs={[['engineers', 'Engineers'], ['fleet', 'Fleet', num(Object.keys(s.ships).length)]]} />
+        {hash.startsWith('ship-') ? <ShipDetail s={s} id={hash.slice(5)} /> : sub === 'fleet' ? <Fleet s={s} /> : <Engineers s={s} />}
+      </>
+    )
+  } else if (tab === 'inventory') view = <Inventory s={s} sub={sub ?? 'materials'} />
+  else if (tab === 'career') view = <Career s={s} sub={sub ?? 'overview'} />
+  else if (tab === 'tips') view = <Tips sub={sub ?? 'recent'} />
   else view = <Hud s={s} now={now} />
 
   return (

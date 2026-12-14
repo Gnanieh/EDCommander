@@ -73,3 +73,16 @@ export function ExtLinks({ name, kind, className = '' }: { name?: string; kind: 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="empty">{children}</p>
 }
+
+/** Sub-tabs under a section. The first entry is the section's own page, at #base; the others are at #base-id. */
+export function SubNav({ base, subs, cur }: { base: string; subs: [id: string, label: string, count?: ReactNode][]; cur: string }) {
+  return (
+    <div className="subnav" role="tablist">
+      {subs.map(([id, label, n], i) => (
+        <a key={id} role="tab" aria-selected={cur === id} href={i === 0 ? `#${base}` : `#${base}-${id}`} className={cur === id ? 'on' : ''}>
+          {label}{n != null ? <span className="cnt">{n}</span> : null}
+        </a>
+      ))}
+    </div>
+  )
+}

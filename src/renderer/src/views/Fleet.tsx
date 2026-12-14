@@ -112,7 +112,7 @@ function ModuleRow({ m }: { m: ShipModule }) {
 export function ShipDetail({ s, id }: { s: CommanderState; id: string }) {
   const ships = Object.values(s.ships)
   const i = ships.findIndex((x) => String(x.id) === id)
-  if (i < 0) return <Empty>That ship isn't in your fleet any more. <a href="#fleet">Back to fleet</a></Empty>
+  if (i < 0) return <Empty>That ship isn't in your fleet any more. <a href="#engineers-fleet">Back to fleet</a></Empty>
   const sh = ships[i]
   const prev = ships[(i + ships.length - 1) % ships.length]
   const next = ships[(i + 1) % ships.length]
@@ -120,7 +120,7 @@ export function ShipDetail({ s, id }: { s: CommanderState; id: string }) {
 
   return (
     <>
-      <p className="crumb"><a href="#fleet">Fleet</a> / {shipLabel(sh)}</p>
+      <p className="crumb"><a href="#engineers-fleet">Fleet</a> / {shipLabel(sh)}</p>
       <div className="sh">
         <div>
           <h2 className="title nomb">{shipLabel(sh)}</h2>

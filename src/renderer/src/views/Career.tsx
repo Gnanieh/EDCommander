@@ -1,6 +1,7 @@
 import type { CommanderState } from '@shared/types'
-import { Empty, Fig, Panel } from '../components/ui'
+import { Empty, Fig, Panel, SubNav } from '../components/ui'
 import { credits, duration, num } from '../format'
+import Ranks from './Ranks'
 import Sessions from './Sessions'
 
 type Stats = Record<string, Record<string, number | string>>
@@ -10,17 +11,10 @@ const g = (st: Stats | undefined, sec: string, key: string): number => {
 }
 
 export default function Career({ s, sub }: { s: CommanderState; sub: string }) {
-  const subs: [string, string, number?][] = [['overview', 'Overview'], ['sessions', 'Sessions', s.sessions.length]]
   return (
     <>
-      <div className="subnav" role="tablist">
-        {subs.map(([id, label, n]) => (
-          <a key={id} role="tab" aria-selected={sub === id} href={id === 'overview' ? '#career' : `#career-${id}`} className={sub === id ? 'on' : ''}>
-            {label}{n != null ? <span className="cnt">{num(n)}</span> : null}
-          </a>
-        ))}
-      </div>
-      {sub === 'sessions' ? <Sessions s={s} /> : <Overview s={s} />}
+      <SubNav base="career" cur={sub} subs={[['overview', 'Overview'], ['ranks', 'Ranks'], ['sessions', 'Sessions', num(s.sessions.length)]]} />
+      {sub === 'sessions' ? <Sessions s={s} /> : sub === 'ranks' ? <Ranks s={s} /> : <Overview s={s} />}
     </>
   )
 }
