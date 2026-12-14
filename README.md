@@ -280,6 +280,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.17.0 (2026-12-14)
+
 - Fewer tabs along the top: **Ranks** is now under **Career**, **Route** and **Waypoints** under **Map**, **Fleet** under **Engineers**, and **Colonisation** under **Stations**, each as a tab of its own there. Old links still open the right page.
 
 ### 0.16.0 (2026-12-14)
