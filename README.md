@@ -280,6 +280,10 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.16.0 (2026-12-14)
+
 - **Tips** tab: farming methods and general advice, with a tab per topic, a search box, a status tag on each tip (Current or Check), its sources and the date they were last confirmed. **Recent changes** covers the 2026 updates up to Law & Disorder, and **Patched & nerfed** lists methods that no longer work.
 - Route tab: **Paste EDGalaxy table** imports a results table copied from EDGalaxy.net (or a saved page): one row per listed body, ticked when you scan it.
 - **Check for updates** in the footer: checks GitHub right away and says **Up to date**, or opens the update popup when there's a new version.
