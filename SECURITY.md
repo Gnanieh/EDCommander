@@ -12,7 +12,7 @@ ED Commander is a Windows desktop app with no server, accounts, database, paymen
 
 - reads your Elite Dangerous journal folder (read-only) and writes two files of its own in `%APPDATA%\ed-commander`: `settings.json` and `quests.json`
 - makes one kind of web request: the update check against this repository's GitHub Releases
-- opens Inara, Spansh and GitHub links in your browser when you click them
+- opens Inara, Spansh and GitHub links, and the sources the Tips tab cites, in your browser when you click them
 
 ## How it's hardened
 
@@ -21,7 +21,7 @@ ED Commander is a Windows desktop app with no server, accounts, database, paymen
 | Renderer isolation | `contextIsolation`, `sandbox` on, `nodeIntegration` off. The page reaches the main process only through the small `window.ed` bridge | `src/main/index.ts`, `src/preload/index.ts` |
 | Navigation | Both windows stay on the app's own page: `will-navigate` and `will-redirect` to anything else are refused, and pop-ups are denied | `lockNavigation` in `src/main/index.ts` |
 | IPC | Every handler checks the calling frame is the app's own page before answering, so a foreign page could never use the bridge even if one loaded | `handle` in `src/main/index.ts`, `src/main/security.ts` |
-| Links | Only `https` links to inara.cz, spansh.co.uk and github.com go to the browser. No other scheme (`file:`, `ms-settings:`, `javascript:`), host, port or credentials | `isExternalAllowed`, `test/security.test.ts` |
+| Links | Only `https` links to inara.cz, spansh.co.uk, github.com and the Tips sources listed in `EXTERNAL_HOSTS` go to the browser. No other scheme (`file:`, `ms-settings:`, `javascript:`), host, port or credentials | `isExternalAllowed`, `test/security.test.ts` |
 | Permissions | Camera, microphone, location, notifications and the rest are refused. Only clipboard write (Copy prompt) is allowed | `setPermissionRequestHandler` |
 | Content Security Policy | Scripts and connections from the app only, no plugins (`object-src 'none'`), no `<base>`, no form posts | `src/renderer/index.html` |
 | Journal text | Journal values and imported AI replies are untrusted strings: rendered as text by React, never as HTML (no `dangerouslySetInnerHTML`). Imported quests are re-checked and capped on every load and save | `sanitizeQuests` in `src/shared/quests.ts` |

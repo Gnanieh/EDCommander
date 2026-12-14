@@ -1,0 +1,1395 @@
+{
+  "researched": "2026-12-13",
+  "tips": [
+    {
+      "id": "recent-4-5-0-0-law-and-disorder-9-dec-2026",
+      "category": "recent",
+      "title": "4.5.0.0 Law & Disorder (9 Dec 2026)",
+      "body": [
+        {
+          "p": "The biggest change. In order of impact:"
+        },
+        {
+          "ul": [
+            "The Kill Warrant Scanner is removed, and owners were refunded in credits.",
+            "You get every bounty voucher when the ship is destroyed, scanned or not.",
+            "Bounties can be handed in at any Administrative Contact or Syndicate Administrator, including on fleet carriers. There is no longer a bonus for handing in at the issuing system.",
+            "Interstellar Factors and Anonymous Access are removed.",
+            "Inhabited Anarchy systems are now **Criminal** systems with their own enforcers.",
+            "Crimes start as \"Unconfirmed Bounties\", and notoriety now sits on the ship, not the pilot.",
+            "Massacre and assassination missions were \"adjusted ... to suppress crimes\"."
+          ]
+        }
+      ],
+      "status": "current",
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)"
+    },
+    {
+      "id": "recent-4-4-1-0-2-sep-2026",
+      "category": "recent",
+      "title": "4.4.1.0 (2 Sep 2026)",
+      "body": [
+        {
+          "p": "Added surface mining with the Rhino vehicle and mining rigs. The Detailed Surface Scanner now finds Planetary Mining Locations."
+        }
+      ],
+      "status": "current",
+      "source": "[4.4.1.0 notes](https://www.elitedangerous.com/news/updates/4-4-1-0)"
+    },
+    {
+      "id": "recent-4-4-0-0-operations-30-jun-2026",
+      "category": "recent",
+      "title": "4.4.0.0 Operations (30 Jun 2026)",
+      "body": [
+        {
+          "p": "Added co-op missions for 2–4 players that pay credits, materials and Merc Coins, plus Merits in Powerplay mode."
+        }
+      ],
+      "status": "current",
+      "source": "[4.4.0.0 notes](https://www.elitedangerous.com/news/updates/4-4-0-0)"
+    },
+    {
+      "id": "recent-4-3-3-0-28-apr-2026",
+      "category": "recent",
+      "title": "4.3.3.0 (28 Apr 2026)",
+      "body": [
+        {
+          "p": "Added the Lynx Highliner (up to 225 passengers), bulk passenger evacuation missions, passenger missions for medium pads, and more passenger missions in colonised systems."
+        }
+      ],
+      "status": "current",
+      "source": "[4.3.3.0 notes](https://www.elitedangerous.com/news/updates/4-3-3-0)"
+    },
+    {
+      "id": "recent-engineering-material-rework-july-aug-2024",
+      "category": "recent",
+      "title": "Engineering material rework (July/Aug 2024)",
+      "body": [
+        {
+          "p": "High Grade Emissions and mission rewards now give far more materials."
+        }
+      ],
+      "status": "current",
+      "source": "[forum materials guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/), updated 24 Dec 2025"
+    },
+    {
+      "id": "recent-jameson-crash-site-2025",
+      "category": "recent",
+      "title": "Jameson Crash Site (2025)",
+      "body": [
+        {
+          "p": "Went from 4 data points to 9, so one run now fills the top two encoded grades without relogging."
+        }
+      ],
+      "status": "current",
+      "source": "[forum materials guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/) and [edblackbox](https://edblackbox.com/guides/engineering/materials-and-farming/jameson-crash-site.html)"
+    },
+    {
+      "id": "exobiology-on-high-value-species",
+      "category": "credits",
+      "title": "Exobiology on high-value species",
+      "body": [
+        {
+          "p": "Land an Artemis-suit commander on planets with biological signals and take 3 samples of each species. The samples have to be far enough apart. Sell the data at Vista Genomics. The top species are worth about 19M credits each: Stratum Tectonicas (High Metal Content worlds above 165 K), Tussock Stigmasis (sulphur dioxide atmosphere) and Fonticulua Segmentatus (neon atmosphere). Being the first commander to log a species pays 5× the base value."
+        }
+      ],
+      "rate": "19,010,800 Cr base for each top species, about 95M Cr if first logged. Next tier: Concha Biconcavis and Fonticulua Fluctus at 16,777,215 Cr. No reliable per-hour figure.",
+      "source": "[Fandom: Exobiology Sample Values](https://elite-dangerous.fandom.com/wiki/Exobiology_Sample_Values_and_Details), [Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026 (Boostroom). Wiki values last edited 21 Jun 2026.",
+      "status": "current"
+    },
+    {
+      "id": "rhino-surface-mining-new-in-2026",
+      "category": "credits",
+      "title": "Rhino surface mining (new in 2026)",
+      "body": [
+        {
+          "p": "Fit a Large Planetary Vehicle Hangar (2F, 4F or 6F) and put a Rhino in it. The Rhino launched for ARX, but it can now be bought with credits. DSS-map a body, then drop out of supercruise. Pick a Planetary Mining Location in the Nav panel and check which commodities it lists. Locations that list fewer commodities give you better odds at the one you want. Keep all 6 rigs working. Monazite, Alexandrite and other gems sell for the most, and one player sold Alexandrite at 1.07M each into a 30,000 t demand on 12 Dec 2026. Uninhabited systems have more mining spots per location (37–45) than inhabited ones (28–35)."
+        }
+      ],
+      "rate": "Average sell prices: Monazite about 220k (max 1.25M), Alexandrite about 229k (max 714k), Platinum about 70k (max 303k). No trusted per-hour figure yet. One claim of about 977M in 3 hours was disputed in the same thread.",
+      "source": "[Rhino Surface Hotspot list](https://forums.frontier.co.uk/threads/rhino-surface-hotspot-list.649504/), [How to \"Rhino\"](https://forums.frontier.co.uk/threads/how-to-rhino.649533/), [Rhino Field Guide thread](https://forums.frontier.co.uk/threads/rhino-planetary-mining-practical-field-guide-ongoing-community-research.649619/)",
+      "confirmed": "13 Dec 2026",
+      "status": "current",
+      "note": "You can buy the Rhino with credits. This was confirmed in game on 13 Dec 2026, and a [forum post](https://forums.frontier.co.uk/threads/is-the-rhino-srv-available-for-credits.650471/) on 9 Dec 2026 says the same."
+    },
+    {
+      "id": "laser-mining-platinum-in-ring-hotspots",
+      "category": "credits",
+      "title": "Laser mining Platinum in ring hotspots",
+      "body": [
+        {
+          "p": "Mine Platinum (or Painite or Osmium) in a ring hotspot with mining lasers, a refinery, a prospector limpet controller and collector limpets. Look up the best sell price and demand on Inara or a mining tool before you sell. Selling large loads into one market lowers the price."
+        }
+      ],
+      "rate": "Player claims range from tens of millions to about 100M Cr/h in a large ship.",
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast), [Steam mining guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3579503571)",
+      "confirmed": "2 Sep 2026",
+      "status": "check",
+      "note": "The per-hour rates are unverified, and prices move with the market."
+    },
+    {
+      "id": "core-mining-monazite-and-other-deep-core-minerals",
+      "category": "credits",
+      "title": "Core mining Monazite and other deep-core minerals",
+      "body": [
+        {
+          "p": "Use seismic charges on motherlode asteroids for Monazite, Musgravite, Grandidierite and similar. One load is worth a lot, but results vary more than with laser mining."
+        }
+      ],
+      "rate": "Monazite has been seen near 1M Cr/t at some stations. No per-hour figure.",
+      "source": "[Steam thread: core mining commodities](https://steamcommunity.com/app/359320/discussions/0/595159120097639851/)",
+      "confirmed": "date unclear (older thread)",
+      "status": "check"
+    },
+    {
+      "id": "haul-for-other-players-colonisation-projects",
+      "category": "credits",
+      "title": "Haul for other players' colonisation projects",
+      "body": [
+        {
+          "p": "Look for fleet carriers and colonisation construction sites that pay well over market price for commodities, and fill them from nearby stations. A guide from September 2026 says this pays better than being the Architect yourself. Carrier buy orders disappear once filled, so check before you buy."
+        }
+      ],
+      "rate": "Example margin of about 20,000 Cr/t. Older forum posts say 16–20M per trip in a Type-9 with 700+ t.",
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast), [Steam: System colonization](https://steamcommunity.com/app/359320/discussions/0/501704624676340887/)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "stack-pirate-massacre-missions",
+      "category": "credits",
+      "title": "Stack pirate massacre missions",
+      "body": [
+        {
+          "p": "Take massacre missions from several different factions that all target the same pirate faction. Each kill counts for one mission from each issuing faction at once. Missions from the same faction stack differently. Hunt the targets in the nearby Resource Extraction Site or Hazardous RES."
+        }
+      ],
+      "rate": "One source gives an \"80-million-credit mission\" example. Older claims of hundreds of millions a day for wings are not verified.",
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast), [4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "confirmed": "2 Sep 2026",
+      "status": "check",
+      "note": "On 9 Dec 2026, Law & Disorder adjusted massacre missions and turned Anarchy systems into Criminal systems. Whether the classic stacking spots still work after that is not confirmed yet."
+    },
+    {
+      "id": "bounty-hunting-at-a-resource-extraction-site",
+      "category": "credits",
+      "title": "Bounty hunting at a Resource Extraction Site",
+      "body": [
+        {
+          "p": "Fly into a Hazardous RES or High RES, let the system police start fights, and finish wanted ships. Since 9 Dec 2026 you need no Kill Warrant Scanner: every bounty on a ship pays when it dies. You can claim at any station's or fleet carrier's Administrative Contact."
+        }
+      ],
+      "rate": "Old player claims of 7–20M Cr/h in a Corvette. No figure after the update yet.",
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0), [Simple Guide to RES Bounty Hunting](https://forums.frontier.co.uk/threads/simple-guide-to-res-resource-extraction-site-bounty-hunting.132183/)",
+      "confirmed": "9 Dec 2026 (rules). The rates are old.",
+      "status": "check",
+      "note": "The rules are current as of 9 Dec 2026, but the rates are old."
+    },
+    {
+      "id": "passenger-missions-in-the-lynx-highliner",
+      "category": "credits",
+      "title": "Passenger missions in the Lynx Highliner",
+      "body": [
+        {
+          "p": "The Lynx Highliner (bought with credits) carries up to 225 passengers using Mk II cabins. Since April 2026 there are bulk evacuation missions, passenger missions for medium pads, and more passenger missions in colonised systems. The old Robigo Mines → Sirius Atmospherics run still exists, but a 2026 guide says it is less reliable now."
+        }
+      ],
+      "source": "[4.3.3.0 notes](https://www.elitedangerous.com/news/updates/4-3-3-0), [Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "operations-co-op",
+      "category": "credits",
+      "title": "Operations (co-op)",
+      "body": [
+        {
+          "p": "Squads of 2–4 commanders run Operations from an Operation Runner. They pay credits, materials and Merc Coins, and Merits if run in Powerplay mode. Hard difficulty pays the most. Dying inside an Operation has no penalty."
+        }
+      ],
+      "source": "[4.4.0.0 notes](https://www.elitedangerous.com/news/updates/4-4-0-0)",
+      "confirmed": "30 Jun 2026",
+      "status": "current"
+    },
+    {
+      "id": "sell-exploration-data",
+      "category": "credits",
+      "title": "Sell exploration data",
+      "body": [
+        {
+          "p": "Scan systems with the FSS, map valuable bodies with the DSS, and sell at Universal Cartographics. Earth-like, Water and Ammonia worlds and terraformable High Metal Content worlds pay the most, and first discovery pays a bonus."
+        }
+      ],
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "ram-tah-s-ancient-ruins-missions-one-off",
+      "category": "credits",
+      "title": "Ram Tah's Ancient Ruins missions (one-off)",
+      "body": [
+        {
+          "p": "Ram Tah's Guardian ruins missions pay once per commander. A step-by-step route guide still worked in June 2024. The payout was cut from 201M to 111M in July 2017."
+        }
+      ],
+      "rate": "About 111M Cr in total, once.",
+      "source": "[Ancient Guardians Mission Guide](https://forums.frontier.co.uk/threads/ancient-guardians-mission-guide-step-by-step-111mcr-was-201mcr.358893/)",
+      "confirmed": "6 Jun 2024",
+      "status": "check",
+      "note": "The source is 2.5 years old."
+    },
+    {
+      "id": "smuggling-and-piracy-after-law-and-disorder",
+      "category": "credits",
+      "title": "Smuggling and piracy after Law & Disorder",
+      "body": [
+        {
+          "p": "The 9 Dec 2026 update added a \"Demand Cargo\" option for piracy. Criminal factions' markets now buy stolen goods in the open. Early forum reports say smuggling prices barely changed."
+        }
+      ],
+      "rate": "Early reports say it doesn't pay more yet.",
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0), [forum: smuggling after the update](https://forums.frontier.co.uk/threads/anybody-tried-smuggling-with-the-update-are-payouts-any-better-or-did-i-wait-13-years-for-nothing.651267/)",
+      "confirmed": "13 Dec 2026",
+      "status": "check",
+      "note": "The update is 4 days old, so this is too early to call."
+    },
+    {
+      "id": "crystalline-shards-for-g4-raw-materials",
+      "category": "materials",
+      "group": "Raw",
+      "title": "Crystalline Shards for G4 raw materials",
+      "body": [
+        {
+          "p": "Fly to the Sanguineous Rim, about 1,500 ly from Sol, with an SRV and a DSS. Shoot the shard clusters from the SRV. Each shard gives about 3 units of one G4 raw material. Live coordinates:"
+        },
+        {
+          "ul": [
+            "HIP 36601 C 1 A: Polonium (-57.46, 126.95)",
+            "HIP 36601 C 1 D: Ruthenium (-51.26, 14.73)",
+            "HIP 36601 C 3 B: Tellurium (-17.68, -55.18)",
+            "HIP 36601 C 5 A: Technetium (3.55, 111.54)",
+            "Outotz LS-K D8-3 B 5 A: Yttrium (-1.92, -145.70)",
+            "Outotz LS-K D8-3 B 5 C: Antimony (-62.49, 80.24)"
+          ]
+        },
+        {
+          "p": "Picked shards take weeks to grow back, so move to a new cluster rather than relogging."
+        }
+      ],
+      "rate": "About 3 units per shard.",
+      "source": "[edblackbox: Crystalline Shards](https://edblackbox.com/guides/engineering/materials-and-farming/crystalline-shards.html), [forum shards thread](https://forums.frontier.co.uk/threads/how-to-fill-all-of-your-raw-materials-bins-using-crystalline-shards.481235/)",
+      "confirmed": "13 Sep 2026",
+      "status": "current",
+      "note": "Known bug ([issue 73590](https://issues.frontierstore.net/issue-detail/73590)): planets C1, C3 and C5 can vanish from the HIP 36601 system map. Jump out and back in, or honk and open the FSS."
+    },
+    {
+      "id": "selenium-from-brain-trees",
+      "category": "materials",
+      "group": "Raw",
+      "title": "Selenium from brain trees",
+      "body": [
+        {
+          "p": "No shard gives Selenium. Collect it from brain trees on HR 3230 3 A A."
+        }
+      ],
+      "rate": "About 1 unit per pod.",
+      "source": "[edblackbox: materials](https://edblackbox.com/guides/engineering/materials-and-farming/materials.html), [forum materials guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)",
+      "confirmed": "1 Jul 2026",
+      "status": "check",
+      "note": "The two sources give different coordinates for the same body. The forum guide (Dec 2025) also says the limpet \"flak gathering\" trick no longer works and recommends the SRV, although a July 2025 post says it still does."
+    },
+    {
+      "id": "surface-prospecting-with-the-srv",
+      "category": "materials",
+      "group": "Raw",
+      "title": "Surface prospecting with the SRV",
+      "body": [
+        {
+          "p": "Any landable body gives raw materials when you shoot rocks with the SRV. Each body has a fixed spread of 1 G4, 2 G3, 3 G2 and 5 G1 materials. Use it to top up lower grades while you are exploring."
+        }
+      ],
+      "source": "[edblackbox: materials](https://edblackbox.com/guides/engineering/materials-and-farming/materials.html)",
+      "confirmed": "1 Jul 2026",
+      "status": "current"
+    },
+    {
+      "id": "high-grade-emissions-hge",
+      "category": "materials",
+      "group": "Manufactured",
+      "title": "High Grade Emissions (HGE)",
+      "body": [
+        {
+          "p": "In a high-population system, filter the Nav panel to signal sources and drop into a High Grade Emission. Scoop the canisters with collector limpets. Which G5 material you get depends on the controlling faction's allegiance and the system state:"
+        },
+        {
+          "ul": [
+            "**Imperial Shielding**: Empire faction, state None, Boom or Election.",
+            "**Core Dynamics Composites**: Federation faction, state None.",
+            "**Proto Heat Radiators** and **Proto Radiolic Alloys**: Independent or Alliance faction, state Boom.",
+            "**Military Grade Alloys**: any faction, War or Civil War.",
+            "**Improvised Components**: Civil Unrest.",
+            "**Pharmaceutical Isolators**: Outbreak."
+          ]
+        },
+        {
+          "p": "Biotech Conductors and Exquisite Focus Crystals never come from HGEs. Get those from missions or a material trader."
+        }
+      ],
+      "rate": "Since the 2024 rework, one HGE can fill a G5 material from zero in under 15 minutes. Each canister holds 3 units, up to the 100 cap.",
+      "source": "[edblackbox: HGE](https://edblackbox.com/guides/engineering/materials-and-farming/high-grade-emissions.html), [forum materials guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)",
+      "confirmed": "1 Jul 2026",
+      "status": "current"
+    },
+    {
+      "id": "dav-s-hope",
+      "category": "materials",
+      "group": "Manufactured",
+      "title": "Dav's Hope",
+      "body": [
+        {
+          "p": "Hyades Sector DR-V c2-23 A 5. Since the 4.0 engine the site is at 50.53, 137.44. Drive the SRV around the 10 drop points and the data point. The site respawns if you relog to Solo."
+        }
+      ],
+      "rate": "About 30 items per lap, mostly G1–G3 with a few G4.",
+      "source": "[edblackbox: Dav's Hope](https://edblackbox.com/guides/engineering/materials-and-farming/davs-hope.html)",
+      "confirmed": "1 Jul 2026",
+      "status": "current",
+      "note": "It is less efficient than HGEs plus trading down since the 2024 rework, according to the [forum materials guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)."
+    },
+    {
+      "id": "mission-rewards",
+      "category": "materials",
+      "group": "Manufactured",
+      "title": "Mission rewards",
+      "body": [
+        {
+          "p": "Since the 2024 rework, missions pay out far more materials. Use them for materials that HGEs and Jameson don't give."
+        }
+      ],
+      "source": "[forum materials guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)",
+      "confirmed": "24 Dec 2025",
+      "status": "current"
+    },
+    {
+      "id": "jameson-crash-site",
+      "category": "materials",
+      "group": "Encoded",
+      "title": "Jameson Crash Site",
+      "body": [
+        {
+          "p": "HIP 12099, planet 1 B, at -54.37, -50.35. Scan all 9 data points around the wrecked Cobra with the SRV's data link scanner. One run fills Adaptive Encryptors Capture (G5) and Atypical Encryption Archives (G4) without relogging. Then trade them down at the encoded material trader at Ray Gateway, Diaguandri."
+        }
+      ],
+      "rate": "One run fills the G5 and G4 encoded materials.",
+      "source": "[edblackbox: Jameson](https://edblackbox.com/guides/engineering/materials-and-farming/jameson-crash-site.html), [forum materials guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)",
+      "confirmed": "15 Jun 2026",
+      "status": "current"
+    },
+    {
+      "id": "datamined-wake-exceptions-for-the-g5-fsd",
+      "category": "materials",
+      "group": "Encoded",
+      "title": "Datamined Wake Exceptions (for the G5 FSD)",
+      "body": [
+        {
+          "p": "Don't hunt Distribution Centres in Famine systems any more. Get Datamined Wake Exceptions by trading down from Jameson materials at Diaguandri. Scanning wakes at a busy station also works."
+        }
+      ],
+      "source": "[forum: Farming Datamined Wake Exceptions](https://forums.frontier.co.uk/threads/engineers-farming-datamined-wake-exceptions.283539/)",
+      "confirmed": "15 Jun 2026",
+      "status": "current",
+      "note": "The Distribution Centre method is **Old**."
+    },
+    {
+      "id": "material-trader-basics",
+      "category": "materials",
+      "group": "Encoded",
+      "title": "Material trader basics",
+      "body": [
+        {
+          "p": "Trade up one grade at 6:1 and down one grade at 1:3. Raw, manufactured and encoded materials only trade within their own type. Fill the top grades, then trade down for what you need."
+        }
+      ],
+      "source": "[edblackbox: materials](https://edblackbox.com/guides/engineering/materials-and-farming/materials.html)",
+      "confirmed": "1 Jul 2026",
+      "status": "current"
+    },
+    {
+      "id": "restore-and-reactivation-missions",
+      "category": "onfoot",
+      "title": "Restore and Reactivation missions",
+      "body": [
+        {
+          "p": "These missions send you to an empty settlement with Level 3 clearance, so you can loot everything without breaking any law. They are the main source of suit schematics, power regulators, and chemical, circuit and tech materials. Do not relog during the mission, or the loot disappears. Jude Navarro also asks for 10 of these missions to unlock."
+        }
+      ],
+      "source": "search snippets of the [Inara Odyssey farming guide](https://inara.cz/elite/logbook/72929/) (the page itself was not reached), [Fandom: Jude Navarro](https://elite-dangerous.fandom.com/wiki/Jude_Navarro)",
+      "confirmed": "date unclear",
+      "status": "check"
+    },
+    {
+      "id": "settlement-raids-after-law-and-disorder",
+      "category": "onfoot",
+      "title": "Settlement raids after Law & Disorder",
+      "body": [
+        {
+          "p": "Since 9 Dec 2026, crimes at a settlement stay unconfirmed until something confirms them: an alarm, an Omnipol agent at the settlement, or an authority ship that spots you leaving. Players report that disabling the alarm (comms) first lets you clear a settlement and leave unconfirmed. Omnipol agents report a crime at once, even if you kill them with one shot. Stealing power regulators, Process Samples or illegal data still creates an Unconfirmed Bounty. Repeated raids lower your reputation with the settlement's faction."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0), [forum: settlement raids after L&D](https://forums.frontier.co.uk/threads/has-the-law-and-disorder-update-made-settlement-raids-impossible.651286/)",
+      "confirmed": "12 Dec 2026",
+      "status": "check",
+      "note": "The update is new, and players are still testing it."
+    },
+    {
+      "id": "choose-settlement-type-by-the-material-you-need",
+      "category": "onfoot",
+      "title": "Choose settlement type by the material you need",
+      "body": [
+        {
+          "p": "Loot depends mainly on settlement type and size. For example, a player found that Agriculture and Extraction settlements lacked Chemical Superbases, and an Industrial settlement had them. Look up a settlement's loot type on Inara before you go."
+        }
+      ],
+      "source": "[forum: settlement raids after L&D](https://forums.frontier.co.uk/threads/has-the-law-and-disorder-update-made-settlement-raids-impossible.651286/), [Elite Materials: Odyssey loot](https://sites.google.com/view/elite-materials/collection/odyssey-loot)",
+      "confirmed": "10 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "iah-bulu-farming-settlements",
+      "category": "onfoot",
+      "title": "Iah Bulu farming settlements",
+      "body": [
+        {
+          "p": "A popular group of settlements for farming: Arai's Mine (Extraction), Bhule Engineering Hub (Industrial) and Mitchell Resort (Tourism)."
+        }
+      ],
+      "source": "[Elite Materials: Odyssey loot](https://sites.google.com/view/elite-materials/collection/odyssey-loot)",
+      "confirmed": "date unclear (the page is a re-host from after February 2024)",
+      "status": "check",
+      "note": "The controlling factions may have changed, and Law & Disorder changed crime rules."
+    },
+    {
+      "id": "pioneer-supplies-pre-engineered-gear",
+      "category": "onfoot",
+      "title": "Pioneer Supplies pre-engineered gear",
+      "body": [
+        {
+          "p": "Pioneer Supplies stores sometimes sell suits and weapons at G2 or G3 with mods already fitted. That skips a lot of on-foot farming. Stock is small and changes often."
+        }
+      ],
+      "source": "[forum: Odyssey engineers to unlock](https://forums.frontier.co.uk/threads/odyssey-engineers-to-unlock.627913/)",
+      "confirmed": "13 Sep 2024",
+      "status": "check"
+    },
+    {
+      "id": "bartenders",
+      "category": "onfoot",
+      "title": "Bartenders",
+      "body": [
+        {
+          "p": "Bartenders at stations buy and sell on-foot materials, a limited form of cross-trading. Rates are poor, so use them to fill small gaps only."
+        }
+      ],
+      "source": "[GameRant](https://gamerant.com/elite-dangerous-best-locations-farm-materials/)",
+      "confirmed": "8 Apr 2024",
+      "status": "check"
+    },
+    {
+      "id": "guardian-blueprint-sites-synuefe",
+      "category": "guardian",
+      "group": "Materials",
+      "title": "Guardian blueprint sites (Synuefe)",
+      "body": [
+        {
+          "p": "Take an SRV, a ship with 1 t of cargo space, and weapons for Sentinels. At the site:"
+        },
+        {
+          "ol": [
+            "Drive around and find all 6 pylons. They rise from the ground when you get close.",
+            "Kill the Sentinels that spawn.",
+            "Pick up a relic. Some sites need an Ancient Key instead.",
+            "Charge all 6 pylons before the timer ends.",
+            "Drop the relic at the altar and scan it, then scan the blueprint that rises."
+          ]
+        },
+        {
+          "p": "Sites:"
+        },
+        {
+          "ul": [
+            "**Synuefe NL-N c23-4 B 3**: modules.",
+            "**Synuefe EU-Q c21-10 A 3**: weapons. It has only 6 Sentinels.",
+            "**Synuefe EU-Q c21-15 A 1**: vessel and fighter blueprints. Two obelisks sit side by side here."
+          ]
+        },
+        {
+          "p": "The same runs give Guardian Power Cells and Technology Components. The FSD Booster needs 21 of each plus one Module Blueprint Fragment."
+        }
+      ],
+      "source": "[forum: Guardian FSD Booster 2025](https://forums.frontier.co.uk/threads/guardian-fsd-booster-2025.634816/), [AXI: Unlocking Guardian gear](https://sites.google.com/view/the-anti-xeno-initiative/wiki/ship-builds/unlocking-guardian-gear), [forum: Guardian weapon walkthrough](https://forums.frontier.co.uk/threads/walkthrough-guardian-weapon-blueprints.445508/)",
+      "confirmed": "8 Mar 2025",
+      "status": "check",
+      "note": "The site names come from guides written between 2018 and 2023. Only the method was confirmed in 2025."
+    },
+    {
+      "id": "help-from-other-commanders-in-open",
+      "category": "guardian",
+      "group": "Materials",
+      "title": "Help from other commanders in Open",
+      "body": [
+        {
+          "p": "Many commanders help newcomers through their first Guardian site run in Open play."
+        }
+      ],
+      "source": "[forum: Guardian FSD Booster 2025](https://forums.frontier.co.uk/threads/guardian-fsd-booster-2025.634816/)",
+      "confirmed": "8 Mar 2025",
+      "status": "check"
+    },
+    {
+      "id": "titan-graveyards-for-thargoid-items",
+      "category": "guardian",
+      "group": "Materials",
+      "title": "Titan graveyards for Thargoid items",
+      "body": [
+        {
+          "p": "The Thargoid war is over, and the caustic clouds around dead Titans have cleared. Fly around a dead Titan and pick up floating items: Meta-Alloys, Thargoid Bio-Storage Capsules, Titan Drive Components (G5), Thargoid Carapace, Wreckage Components and tissue samples. Most of these are corrosive, so bring corrosion-resistant cargo racks. Meta-Alloys and Bio-Storage Capsules are not corrosive."
+        }
+      ],
+      "source": "[Fandom: Thargoid Titan](https://elite-dangerous.fandom.com/wiki/Thargoid_Titan), [forum: Where to find Meta Alloys](https://forums.frontier.co.uk/threads/where-to-find-meta-alloys.536353/)",
+      "confirmed": "14 Oct 2026 (wiki edit)",
+      "status": "current",
+      "note": "I could not confirm the exact date the war ended."
+    },
+    {
+      "id": "meta-alloys-for-felicity-farseer",
+      "category": "guardian",
+      "group": "Materials",
+      "title": "Meta-Alloys for Felicity Farseer",
+      "body": [
+        {
+          "p": "You need 1 Meta-Alloy to unlock Felicity Farseer. The easiest source is a Titan graveyard. An older tip says Darnielle's Progress in Maia sells about 1 t every 10 minutes."
+        }
+      ],
+      "source": "[forum: Where to find Meta Alloys](https://forums.frontier.co.uk/threads/where-to-find-meta-alloys.536353/)",
+      "confirmed": "6 Jun 2025",
+      "status": "current",
+      "note": "Check the Maia market before you rely on it."
+    },
+    {
+      "id": "use-the-dss-before-you-land",
+      "category": "exobio",
+      "title": "Use the DSS before you land",
+      "body": [
+        {
+          "p": "DSS-map the planet first. It shows the bio signal count and highlights the areas where each genus grows. Land near the highest-value genus first."
+        }
+      ],
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "plan-by-the-body-s-conditions",
+      "category": "exobio",
+      "title": "Plan by the body's conditions",
+      "body": [
+        {
+          "p": "Species depend on the body. Examples:"
+        },
+        {
+          "ul": [
+            "Stratum Tectonicas needs a High Metal Content world above 165 K.",
+            "Fonticulua grows only in inert-gas atmospheres (helium, neon, argon).",
+            "The colour variant depends on the star type."
+          ]
+        },
+        {
+          "p": "The wiki table lists the atmosphere and temperature for each species."
+        }
+      ],
+      "source": "[Fandom: Exobiology Sample Values](https://elite-dangerous.fandom.com/wiki/Exobiology_Sample_Values_and_Details), [forum: Odyssey Biological and Geological Guide](https://forums.frontier.co.uk/threads/odyssey-biological-and-geological-guide.582693/)",
+      "confirmed": "21 Jun 2026",
+      "status": "current"
+    },
+    {
+      "id": "sell-often",
+      "category": "exobio",
+      "title": "Sell often",
+      "body": [
+        {
+          "p": "Unsold genetic data is lost if you die. Cash in at a Vista Genomics before long trips home or any risky landing."
+        }
+      ],
+      "source": "general knowledge. Please confirm or cut.",
+      "status": "check"
+    },
+    {
+      "id": "rhino-picking-a-mining-spot",
+      "category": "mining",
+      "title": "Rhino: picking a mining spot",
+      "body": [
+        {
+          "ul": [
+            "Uninhabited systems have more spots per location (37–45) than inhabited ones (28–35).",
+            "Mining Locations that list fewer commodities give better odds at your target.",
+            "Rigs have no collision with buildings, so don't place them near structures or you lose them.",
+            "Some deposits take all 6 rigs at once. One player reported a flat 6-rig Monazite deposit."
+          ]
+        }
+      ],
+      "source": "[How to \"Rhino\"](https://forums.frontier.co.uk/threads/how-to-rhino.649533/), [Rhino Surface Hotspot list](https://forums.frontier.co.uk/threads/rhino-surface-hotspot-list.649504/)",
+      "confirmed": "12 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "track-your-real-rate",
+      "category": "mining",
+      "title": "Track your real rate",
+      "body": [
+        {
+          "p": "The EDSMT companion app reads your journal and shows Rhino credits per hour and tonnes per hour. ED Commander could do the same later."
+        }
+      ],
+      "source": "[EDSMT on GitHub](https://github.com/TheAnnouncer/EDSMT)",
+      "confirmed": "2026",
+      "status": "current"
+    },
+    {
+      "id": "laser-and-core-mining",
+      "category": "mining",
+      "title": "Laser and core mining",
+      "body": [
+        {
+          "p": "See the Credits section. Platinum is the standard laser-mining pick, and Monazite the standard core-mining pick."
+        }
+      ],
+      "status": "check"
+    },
+    {
+      "id": "use-a-route-tool-and-watch-demand",
+      "category": "trading",
+      "title": "Use a route tool and watch demand",
+      "body": [
+        {
+          "p": "Find loops with Inara's trade route search, and check demand before you buy. Big margins disappear when the market fills. Large haulers (Type-9, Cutter, Panther Clipper Mk II) earn the most per trip."
+        }
+      ],
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "fleet-carrier-and-colonisation-orders",
+      "category": "trading",
+      "title": "Fleet carrier and colonisation orders",
+      "body": [
+        {
+          "p": "See \"Haul for other players' colonisation projects\" under Credits."
+        }
+      ],
+      "status": "current"
+    },
+    {
+      "id": "stolen-goods-in-criminal-systems",
+      "category": "trading",
+      "title": "Stolen goods in Criminal systems",
+      "body": [
+        {
+          "p": "Since 9 Dec 2026, Criminal factions' markets buy stolen goods in the open, and selling there helps that faction. Black markets now appear depending on security level and on which factions are present."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "confirmed": "9 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "claim-bounties-anywhere",
+      "category": "combat",
+      "title": "Claim bounties anywhere",
+      "body": [
+        {
+          "p": "Since 9 Dec 2026, bounty vouchers can be claimed at any Administrative Contact or Syndicate Administrator, including fleet carrier services. There is no extra pay for claiming in the issuing system."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "confirmed": "9 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "sell-your-kill-warrant-scanner-already-done",
+      "category": "combat",
+      "title": "Sell your Kill Warrant Scanner? Already done",
+      "body": [
+        {
+          "p": "The KWS is gone, and the game refunded its value in credits. If it was in a squadron bank, the squadron bank got the money."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "confirmed": "9 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "conflict-zones",
+      "category": "combat",
+      "title": "Conflict zones",
+      "body": [
+        {
+          "p": "Space conflict zones pay combat bonds. Handing bonds to Juri Ishmaak also builds his reputation. High-intensity ground conflict zones are the fastest way up the Mercenary rank."
+        }
+      ],
+      "source": "[forum: Tips on gaining mercenary rank](https://forums.frontier.co.uk/threads/tips-on-gaining-mercenary-rank.579022/), [Fandom: Juri Ishmaak](https://elite-dangerous.fandom.com/wiki/Juri_Ishmaak)",
+      "confirmed": "date unclear",
+      "status": "check"
+    },
+    {
+      "id": "federal-and-imperial-navy-rank",
+      "category": "ranks",
+      "title": "Federal and Imperial navy rank",
+      "body": [
+        {
+          "p": "Run missions for factions aligned with the superpower. Data courier, cargo delivery and charity (donation) missions give the most reputation for the least effort. At 100% progress, take the promotion mission. It appears with aligned factions where you are Cordial or better. Progress past 100% still counts toward the next rank."
+        },
+        {
+          "p": "Ships unlocked by rank:"
+        },
+        {
+          "ul": [
+            "**Federal**: Dropship at Midshipman, Assault Ship at Chief Petty Officer, Gunship at Ensign, Corvette at Rear Admiral.",
+            "**Imperial**: Courier at Master, Clipper at Baron, Cutter at Duke."
+          ]
+        }
+      ],
+      "source": "[Fandom: Federation/Ranks](https://elite-dangerous.fandom.com/wiki/Federation/Ranks), [Fandom: Empire/Ranks](https://elite-dangerous.fandom.com/wiki/Empire/Ranks)",
+      "confirmed": "25 Apr 2026 (wiki edit)",
+      "status": "current",
+      "note": "Ignore the wiki's tip about damaged stations: it comes from the Thargoid war, which is over."
+    },
+    {
+      "id": "stack-missions-from-a-busy-hub",
+      "category": "ranks",
+      "title": "Stack missions from a busy hub",
+      "body": [
+        {
+          "p": "For Imperial rank, one guide says courier missions around HIP 19972 are still the quickest way. Older forum posts name TZ Arietis (Federal), and Sothis and Ceos (Boom data missions to the first 3 stops). Rank gain per mission falls a lot at higher ranks."
+        }
+      ],
+      "source": "[Hal Spacejock: Imperial rank](https://www.spacejock.com.au/EliteDangerousImperialRank.html). The TZ Arietis, Sothis and Ceos names come from forum posts quoted in search results. Those threads were not opened.",
+      "confirmed": "date unclear (2017–2024)",
+      "status": "check",
+      "note": "Faction states and mission boards change constantly."
+    },
+    {
+      "id": "combat-rank-from-on-foot-settlement-fights",
+      "category": "ranks",
+      "title": "Combat rank from on-foot settlement fights",
+      "body": [
+        {
+          "p": "Ground kills outside ground conflict zones count toward your Combat rank, not your Mercenary rank. Players use settlement raids to push Combat rank. Reported as unfixed in July 2025."
+        }
+      ],
+      "source": "[forum: Increasing combat rank solo](https://forums.frontier.co.uk/threads/increasing-combat-rank-solo.635046/)",
+      "confirmed": "22 Jul 2025",
+      "status": "check",
+      "note": "This may be a bug that gets fixed."
+    },
+    {
+      "id": "mercenary-rank",
+      "category": "ranks",
+      "title": "Mercenary rank",
+      "body": [
+        {
+          "p": "High-intensity ground conflict zones are the fastest way up. A higher Mercenary rank also raises ground conflict zone mission pay."
+        }
+      ],
+      "source": "[forum: Tips on gaining mercenary rank](https://forums.frontier.co.uk/threads/tips-on-gaining-mercenary-rank.579022/)",
+      "confirmed": "date unclear",
+      "status": "check"
+    },
+    {
+      "id": "exobiologist-explorer-and-trade-ranks",
+      "category": "ranks",
+      "title": "Exobiologist, Explorer and Trade ranks",
+      "body": [
+        {
+          "p": "These ranks rise with money earned in each career. The high-value species above raise Exobiologist rank fastest. Selling mapped high-value bodies raises Explorer rank. Big trade or mining profits raise Trade rank."
+        }
+      ],
+      "source": "[forum: Skyrun's exobiology rank tip](https://forums.frontier.co.uk/goto/post?id=9675037)",
+      "confirmed": "date unclear",
+      "status": "check"
+    },
+    {
+      "id": "powerplay-merits",
+      "category": "ranks",
+      "title": "Powerplay merits",
+      "body": [
+        {
+          "p": "Pledge to a Power and do the activities for your system type: acquisition, reinforcement or undermining. Each Power gives bonus merits for its preferred activities. Powerplay ranks unlock perks, modules and material packages. Operations in Powerplay mode also pay merits."
+        }
+      ],
+      "source": "[forum: Powerplay 2.0 Activities](https://forums.frontier.co.uk/threads/powerplay-2-0-activities.629227/), [4.4.0.0 notes](https://www.elitedangerous.com/news/updates/4-4-0-0)",
+      "confirmed": "2 Nov 2026",
+      "status": "current"
+    },
+    {
+      "id": "bounty-hand-ins-and-powerplay",
+      "category": "ranks",
+      "title": "Bounty hand-ins and Powerplay",
+      "body": [
+        {
+          "p": "Handing bounty vouchers to your faction's contact or to the Powerplay contact has the same effect on the faction (the BGS)."
+        }
+      ],
+      "source": "[forum: Powerplay 2.0 Activities](https://forums.frontier.co.uk/threads/powerplay-2-0-activities.629227/)",
+      "confirmed": "28 Oct 2026",
+      "status": "current"
+    },
+    {
+      "id": "starter-engineers-ship",
+      "category": "engineers",
+      "title": "Starter engineers (ship)",
+      "body": [
+        {
+          "ul": [
+            "**Felicity Farseer** (Deciat), G5 FSD: Explorer rank Scout, then 1 Meta-Alloy.",
+            "**Elvira Martuuk** (Khun), G5 FSD: travel 300 ly from where you started, then 3 Soontill Relics.",
+            "**Tod \"The Blaster\" McQuinn** (Wolf 397), G5 multi-cannons and rail guns: earn 15 bounty vouchers, then hand in 100,000 Cr of vouchers.",
+            "**The Dweller** (Wyrd), G5 power distributor: sell at 5 different markets, then pay 500,000 Cr.",
+            "**Liz Ryder** (Eurybia), mines and missiles: Cordial with Eurybia Blue Mafia, then 200 Landmines. She refers you to Hera Tani."
+          ]
+        },
+        {
+          "p": "Leveling each engineer to Grade 3 plus one third of the way to Grade 4 unlocks the referral to the next engineer."
+        }
+      ],
+      "source": "[Fandom: Engineers](https://elite-dangerous.fandom.com/wiki/Engineers) and its individual engineer pages",
+      "confirmed": "9 Oct 2026 (wiki edit)",
+      "status": "current"
+    },
+    {
+      "id": "unlock-farseer-first",
+      "category": "engineers",
+      "title": "Unlock Farseer first",
+      "body": [
+        {
+          "p": "Felicity Farseer's FSD range upgrade makes every other trip shorter, so most guides unlock her first. Unlock Martuuk too: he also does G5 FSD and leads to Marco Qwent and Professor Palin."
+        }
+      ],
+      "source": "[Fandom: Professor Palin](https://elite-dangerous.fandom.com/wiki/Professor_Palin), [Fandom: Marco Qwent](https://elite-dangerous.fandom.com/wiki/Marco_Qwent). The \"Farseer first\" order comes from community guides quoted in search results.",
+      "confirmed": "date unclear",
+      "status": "current"
+    },
+    {
+      "id": "pin-blueprints-for-remote-engineering",
+      "category": "engineers",
+      "title": "Pin blueprints for remote engineering",
+      "body": [
+        {
+          "p": "Once you reach Grade 5 with an engineer, pin one of their blueprints. You can then apply it at any engineer's workshop."
+        }
+      ],
+      "source": "a Steam forum post quoted in search results. The thread was not opened.",
+      "confirmed": "date unclear",
+      "status": "check"
+    },
+    {
+      "id": "colonia-engineers",
+      "category": "engineers",
+      "title": "Colonia engineers",
+      "body": [
+        {
+          "p": "Colonia has 4 ship engineers (Mel Brandon, Petra Olmanova, Marsha Hicks, Etienne Dorn), plus on-foot engineers. Together they cover most G5 blueprints and are easier to unlock."
+        }
+      ],
+      "source": "[Fandom: Engineers](https://elite-dangerous.fandom.com/wiki/Engineers), [forum: Guide to Engineers in Colonia](https://forums.frontier.co.uk/threads/guide-to-engineers-in-colonia.444749/)",
+      "confirmed": "9 Oct 2026 (the forum guide is from Feb 2023)",
+      "status": "current"
+    },
+    {
+      "id": "on-foot-engineers",
+      "category": "engineers",
+      "title": "On-foot engineers",
+      "body": [
+        {
+          "ul": [
+            "**Domino Green** (Orishis): travel 100 ly on Apex shuttles.",
+            "**Hero Ferrari** (Siris): complete 10 low-threat conflict zones.",
+            "**Jude Navarro** (Aurai): complete 10 Restore or Reactivation missions."
+          ]
+        },
+        {
+          "p": "Domino Green refers you to Kit Fowler (Capoya), who wants 5 Opinion Polls sold to bartenders."
+        }
+      ],
+      "source": "[Fandom: Engineers](https://elite-dangerous.fandom.com/wiki/Engineers) and its individual engineer pages",
+      "confirmed": "9 Oct 2026",
+      "status": "current"
+    },
+    {
+      "id": "merc-coin-gear",
+      "category": "engineers",
+      "title": "Merc Coin gear",
+      "body": [
+        {
+          "p": "Operations pay Merc Coins. You spend them on MercGear modules and pre-engineered modules at outfitting, and on blueprints at engineers. One example is a Long Range Mining Laser."
+        }
+      ],
+      "source": "[4.4.0.0 notes](https://www.elitedangerous.com/news/updates/4-4-0-0)",
+      "confirmed": "30 Jun 2026",
+      "status": "current"
+    },
+    {
+      "id": "what-to-unlock-first",
+      "category": "guardian",
+      "group": "Tech unlocks",
+      "title": "What to unlock first",
+      "body": [
+        {
+          "p": "Unlock Guardian items at a Technology Broker. Each item needs blueprint fragments from the matching Synuefe site (see \"Guardian blueprint sites\") plus Guardian materials. Some items also need cargo commodities, so bring a small cargo rack. Most players start with the Guardian FSD Booster, which adds jump range."
+        }
+      ],
+      "source": "[forum: Guardian FSD Booster 2025](https://forums.frontier.co.uk/threads/guardian-fsd-booster-2025.634816/), [Fandom: Technology Broker](https://elite-dangerous.fandom.com/wiki/Technology_Broker)",
+      "confirmed": "8 Mar 2025",
+      "status": "current"
+    },
+    {
+      "id": "check-the-exact-cost-first",
+      "category": "guardian",
+      "group": "Tech unlocks",
+      "title": "Check the exact cost first",
+      "body": [
+        {
+          "p": "The Technology Broker screen lists exactly what each item needs. So does Inara's tech broker page. Check before you travel 900+ ly to Synuefe."
+        }
+      ],
+      "source": "[Fandom: Technology Broker](https://elite-dangerous.fandom.com/wiki/Technology_Broker)",
+      "confirmed": "2026 (wiki)",
+      "status": "current"
+    },
+    {
+      "id": "400-arx-a-week-from-normal-play",
+      "category": "arx",
+      "title": "400 ARX a week from normal play",
+      "body": [
+        {
+          "p": "You can earn up to 400 ARX a week by playing. The week resets at the Thursday 07:00 UTC server restart, and unearned ARX do not carry over. Earned ARX never expire."
+        },
+        {
+          "p": "Ways to earn them:"
+        },
+        {
+          "ul": [
+            "combat kills",
+            "missions: 1 ARX per 1M Cr of reward, up to 10 per mission",
+            "bounties and bonds: 1 ARX per 200k Cr, up to 10",
+            "material trades",
+            "hyperspace jumps",
+            "paying fines"
+          ]
+        },
+        {
+          "p": "The main menu shows your ARX for the session for a few seconds after you exit to it."
+        }
+      ],
+      "source": "[forum: ARX Earning Guide](https://forums.frontier.co.uk/threads/arx-earning-guide.522856/)",
+      "confirmed": "22 Aug 2025",
+      "status": "check",
+      "note": "The guide's main table dates from 2020, and many of its numbers have changed."
+    },
+    {
+      "id": "fast-weekly-cap",
+      "category": "arx",
+      "title": "Fast weekly cap",
+      "body": [
+        {
+          "p": "Players report that 3 high-intensity ground conflict zone wins, or 6–7 losses, earn the full 400 ARX. Trading materials back and forth at a material trader also earns ARX quickly."
+        }
+      ],
+      "source": "[forum: ARX Earning Guide](https://forums.frontier.co.uk/threads/arx-earning-guide.522856/)",
+      "confirmed": "22 Aug 2025",
+      "status": "check"
+    },
+    {
+      "id": "early-access-ships-and-vehicles-cost-arx",
+      "category": "arx",
+      "title": "Early-access ships and vehicles cost ARX",
+      "body": [
+        {
+          "p": "New ships and vehicles launch in ARX early access, usually priced 16,520, 33,000 and 60,000 ARX for the three bundles. They become available for credits a few months later. The Copperhead (Dec 2026) and the Anaconda Mk II (Oct 2026) launched this way. The Rhino (Sep 2026) is already on sale for credits."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0), [4.4.2.0 notes](https://www.elitedangerous.com/news/updates/4-4-2-0)",
+      "confirmed": "9 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "surrender-instead-of-dying",
+      "category": "general",
+      "group": "Crime and safety (new rules)",
+      "title": "Surrender instead of dying",
+      "body": [
+        {
+          "p": "Since 9 Dec 2026, surrendering sends you to a prison ship with your current ship and no rebuy. Being destroyed by the police costs a rebuy and your crime debt."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "confirmed": "9 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "notoriety-now-sits-on-your-ship",
+      "category": "general",
+      "group": "Crime and safety (new rules)",
+      "title": "Notoriety now sits on your ship",
+      "body": [
+        {
+          "p": "A ship used for crimes is \"notorious\" and gets scanned more often. Record Cleaners clean it for a fee. They are only found in systems with security level -2 or -3. Notoriety drops over time only if your squadron has the Crime Decay perk."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "confirmed": "9 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "the-cockpit-now-shows-your-crime-tier",
+      "category": "general",
+      "group": "Crime and safety (new rules)",
+      "title": "The cockpit now shows your crime tier",
+      "body": [
+        {
+          "p": "The HUD shows your Crime Tier and ship notoriety. The pre-jump panel shows your wanted level in the target system. The galaxy map has filters for Criminal systems and Record Cleaners."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "confirmed": "9 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "keep-report-crimes-against-me-on",
+      "category": "general",
+      "group": "Crime and safety (new rules)",
+      "title": "Keep \"Report crimes against me\" on",
+      "body": [
+        {
+          "p": "Player-on-player crimes now create large Pilots' Federation bounties, but not if the victim has \"Report Crimes Against Me\" turned off."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "confirmed": "9 Dec 2026",
+      "status": "current"
+    },
+    {
+      "id": "always-keep-your-rebuy",
+      "category": "general",
+      "group": "Quality of life",
+      "title": "Always keep your rebuy",
+      "body": [
+        {
+          "p": "Never fly a ship you can't afford to rebuy. Since Law & Disorder, the game offers a loan of up to 10M Cr if you can't pay."
+        }
+      ],
+      "source": "[4.5.0.0 notes](https://www.elitedangerous.com/news/updates/4-5-0-0)",
+      "status": "current"
+    },
+    {
+      "id": "farm-in-solo-or-private-group",
+      "category": "general",
+      "group": "Quality of life",
+      "title": "Farm in Solo or Private Group",
+      "body": [
+        {
+          "p": "Most farming guides assume Solo, where nobody else takes the drops and nobody attacks you. Switching mode is also how Dav's Hope respawns."
+        }
+      ],
+      "source": "[edblackbox: Dav's Hope](https://edblackbox.com/guides/engineering/materials-and-farming/davs-hope.html)",
+      "status": "current"
+    },
+    {
+      "id": "fuel-scoop-from-kgb-foam-stars",
+      "category": "general",
+      "group": "Quality of life",
+      "title": "Fuel scoop from KGB FOAM stars",
+      "body": [
+        {
+          "p": "Only stars of class K, G, B, F, O, A and M can be scooped. If you run dry, call the Fuel Rats."
+        }
+      ],
+      "source": "general knowledge. [Fuel Rats thread](https://forums.frontier.co.uk/threads/out-of-fuel-explorer-rescue-service-the-fuel-rats.150703/)",
+      "status": "current"
+    },
+    {
+      "id": "supercruise-assist-and-the-advanced-docking-computer",
+      "category": "general",
+      "group": "Quality of life",
+      "title": "Supercruise Assist and the Advanced Docking Computer",
+      "body": [
+        {
+          "p": "These two cheap modules take the tedium out of long hauling and mining sessions. Supercruise Assist flies you to the target and drops you out. The docking computer handles landing and launching."
+        }
+      ],
+      "source": "general knowledge",
+      "status": "current",
+      "note": "One forum thread complains that the docking computer is poor on the Panther Clipper."
+    },
+    {
+      "id": "third-party-tools",
+      "category": "general",
+      "group": "Quality of life",
+      "title": "Third-party tools",
+      "body": [
+        {
+          "ul": [
+            "**Inara**: markets, trade routes, engineers, material traders.",
+            "**Spansh**: route plotting and exobiology routes.",
+            "**EDSY or Coriolis**: ship builds.",
+            "**ED Odyssey Materials Helper**: material shopping lists.",
+            "**HGE Finder**: High Grade Emission systems."
+          ]
+        },
+        {
+          "p": "The forum keeps a full list."
+        }
+      ],
+      "source": "[forum: Complete list of third-party tools](https://forums.frontier.co.uk/threads/complete-list-of-all-third-party-tools-spreadsheets-manuals-and-other-data-sources.52248/), [forum materials guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)",
+      "confirmed": "26 Nov 2026",
+      "status": "current"
+    },
+    {
+      "id": "read-the-beginner-s-guide",
+      "category": "general",
+      "group": "Quality of life",
+      "title": "Read the beginner's guide",
+      "body": [
+        {
+          "p": "The most viewed newcomer guide on the forum was updated in Jan 2024. Readers still recommended it in Oct 2026."
+        }
+      ],
+      "source": "[forum: comprehensive beginner's guide](https://forums.frontier.co.uk/threads/elite-dangerous-a-comprehensive-beginners-guide-beyond-3-3-edition.473702/)",
+      "confirmed": "31 Oct 2026",
+      "status": "current"
+    },
+    {
+      "id": "use-the-blue-zone-of-the-throttle",
+      "category": "general",
+      "group": "Keybinds and flying",
+      "title": "Use the blue zone of the throttle",
+      "body": [
+        {
+          "p": "The middle of the throttle (the blue band) gives the best turn rate, in normal space and in supercruise. Bind a key to 75% throttle for supercruise approach."
+        }
+      ],
+      "source": "general knowledge. Please confirm or cut.",
+      "status": "check"
+    },
+    {
+      "id": "bind-the-targeting-keys",
+      "category": "general",
+      "group": "Keybinds and flying",
+      "title": "Bind the targeting keys",
+      "body": [
+        {
+          "p": "Bind \"Select target ahead\", \"Highest threat\" and \"Next subsystem\". They make RES bounty hunting and conflict zones much easier."
+        }
+      ],
+      "source": "general knowledge",
+      "status": "check"
+    },
+    {
+      "id": "point-defence-near-guardian-sites",
+      "category": "general",
+      "group": "Keybinds and flying",
+      "title": "Point Defence near Guardian sites",
+      "body": [
+        {
+          "p": "Point Defence on your parked ship shoots down Sentinel missiles while you work the site in the SRV."
+        }
+      ],
+      "source": "[forum: Guardian FSD Booster 2025](https://forums.frontier.co.uk/threads/guardian-fsd-booster-2025.634816/)",
+      "confirmed": "8 Mar 2025",
+      "status": "current"
+    },
+    {
+      "id": "hotas-and-voice-control",
+      "category": "general",
+      "group": "Keybinds and flying",
+      "title": "HOTAS and voice control",
+      "body": [
+        {
+          "p": "The forum has popular guides on HOTAS scripts (pips and curves) and voice control."
+        }
+      ],
+      "source": "[forum: Basic TARGET script](https://forums.frontier.co.uk/threads/get-your-basic-target-script-pips-and-curves-here.480256/), [forum: voice control guide](https://forums.frontier.co.uk/threads/voice-controlling-elite-dangerous-a-guide.12857/)",
+      "confirmed": "9 Feb 2026",
+      "status": "current"
+    },
+    {
+      "id": "cobra-mk-iii-or-mk-v-as-a-first-all-rounder",
+      "category": "general",
+      "group": "Ships for beginners",
+      "title": "Cobra Mk III or Mk V as a first all-rounder",
+      "body": [
+        {
+          "p": "The Cobra can trade a little, fight a little, and land for exobiology. Both guides from 2025–2026 call it \"enough\" for exobiology."
+        }
+      ],
+      "source": "[Pilot Gaming](https://www.pilot-gaming.com/make-credits-fast-elite-dangerous/), [Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "explorer-and-exobiology-ships",
+      "category": "general",
+      "group": "Ships for beginners",
+      "title": "Explorer and exobiology ships",
+      "body": [
+        {
+          "p": "The Mandalay, Diamondback Explorer, Asp Explorer and Krait Phantom are the usual picks for jump range and landing."
+        }
+      ],
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "trader-progression",
+      "category": "general",
+      "group": "Ships for beginners",
+      "title": "Trader progression",
+      "body": [
+        {
+          "p": "A common path: Type-6, then Python or Type-8 (medium pad), then Type-9, Cutter or Panther Clipper Mk II. Drop shield size for cargo only if you trade in safe space."
+        }
+      ],
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "combat-starters",
+      "category": "general",
+      "group": "Ships for beginners",
+      "title": "Combat starters",
+      "body": [
+        {
+          "p": "The Vulture, Alliance Chieftain, Krait Mk II, Python Mk II and Fer-de-Lance suit massacre and RES work."
+        }
+      ],
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)",
+      "confirmed": "2 Sep 2026",
+      "status": "current"
+    },
+    {
+      "id": "engineer-the-fsd-first",
+      "category": "general",
+      "group": "Ships for beginners",
+      "title": "Engineer the FSD first",
+      "body": [
+        {
+          "p": "A G5 \"Increased Range\" FSD from Farseer or Martuuk, plus the Guardian FSD Booster, cuts travel time for every other activity."
+        }
+      ],
+      "source": "[Fandom: Felicity Farseer](https://elite-dangerous.fandom.com/wiki/Felicity_Farseer), [forum: Guardian FSD Booster 2025](https://forums.frontier.co.uk/threads/guardian-fsd-booster-2025.634816/)",
+      "status": "current"
+    }
+  ],
+  "patched": [
+    {
+      "what": "Kill Warrant Scanner",
+      "change": "Removed. Credits refunded. Every bounty now pays on kill.",
+      "when": "9 Dec 2026",
+      "source": "[4.5.0.0](https://www.elitedangerous.com/news/updates/4-5-0-0)"
+    },
+    {
+      "what": "Interstellar Factors",
+      "change": "Removed. Clear fines and bounties at an Administrative Contact or Record Cleaner, or in prison.",
+      "when": "9 Dec 2026",
+      "source": "[4.5.0.0](https://www.elitedangerous.com/news/updates/4-5-0-0)"
+    },
+    {
+      "what": "Anonymous Access",
+      "change": "Removed. Stations now identify you first.",
+      "when": "9 Dec 2026",
+      "source": "[4.5.0.0](https://www.elitedangerous.com/news/updates/4-5-0-0)"
+    },
+    {
+      "what": "Anarchy systems",
+      "change": "Inhabited ones are now Criminal systems with enforcers. \"Kill anyone in anarchy\" farming tips need rechecking.",
+      "when": "9 Dec 2026",
+      "source": "[4.5.0.0](https://www.elitedangerous.com/news/updates/4-5-0-0)"
+    },
+    {
+      "what": "Massacre / assassination missions",
+      "change": "\"Adjusted ... to suppress crimes\". Effect on stacking unknown.",
+      "when": "9 Dec 2026",
+      "source": "[4.5.0.0](https://www.elitedangerous.com/news/updates/4-5-0-0)"
+    },
+    {
+      "what": "Jameson Crash Site",
+      "change": "Buffed: 4 → 9 data points. Relogging no longer needed.",
+      "when": "2025",
+      "source": "[edblackbox](https://edblackbox.com/guides/engineering/materials-and-farming/jameson-crash-site.html)"
+    },
+    {
+      "what": "HGE and mission material rewards",
+      "change": "Buffed a lot. This made Dav's Hope, Crystalline Shards and brain trees relatively slower.",
+      "when": "Jul–Aug 2024",
+      "source": "[forum guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)"
+    },
+    {
+      "what": "Relogging HGEs",
+      "change": "No longer respawns them.",
+      "when": "Earlier",
+      "source": "[forum guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)"
+    },
+    {
+      "what": "Brain tree \"flak\" limpet gathering",
+      "change": "Changed limpet flight. Reported broken, but disputed.",
+      "when": "Dec 2025",
+      "source": "[forum guide](https://forums.frontier.co.uk/threads/engineering-ships-raw-encoded-and-manufactured-materials-farming-guide.625261/)"
+    },
+    {
+      "what": "Distribution Centre wake scanning",
+      "change": "Not worth it now. Trade down from Jameson instead.",
+      "when": "Jun 2026",
+      "source": "[forum](https://forums.frontier.co.uk/threads/engineers-farming-datamined-wake-exceptions.283539/)"
+    },
+    {
+      "what": "Dav's Hope location",
+      "change": "Moved with the 4.0 engine. Old coordinates are wrong.",
+      "when": "4.0",
+      "source": "[edblackbox](https://edblackbox.com/guides/engineering/materials-and-farming/davs-hope.html)"
+    },
+    {
+      "what": "Ram Tah Guardian missions",
+      "change": "Payout cut from 201M to 111M.",
+      "when": "Jul 2017",
+      "source": "[forum](https://forums.frontier.co.uk/threads/ancient-guardians-mission-guide-step-by-step-111mcr-was-201mcr.358893/)"
+    },
+    {
+      "what": "Robigo passenger run",
+      "change": "Less reliable since colonisation spread missions out.",
+      "when": "2025",
+      "source": "[Boostroom](https://boostroom.com/blog/elite-dangerous-credits-guide-best-ways-to-make-money-fast)"
+    },
+    {
+      "what": "Mining market crashes",
+      "change": "Selling big loads lowers the price at that market, which slows mining income.",
+      "when": "2023",
+      "source": "A 2023 Steam forum reply quoted in search results. The thread was not opened."
+    },
+    {
+      "what": "Thargoid war tips",
+      "change": "The war is over. Tips like \"passenger missions at damaged stations\" and AX conflict zones no longer apply.",
+      "when": "War end (date not confirmed)",
+      "source": "[Fandom: Thargoid Titan](https://elite-dangerous.fandom.com/wiki/Thargoid_Titan)"
+    },
+    {
+      "what": "EDDB.io",
+      "change": "Shut down in April 2023. Old guides that link to it are dead ends. Use Inara or Spansh.",
+      "when": "Apr 2023",
+      "source": "[MMODude](https://www.mmodude.com/farming-guides/elite-dangerous-credits-farming-guide/)"
+    }
+  ]
+}

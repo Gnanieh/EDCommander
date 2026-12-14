@@ -7,8 +7,28 @@
 
 import { pathToFileURL } from 'node:url'
 
-/** Sites the app links out to: Inara and Spansh lookups, and its own GitHub releases page. */
-const EXTERNAL_HOSTS = new Set(['inara.cz', 'spansh.co.uk', 'github.com'])
+/**
+ * Sites the app links out to: Inara and Spansh lookups, its own GitHub releases page, and the
+ * sources the Tips tab cites. A test checks that every tip link is on this list.
+ */
+const EXTERNAL_HOSTS = new Set([
+  'inara.cz',
+  'spansh.co.uk',
+  'github.com',
+  // Tips sources
+  'elitedangerous.com',
+  'forums.frontier.co.uk',
+  'issues.frontierstore.net',
+  'elite-dangerous.fandom.com',
+  'edblackbox.com',
+  'boostroom.com',
+  'pilot-gaming.com',
+  'steamcommunity.com',
+  'gamerant.com',
+  'sites.google.com',
+  'spacejock.com.au',
+  'mmodude.com'
+])
 
 /**
  * True if the URL is the app's own renderer page: the dev server origin in development,

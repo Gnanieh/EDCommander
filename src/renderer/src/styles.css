@@ -343,6 +343,28 @@ table.route input { accent-color: var(--or); }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .btn:disabled { opacity: 0.4; cursor: default; border-color: var(--line); }
 
+/* tips */
+.tip-legend { margin: 0 0 16px; }
+.tip-legend .chip { margin-right: 2px; }
+.tips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+.tip-g + .tip-g { margin-top: 24px; }
+.tip-gh { font-size: 22px; margin: 0 0 10px; color: var(--or); }
+.tip-h { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.tip-h h3 { font-size: 20px; line-height: 1.25; }
+.tip-cat { color: var(--dim); font-size: 13px; margin: 2px 0 0; }
+.tip-b { font-size: 15px; }
+.tip-b p { margin: 8px 0 0; }
+.tip-b ul, .tip-b ol { margin: 6px 0 0; padding-left: 22px; }
+.tip-b li + li { margin-top: 2px; }
+.tip code { font: 13px Consolas, ui-monospace, monospace; background: #07090c; border: 1px solid var(--line); padding: 0 4px; }
+.tip-f { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: 13px; }
+.tip-f div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 10px; }
+.tip-f dt { color: var(--dim); }
+.tip-f dd { margin: 0; overflow-wrap: anywhere; }
+.tip-intro { margin: 0 0 10px; }
+table.tip-t td { vertical-align: top; font-size: 14px; }
+table.tip-t td.nw { white-space: nowrap; }
+
 @media (max-width: 1000px) {
   .grid3 { grid-template-columns: minmax(0, 1fr); }
 }

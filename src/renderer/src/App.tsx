@@ -14,6 +14,7 @@ import Colony from './views/Colony'
 import StarMap from './views/StarMap'
 import Route from './views/Route'
 import WaypointsView from './views/Waypoints'
+import Tips from './views/Tips'
 import { UpdateNotes } from './components/UpdateNotes'
 import { UpdateCheckButton, UpdatePopup, useUpdatePrompt } from './components/UpdatePrompt'
 import { keyLabel, useNow, useOverlayState, useRoute, useSnapshot, useUpdateState, useWaypoints } from './hooks'
@@ -30,7 +31,8 @@ const TABS: [string, string][] = [
   ['fleet', 'Fleet'],
   ['engineers', 'Engineers'],
   ['inventory', 'Inventory'],
-  ['career', 'Career']
+  ['career', 'Career'],
+  ['tips', 'Tips']
 ]
 
 function useHash(): string {
@@ -110,6 +112,7 @@ export default function App() {
   else if (tab === 'engineers') view = <Engineers s={s} />
   else if (tab === 'inventory') view = <Inventory s={s} sub={hash.split('-')[1] ?? 'materials'} />
   else if (tab === 'career') view = <Career s={s} sub={hash.split('-')[1] ?? 'overview'} />
+  else if (tab === 'tips') view = <Tips sub={hash.split('-')[1] ?? 'recent'} />
   else view = <Hud s={s} now={now} />
 
   return (
