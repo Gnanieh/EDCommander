@@ -15,6 +15,7 @@ import Route from './views/Route'
 import WaypointsView from './views/Waypoints'
 import Tips from './views/Tips'
 import { SubNav } from './components/ui'
+import { NotifySettings } from './components/NotifySettings'
 import { UpdateNotes } from './components/UpdateNotes'
 import { UpdateCheckButton, UpdatePopup, useUpdatePrompt } from './components/UpdatePrompt'
 import { keyLabel, useNow, useOverlayState, useRoute, useSnapshot, useUpdateState, useWaypoints } from './hooks'
@@ -64,6 +65,10 @@ export default function App() {
   const waypoints = useWaypoints()
   const [notes, setNotes] = useState<NotesState>()
   const [notesOpen, setNotesOpen] = useState<'update' | 'all'>()
+  const [notifyOpen, setNotifyOpen] = useState(false)
+
+  // A click on a Windows notification opens its tab.
+  useEffect(() => window.ed.onNavigate((h) => (location.hash = h)), [])
 
   // The first start after an update opens the notes once.
   useEffect(() => {
@@ -197,6 +202,7 @@ export default function App() {
                 </button>
               </>
             ) : null}
+            <button className="btn sm" aria-haspopup="dialog" onClick={() => setNotifyOpen(true)} title="Choose which Windows notifications to show">Notifications</button>
             <button className="btn sm" aria-haspopup="dialog" onClick={() => setNotesOpen('all')}>Update notes</button>
             <UpdateCheckButton up={up} checking={prompt.checking} result={prompt.result} onCheck={() => void prompt.check()} />
             <button className="btn sm" onClick={() => void window.ed.openFolder()}>Open folder</button>
@@ -205,6 +211,7 @@ export default function App() {
         </div>
       </footer>
       {notesOpen && notes ? <UpdateNotes mode={notesOpen} current={notes.current} updatedFrom={notes.updatedFrom} onClose={closeNotes} /> : null}
+      {notifyOpen ? <NotifySettings onClose={() => setNotifyOpen(false)} /> : null}
       {prompt.open && up?.version ? <UpdatePopup up={{ ...up, version: up.version }} onClose={prompt.close} /> : null}
     </>
   )

@@ -4,6 +4,7 @@ import type { Route } from '../shared/route'
 import type { Pin } from '../shared/engineering'
 import type { Waypoints } from '../shared/waypoints'
 import type { NotesState } from '../shared/changelog'
+import type { AlertPrefs } from '../shared/notify'
 
 declare global {
   interface Window {
@@ -45,6 +46,12 @@ declare global {
         save(w: Waypoints): Promise<Waypoints>
         on(cb: (w: Waypoints) => void): () => void
       }
+      notify: {
+        get(): Promise<AlertPrefs>
+        set(p: AlertPrefs): Promise<AlertPrefs>
+        test(): Promise<boolean>
+      }
+      onNavigate(cb: (hash: string) => void): () => void
       overlay: {
         get(): Promise<OverlayState>
         on(cb: (s: OverlayState) => void): () => void

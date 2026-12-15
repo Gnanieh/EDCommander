@@ -39,6 +39,16 @@ The **Show overlay** and **Move overlay** buttons in the panel do the same. If a
 
 The overlay works when the game runs in **borderless** or **windowed** mode. Nothing can draw over exclusive fullscreen.
 
+### Windows notifications
+
+While the game is running, the app can tell you, with a Windows notification:
+
+- **Mission about to expire:** an active mission has 30 minutes or less left. Each mission warns once; several at the same time come as one notification.
+- **Low fuel:** the game's own low-fuel warning (under 25% of the main tank), with what's left. It warns again only after the tank was above 25%.
+- **Quest step done:** your journals meet a step of a [personal quest](#personal-quests).
+
+Click a notification to open its tab. **Notifications** at the bottom of the window turns each kind on or off and sends a test. They're all on to start with. None show while the game isn't running, nor for what the app reads from older journals at start-up. If none appear, check that Windows allows notifications from ED Commander and that *Do not disturb* is off: Windows can turn it on by itself while you play a game.
+
 ## Personal quests
 
 Under **Missions → Personal quests** you can plan a goal with any AI assistant and track it in the app:
@@ -169,7 +179,7 @@ The first start reads every journal, which takes a while with years of them. The
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh or EDGalaxy route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
+- **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, which notifications you turned off, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh or EDGalaxy route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
 - **Update check:** at start-up, every 6 hours and when you click **Check for updates**, the app asks GitHub for the latest release and its notes. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links, and the sources linked from Tips, open in your browser, where those sites' own policies apply.
@@ -247,7 +257,7 @@ A dev build can't update. To try the footer and the popup anyway, set `ED_UPDATE
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh, GitHub and the sites the Tips tab cites (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
-- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left), the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius), the exobiology sample spacing (`exobio.ts`) and the Tips text (`tips.ts`, reading `data/tips.json`).
+- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left), the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius), the exobiology sample spacing (`exobio.ts`), the notification rules (`notify.ts`, shown by the main process) and the Tips text (`tips.ts`, reading `data/tips.json`).
 - **Motion** is CSS only (no animation library), in `styles.css`: entrances ease out over 200 ms, bars glide between values, buttons dip to 97% while pressed, table pages stagger in 30 ms a row, and a confirmation pulses once. Only `transform` and `opacity` animate, and Windows' *Show animations* setting (reduced motion) turns movement off.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
@@ -258,21 +268,20 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 
 **Next**
 
-1. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
-2. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
-3. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
+1. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
+2. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`, and a notification when a carrier jump is done.
 
 **Then**
 
-4. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
-5. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
+3. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
+4. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
 
 **Later**
 
-6. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
-7. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
-8. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
-9. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
+5. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
+6. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
+7. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
+8. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
 Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them.
 
@@ -280,7 +289,7 @@ Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations v
 
 ### Unreleased
 
-_Nothing yet._
+- **Windows notifications** while you play: a mission with 30 minutes or less left, low fuel, and a personal quest step done. Click one to open its tab. **Notifications** at the bottom of the window turns each kind on or off and sends a test.
 
 ### 0.17.0 (2026-12-14)
 
