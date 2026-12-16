@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { CommanderState, InvItem, MaterialType } from '@shared/types'
-import { MATERIALS, MATERIAL_CAP, blueprintName } from '@shared/names'
+import { MATERIALS, MATERIAL_CAP, blueprintName, isRareCommodity } from '@shared/names'
 import { Bar, Empty, Fig, Panel, Pips } from '../components/ui'
 import { ago, credits, duration, num, pct } from '../format'
 import Trader from './Trader'
@@ -156,7 +156,12 @@ function InvTable({ items, unit }: { items: InvItem[]; unit?: string }) {
       <tbody>
         {items.map((i, n) => (
           <tr key={i.name + n}>
-            <td>{i.label}{i.mission ? <span className="chip info tiny">Mission</span> : null}{i.stolen ? <span className="chip bad tiny">Stolen {i.stolen}</span> : null}</td>
+            <td>
+              {i.label}
+              {isRareCommodity(i.name) ? <span className="chip warn tiny" title="Sells for more the farther you take it from the one station that sells it">Rare</span> : null}
+              {i.mission ? <span className="chip info tiny">Mission</span> : null}
+              {i.stolen ? <span className="chip bad tiny">Stolen {i.stolen}</span> : null}
+            </td>
             <td className="r nowrap"><b>{num(i.count)}</b>{unit ? ` ${unit}` : ''}</td>
           </tr>
         ))}

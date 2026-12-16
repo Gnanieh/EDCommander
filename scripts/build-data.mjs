@@ -1,6 +1,11 @@
 // Rebuilds src/shared/data/*.json from EDCD's FDevIDs reference tables.
 // Run with: npm run data
 import { writeFile } from 'node:fs/promises'
+import { EXPERIMENTAL_EFFECT_COSTS } from '@elite-dangerous-almanac/core/ships/experimental-effect-costs'
+import { BLUEPRINTS as ALMANAC_BLUEPRINTS } from '@elite-dangerous-almanac/core/ships/blueprints'
+import { BLUEPRINT_COSTS, BLUEPRINT_MERC_COIN_COSTS } from '@elite-dangerous-almanac/core/ships/blueprint-costs'
+import { ALL_COMMODITIES } from '@elite-dangerous-almanac/core/commodities'
+import { ALL_MATERIALS, ALL_MICRO_RESOURCES } from '@elite-dangerous-almanac/core/materials'
 
 const BASE = 'https://raw.githubusercontent.com/EDCD/FDevIDs/master/'
 const OUT = new URL('../src/shared/data/', import.meta.url)
@@ -46,14 +51,22 @@ for (const r of await table('material')) {
   const category = r.category && r.category !== 'None' ? r.category : undefined
   materials[r.symbol.toLowerCase()] = { name: r.name.trim(), type: r.type, grade: Number(r.rarity), category }
 }
-// Names the game writes that EDCD's tables don't list yet. Names are the journal's own _Localised text,
-// grades from EDDI's Material.cs. An entry upstream always wins, so these drop out once EDCD adds them.
-const EXTRA_MATERIALS = {
-  tg_causticshard: { name: 'Caustic Shard', type: 'Manufactured', grade: 2 },
-  tg_causticgeneratorparts: { name: 'Corrosive Mechanisms', type: 'Manufactured', grade: 3 },
-  tg_causticcrystal: { name: 'Caustic Crystal', type: 'Manufactured', grade: 4 }
+// Almanac-Core fills in the names EDCD's tables don't list yet (Thargoid materials, rare goods, Powerplay
+// data). Where both name an entry and the names differ, EDCD's stays and the script prints both.
+const capital = (s) => s[0].toUpperCase() + s.slice(1)
+function fillFromAlmanac(what, table, list, entry) {
+  let added = 0
+  for (const x of Array.isArray(list) ? list : Object.values(list)) {
+    const k = x.symbol.toLowerCase()
+    if (!table[k]) {
+      table[k] = entry(x)
+      added++
+    } else if (table[k].name !== x.name) console.log(`${what} ${k}: keeps EDCD's "${table[k].name}", not Almanac's "${x.name}"`)
+  }
+  console.log(`${what}: ${added} added from Almanac`)
 }
-for (const [k, m] of Object.entries(EXTRA_MATERIALS)) materials[k] ??= m
+// Materials EDCD lacks are Guardian or Thargoid ones, which traders don't take, so they get no category.
+fillFromAlmanac('materials', materials, ALL_MATERIALS, (m) => ({ name: m.name, type: capital(m.category), grade: m.grade }))
 await save('materials', materials)
 
 // Engineering recipes from EDCD/coriolis-data, keyed by the journal's BlueprintName / ExperimentalEffect.
@@ -84,10 +97,28 @@ const GROUP = {
 }
 const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase())
 
+// Experimental recipes come from Almanac-Core where it has the symbol. coriolis-data gives some
+// experimentals another module's recipe (Thermo Block on a shield generator gets the booster's);
+// docs/ALMANAC-CORE-REVIEW.md lists them. The script prints every recipe Almanac changes.
+function almanacCost(list, where) {
+  const out = {}
+  for (const m of list) {
+    const sym = m.symbol.toLowerCase()
+    if (!materials[sym]) throw new Error(`${where}: unknown Almanac material "${m.symbol}"`)
+    out[sym] = m.count
+  }
+  return out
+}
+const almanacRecipe = (k) => (EXPERIMENTAL_EFFECT_COSTS[k] ? almanacCost(EXPERIMENTAL_EFFECT_COSTS[k], k) : undefined)
+const sameRecipe = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, n]) => b[k] === n)
 const specials = await coriolis('specials')
 const experimentals = {}
 for (const [k, x] of Object.entries(specials)) {
-  if (x.components) experimentals[k] = { name: x.name, cost: recipe(x.components, k) }
+  if (!x.components) continue
+  const theirs = recipe(x.components, k)
+  const almanac = almanacRecipe(k)
+  if (almanac && !sameRecipe(almanac, theirs)) console.log(`${k}: Almanac recipe ${JSON.stringify(almanac)} replaces coriolis ${JSON.stringify(theirs)}`)
+  experimentals[k] = { name: x.name, cost: almanac && !sameRecipe(almanac, theirs) ? almanac : theirs }
 }
 // Which experimentals each blueprint's modules accept, from coriolis' per-module lists.
 const coriolisModules = await coriolis('modules')
@@ -112,6 +143,35 @@ for (const [k, b] of Object.entries(coriolisBlueprints)) {
     grades,
     x: x.length ? x : undefined
   }
+}
+// Blueprints coriolis-data doesn't have, from Almanac-Core: the Operations recipes, most of them for
+// one Mercenary module and paid partly in Merc Coin, and Anti-Guardian Zone Resistance. Their names
+// read "Module — Recipe"; the few without a module part are named here, so an unknown one stops the build.
+// Keys coriolis-data has as variants (MC_Overcharged) stay out: the game writes Weapon_Overcharged.
+const ALMANAC_MODULE = {
+  BeamLaser_ThermalPlasmaConversion: 'Beam laser',
+  BurstLaser_ThermalPlasmaConversion: 'Burst laser',
+  PulseLaser_ThermalPlasmaConversion: 'Pulse laser',
+  GuardianModule_Sturdy: 'Guardian modules and weapons'
+}
+const groups = new Map(Object.values(blueprints).map((b) => [b.module.toLowerCase(), b.module]))
+const sentence = (s) => groups.get(s.toLowerCase()) ?? s[0].toUpperCase() + s.slice(1).toLowerCase()
+// The module a Mercenary recipe is for, from its key: S5C1 is a 5E, Small a small mount.
+function variant(k) {
+  const sc = /S(\d)C(\d)_/.exec(k)
+  if (sc) return ` (${sc[1]}${'EDCBA'[Number(sc[2]) - 1]})`
+  const mount = /(Small|Medium|Large|Huge)_/.exec(k)
+  return mount ? ` (${mount[1].toLowerCase()})` : ''
+}
+for (const [k, b] of Object.entries(ALMANAC_BLUEPRINTS)) {
+  if (blueprints[k] || coriolisBlueprints[k]) continue
+  const [moduleName, recipeName] = b.name.includes(' — ') ? b.name.split(' — ') : [ALMANAC_MODULE[k], b.name]
+  if (!moduleName) throw new Error(`${k}: add its module to ALMANAC_MODULE`)
+  const grades = {}
+  for (const [g, list] of Object.entries(BLUEPRINT_COSTS[k] ?? {})) grades[g] = almanacCost(list, `${k} G${g}`)
+  if (!Object.keys(grades).length) throw new Error(`${k}: no Almanac costs`)
+  blueprints[k] = { name: titleCase(recipeName) + variant(k), module: sentence(moduleName), grades, coins: BLUEPRINT_MERC_COIN_COSTS[k] }
+  console.log(`${k}: added from Almanac as ${blueprints[k].module} / ${blueprints[k].name}`)
 }
 await save('blueprints', blueprints)
 await save('experimentals', experimentals)
@@ -170,10 +230,12 @@ await save('ships', ships)
 
 const commodities = {}
 for (const r of await table('commodity')) commodities[r.symbol.toLowerCase()] = { name: r.name, cat: r.category }
+fillFromAlmanac('commodities', commodities, ALL_COMMODITIES, (c) => ({ name: c.name, cat: c.category }))
+// rare: sold at one station only, worth more the farther from it you sell.
+for (const c of ALL_COMMODITIES) if (c.rare) commodities[c.symbol.toLowerCase()].rare = true
 await save('commodities', commodities)
 
 const micro = {}
 for (const r of await table('microresources')) micro[r.symbol.toLowerCase()] = { name: r['English name'], cat: r.category }
-// Powerplay data the game writes that EDCD doesn't list yet (name and category from the journal).
-micro.powerspyware ??= { name: 'Power Tracker Malware', cat: 'Data' }
+fillFromAlmanac('microresources', micro, ALL_MICRO_RESOURCES, (m) => ({ name: m.name, cat: capital(m.category) }))
 await save('microresources', micro)

@@ -179,7 +179,7 @@ function EngineerDialog({ s, e, onClose }: { s: CommanderState; e: Engineer; onC
           </div>
         ) : <Empty>Pick a module type to see its blueprints, the materials per grade and its experimental effects.</Empty>}
         <div className="qfoot">
-          <span className="dim sm">Materials per roll, with what you hold in brackets. Source: coriolis-data. Pins add to the <a href="#inventory-trader">Material trader</a> shopping list.</span>
+          <span className="dim sm">Materials per roll, with what you hold in brackets. Sources: coriolis-data, and Almanac-Core for experimental recipes. Pins add to the <a href="#inventory-trader">Material trader</a> shopping list.</span>
         </div>
       </Panel>
     </dialog>

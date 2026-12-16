@@ -3,6 +3,7 @@ import modulesData from './data/modules.json'
 import shipsData from './data/ships.json'
 import commoditiesData from './data/commodities.json'
 import microData from './data/microresources.json'
+import blueprintsData from './data/blueprints.json'
 import type { MaterialType } from './types'
 
 /** category: the material trader's row ("1".."7" for raw). Absent for Guardian and Thargoid materials, which can't be traded. */
@@ -12,7 +13,8 @@ interface ModuleInfo { name: string; cat: string; cls: string; rating: string; m
 export const MATERIALS = materialsData as Record<string, MaterialInfo>
 const MODULES = modulesData as Record<string, ModuleInfo>
 const SHIPS = shipsData as Record<string, string>
-const COMMODITIES = commoditiesData as Record<string, { name: string; cat: string }>
+/** rare: a rare good, sold at one station and worth more the farther from it you sell. */
+const COMMODITIES = commoditiesData as Record<string, { name: string; cat: string; rare?: boolean }>
 const MICRO = microData as Record<string, { name: string; cat: string }>
 
 /** Storage cap per material grade (raw, manufactured and encoded share it). */
@@ -24,8 +26,11 @@ export const GRADE_NAMES: Record<MaterialType, string[]> = {
   Encoded: ['', 'Very common', 'Common', 'Standard', 'Rare', 'Very rare']
 }
 
+// Journal symbols are untrusted: "constructor" must not find Object.prototype.
+const own = <T,>(table: Record<string, T>, sym: string): T | undefined => (Object.hasOwn(table, sym) ? table[sym] : undefined)
+
 export function materialInfo(sym: string): MaterialInfo | undefined {
-  return MATERIALS[sym.toLowerCase()]
+  return own(MATERIALS, sym.toLowerCase())
 }
 
 export function shipName(type: string): string {
@@ -57,11 +62,13 @@ export function isCosmetic(item: string): boolean {
 }
 
 export function commodityName(sym: string, fallback?: string): string {
-  return COMMODITIES[sym.toLowerCase()]?.name ?? fallback ?? prettify(sym)
+  return own(COMMODITIES, sym.toLowerCase())?.name ?? fallback ?? prettify(sym)
 }
 
+export const isRareCommodity = (sym: string): boolean => own(COMMODITIES, sym.toLowerCase())?.rare === true
+
 export function microName(sym: string, fallback?: string): string {
-  return MICRO[sym.toLowerCase()]?.name ?? fallback ?? prettify(sym)
+  return own(MICRO, sym.toLowerCase())?.name ?? fallback ?? prettify(sym)
 }
 
 const BLUEPRINTS: Record<string, string> = {
@@ -116,8 +123,14 @@ const BLUEPRINTS: Record<string, string> = {
   ShieldCellBank_Specialised: 'Specialised'
 }
 
+const BLUEPRINT_TABLE = blueprintsData as Record<string, { name: string }>
+
+/** The hand-kept names first, then the blueprint table's, then a guess from the symbol. */
 export function blueprintName(bp: string): string {
-  return BLUEPRINTS[bp] ?? prettify(bp.includes('_') ? bp.slice(bp.indexOf('_') + 1) : bp)
+  // Journal values are untrusted: "constructor" must not find Object.prototype.
+  if (Object.hasOwn(BLUEPRINTS, bp)) return BLUEPRINTS[bp]
+  if (Object.hasOwn(BLUEPRINT_TABLE, bp)) return BLUEPRINT_TABLE[bp].name
+  return prettify(bp.includes('_') ? bp.slice(bp.indexOf('_') + 1) : bp)
 }
 
 export function prettify(s: string): string {

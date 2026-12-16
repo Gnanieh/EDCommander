@@ -8,8 +8,11 @@ import type { CommanderState, ShipModule } from './types'
 
 /** Materials per roll, by material symbol. */
 export type Cost = Record<string, number>
-/** A blueprint keyed by the journal's BlueprintName. grades: "1".."5", only the ones it has. x: experimentals it accepts. */
-export interface Blueprint { name: string; module: string; grades: Record<string, Cost>; x?: string[] }
+/**
+ * A blueprint keyed by the journal's BlueprintName. grades: "1".."5", only the ones it has.
+ * coins: Merc Coin per roll, by grade, for the recipes that charge it. x: experimentals it accepts.
+ */
+export interface Blueprint { name: string; module: string; grades: Record<string, Cost>; coins?: Record<string, number>; x?: string[] }
 
 export const BLUEPRINTS = blueprintsData as Record<string, Blueprint>
 export const EXPERIMENTALS = experimentalsData as Record<string, { name: string; cost: Cost }>
@@ -163,6 +166,22 @@ export function pinNeeds(pins: Pin[], s: CommanderState): MaterialNeed[] {
       return { sym, next: next[sym] ?? 0, target: target[sym], held, missing: Math.max(0, target[sym] - held) }
     })
     .sort((a, b) => Number(b.missing > 0) - Number(a.missing > 0) || (MATERIALS[a.sym]?.name ?? a.sym).localeCompare(MATERIALS[b.sym]?.name ?? b.sym))
+}
+
+/** Merc Coin all pins need, for each pin's next grade and to its target, from the same rolls as pinNeeds. */
+export function pinCoins(pins: Pin[], s: CommanderState): { next: number; target: number } {
+  let next = 0
+  let target = 0
+  for (const pin of pins) {
+    const coins = BLUEPRINTS[pin.blueprint]?.coins
+    const plan = coins ? pinPlan(pin, s) : undefined
+    plan?.steps.forEach((st, i) => {
+      const n = (coins?.[st.grade] ?? 0) * st.rolls
+      target += n
+      if (i === 0) next += n
+    })
+  }
+  return { next, target }
 }
 
 /** Re-checks pins read from disk or sent over IPC; drops anything malformed or unknown. */
