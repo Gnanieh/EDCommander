@@ -586,3 +586,45 @@ table.wps td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ecost th, .ecost td { padding-top: 5px; padding-bottom: 5px; }
 .ecost .short { color: var(--or); }
 .ebps .ecost tr:last-child > * { border-bottom: 0; }
+
+/* Ship planner (Ships → Planner) */
+.pstart { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pstart select, .pctl select { font: 15px Saira, sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: 0 10px; min-height: 44px; }
+.pstart select { flex: 1 1 14em; }
+.pstart select:focus, .pctl select:focus, .pname:focus { border-color: var(--or); outline: none; }
+.warnt { color: var(--or); }
+.pbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pname { font: 15px Saira, sans-serif; color: var(--ink); background: var(--panel); border: 1px solid var(--line); padding: 0 12px; min-height: 44px; width: min(100%, 13em); }
+.plan { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.plan .stack-col { position: sticky; top: 62px; }
+.mod.prow { grid-template-columns: 8.5em minmax(0, 1fr) auto auto; }
+.prow.off .mn { color: var(--dim); }
+.prow .mn .eng { display: block; }
+.pctl { display: inline-flex; align-items: center; gap: 6px; }
+.pctl .check { min-height: 32px; gap: 6px; }
+.pctl select { min-height: 32px; padding: 0 6px; font-size: 13px; }
+.pfigs .k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; margin-bottom: 14px; }
+.pfigs .fig-n b { font-size: 22px; }
+.pfigs dl.ro > div { grid-template-columns: 10em minmax(0, 1fr); }
+.pprob { margin: 12px 0 0; padding-left: 18px; color: var(--or); font-size: 13px; }
+.qdialog.ppick { width: min(820px, calc(100vw - 32px)); }
+table.popts tr.cur td { color: var(--or); }
+table.popts td .dim { font-size: 12px; }
+.pschem { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 8px; color: #3a4552; }
+.pschem > div { display: grid; justify-items: center; }
+.pschem svg { width: 100%; height: auto; }
+.pschem [data-feature] > * { fill-opacity: 0.3; }
+.pschem .slot { cursor: pointer; }
+.pschem .slot path, .pschem .slot circle { fill: var(--dim); fill-opacity: 0.5; }
+.pschem .slot:hover path, .pschem .slot:hover circle { fill-opacity: 0.85; }
+.pschem .slot.hot path, .pschem .slot.hot circle { fill: var(--or); fill-opacity: 1; }
+.prow.hot { background: var(--panel2); }
+table.ppow th, table.ppow td { padding-top: 4px; padding-bottom: 4px; border-bottom: 0; }
+table.ppow th { width: 2.5em; }
+table.ppow td.r { width: 6em; }
+@media (max-width: 900px) {
+  .plan .stack-col { position: static; }
+  .mod.prow { grid-template-columns: minmax(0, 1fr) auto; }
+  .prow .pctl { grid-column: 1; }
+  .pfigs .k { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

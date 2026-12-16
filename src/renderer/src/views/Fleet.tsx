@@ -112,7 +112,7 @@ function ModuleRow({ m }: { m: ShipModule }) {
 export function ShipDetail({ s, id }: { s: CommanderState; id: string }) {
   const ships = Object.values(s.ships)
   const i = ships.findIndex((x) => String(x.id) === id)
-  if (i < 0) return <Empty>That ship isn't in your fleet any more. <a href="#engineers-fleet">Back to fleet</a></Empty>
+  if (i < 0) return <Empty>That ship isn't in your fleet any more. <a href="#ships">Back to fleet</a></Empty>
   const sh = ships[i]
   const prev = ships[(i + ships.length - 1) % ships.length]
   const next = ships[(i + 1) % ships.length]
@@ -120,7 +120,7 @@ export function ShipDetail({ s, id }: { s: CommanderState; id: string }) {
 
   return (
     <>
-      <p className="crumb"><a href="#engineers-fleet">Fleet</a> / {shipLabel(sh)}</p>
+      <p className="crumb"><a href="#ships">Fleet</a> / {shipLabel(sh)}</p>
       <div className="sh">
         <div>
           <h2 className="title nomb">{shipLabel(sh)}</h2>
@@ -138,7 +138,14 @@ export function ShipDetail({ s, id }: { s: CommanderState; id: string }) {
       {sh.hullHealth != null && sh.hullHealth < 1 ? (
         <div className="hullwarn"><span>Hull {Math.round(sh.hullHealth * 100)}%</span><Bar value={sh.hullHealth * 100} tone="red" label="Hull" /></div>
       ) : null}
-      <Panel aside={sh.loadoutAt ? <span className="dim sm">Loadout as of {dateTime(sh.loadoutAt)} ({ago(sh.loadoutAt)})</span> : null}>
+      <Panel
+        aside={sh.loadoutAt ? (
+          <span className="qaside">
+            <span className="dim sm">Loadout as of {dateTime(sh.loadoutAt)} ({ago(sh.loadoutAt)})</span>
+            <a className="btn sm" href={`#ships-planner-${sh.id}`}>Plan a refit</a>
+          </span>
+        ) : null}
+      >
         {mods.length ? GROUPS.map((g) => {
           const rows = mods.filter((m) => slotInfo(m.slot).group === g).sort((a, b) => slotInfo(a.slot).order - slotInfo(b.slot).order)
           if (!rows.length) return null

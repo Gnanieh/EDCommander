@@ -8,6 +8,7 @@ import type { OverlayState, Snapshot } from '../shared/types'
 import { latchQuests, sanitizeQuests, type Quest } from '../shared/quests'
 import { parseEdGalaxy, parseSpanshCsv, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../shared/route'
 import { sanitizePins, type Pin } from '../shared/engineering'
+import { sanitizeBuilds, type SavedBuild } from '../shared/builds'
 import { sanitizeWaypoints, waypointHere, type Waypoints } from '../shared/waypoints'
 import { notesOnStart, type NotesState } from '../shared/changelog'
 import icon from '../../resources/icon.ico?asset'
@@ -103,6 +104,27 @@ function savePins(v: unknown): Pin[] {
     // Not fatal: the pins just won't survive a restart.
   }
   return pins
+}
+
+// Saved ship builds (Ships → Planner): the player's own data, like pins.
+const buildsPath = () => join(app.getPath('userData'), 'builds.json')
+
+function loadBuilds(): SavedBuild[] {
+  try {
+    return sanitizeBuilds(JSON.parse(readFileSync(buildsPath(), 'utf8')))
+  } catch {
+    return []
+  }
+}
+
+function saveBuilds(v: unknown): SavedBuild[] {
+  const builds = sanitizeBuilds(v)
+  try {
+    writeFileSync(buildsPath(), JSON.stringify(builds, null, 2))
+  } catch {
+    // Not fatal: the builds just won't survive a restart.
+  }
+  return builds
 }
 
 // The replayed journal state, so a start only reads journals written since. Rebuilt when it doesn't match.
@@ -507,6 +529,8 @@ if (!app.requestSingleInstanceLock()) {
     })
     handle('pins:get', () => loadPins())
     handle('pins:save', (_e, list: unknown) => savePins(list))
+    handle('builds:get', () => loadBuilds())
+    handle('builds:save', (_e, list: unknown) => saveBuilds(list))
     handle('notes:get', () => notes)
     handle('notes:seen', () => {
       settings.lastSeenVersion = notes.current

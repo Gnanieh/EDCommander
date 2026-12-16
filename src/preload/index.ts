@@ -3,6 +3,7 @@ import type { LiveStatus, OverlayState, Snapshot, UpdateState } from '../shared/
 import type { Quest } from '../shared/quests'
 import type { Route } from '../shared/route'
 import type { Pin } from '../shared/engineering'
+import type { SavedBuild } from '../shared/builds'
 import type { Waypoints } from '../shared/waypoints'
 import type { NotesState } from '../shared/changelog'
 
@@ -59,6 +60,10 @@ const api = {
   pins: {
     get: (): Promise<Pin[]> => ipcRenderer.invoke('pins:get'),
     save: (list: Pin[]): Promise<Pin[]> => ipcRenderer.invoke('pins:save', list)
+  },
+  builds: {
+    get: (): Promise<SavedBuild[]> => ipcRenderer.invoke('builds:get'),
+    save: (list: SavedBuild[]): Promise<SavedBuild[]> => ipcRenderer.invoke('builds:save', list)
   },
   notes: {
     get: (): Promise<NotesState> => ipcRenderer.invoke('notes:get'),
