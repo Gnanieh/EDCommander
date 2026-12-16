@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyEvent, createState, type JEvent } from '../src/main/journal/reducer'
 import { BLUEPRINTS, EXPERIMENTALS, MODULE_TYPES, acceptedExperimental, SHIP_ENGINEERS, engineerOffers, moduleOffer, pinNeeds, pinPlan, sanitizePins, shipEngineer, tradeOptions, tradeRate, type Pin } from '../src/shared/engineering'
 import { MATERIALS } from '../src/shared/names'
+import { EXPERIMENTAL_EFFECT_COSTS } from '@elite-dangerous-almanac/core/ships/experimental-effect-costs'
 
 const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
 
@@ -29,6 +30,19 @@ describe('engineering data', () => {
       for (const x of bp.x ?? []) expect(EXPERIMENTALS[x], x).toBeDefined()
     }
     for (const x of Object.values(EXPERIMENTALS)) for (const sym of Object.keys(x.cost)) expect(MATERIALS[sym], sym).toBeDefined()
+  })
+
+  it('takes experimental recipes from Almanac-Core, so the same name on two module types can cost different materials', () => {
+    // coriolis-data gave the shield generator's Thermo Block the booster's recipe.
+    expect(EXPERIMENTALS.special_shield_thermic.cost).toEqual({ wornshieldemitters: 5, uncutfocuscrystals: 3, heatvanes: 1 })
+    expect(EXPERIMENTALS.special_shieldbooster_thermic.cost).not.toEqual(EXPERIMENTALS.special_shield_thermic.cost)
+    let both = 0
+    for (const [k, list] of Object.entries(EXPERIMENTAL_EFFECT_COSTS)) {
+      if (!EXPERIMENTALS[k]) continue
+      both++
+      expect(EXPERIMENTALS[k].cost, k).toEqual(Object.fromEntries(list.map((m) => [m.symbol.toLowerCase(), m.count])))
+    }
+    expect(both).toBeGreaterThan(80)
   })
 
   it('gives each tradeable material a category, one per grade in its row', () => {

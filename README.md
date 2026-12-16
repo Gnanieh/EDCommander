@@ -111,7 +111,7 @@ The ship and module data, the drawings and the sums come from [Almanac-Core](htt
 
 **Ships → Engineers** lists all 25 ship engineers, also the ones your journals don't name yet. Click a name to see the module types that engineer works on, each with the highest grade they offer. Click a module type to see its blueprints: the materials for one roll at each grade, with what you hold, and the experimental effects for that module type. The popup says whether the engineer is unlocked and up to which grade you can roll with them now. Odyssey engineers are listed, but suit and weapon engineering isn't in the planner.
 
-**Pin** adds the blueprint at the highest grade the engineer offers, with an experimental if you pick one, to the pins in the Material trader (below). Which engineer offers what comes from [coriolis-data](https://github.com/EDCD/coriolis-data), the same source as the recipes, and isn't checked in game.
+**Pin** adds the blueprint at the highest grade the engineer offers, with an experimental if you pick one, to the pins in the Material trader (below). Which engineer offers what comes from [coriolis-data](https://github.com/EDCD/coriolis-data), the same source as the blueprint recipes, and isn't checked in game. Experimental recipes come from [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core), because coriolis-data gives some experimentals another module's recipe.
 
 ## Colonisation tracker
 
@@ -206,7 +206,7 @@ ED Commander collects nothing about you. It has no server and no account to send
 | `npm run dist` | Installer and portable exe to `dist/` |
 | `npm run release -- <patch\|minor\|major>` | Checks, version bump, changelog and installer in one go (see below) |
 | `npm run icon` | Re-render `resources/icon.ico` and `icon.png` from `resources/icon.svg` |
-| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and the engineering recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data) |
+| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), the engineering recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data), and the experimental recipes from the installed Almanac-Core package. It prints each experimental recipe that Almanac-Core changes |
 
 To have the tests also replay your own journal folder end to end:
 
@@ -300,6 +300,7 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
+- Fixed 11 experimental recipes in the Engineer planner and the Material trader pins, so pins count the right materials. Examples: Thermo Block, Force Block, Double Braced and Fast Charge on a shield generator; Reflective Plating on a hull reinforcement; Thermal Vent; Drag Munitions. The recipes now come from Almanac-Core.
 - Ship planner, under the new **Ships** tab: plan a refit of one of your ships or a build on a new hull, and see its cost, rebuy, power per priority, mass, jump range, shields, armour and speed as you fit modules. Modules you own count as free, builds can be saved, and the hull drawing lights up the slot you point at. Each ship page has a **Plan a refit** button.
 - **Engineers** is now **Ships**, with **Fleet**, **Planner** and **Engineers** under it. Old links still open the right page.
 
@@ -415,8 +416,8 @@ The app also contains:
 - the Rajdhani and Saira fonts, under the SIL Open Font License 1.1
 - React, electron-updater and their dependencies, under their own permissive licences
 - Electron and Chromium
-- ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and engineering blueprint and experimental recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data); this game data is Frontier's, used under Frontier's terms
-- [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core) for the ship planner: its code under the MIT licence, and ship and module data and hull drawings that are Frontier's, with parts derived from [EDSY](https://github.com/taleden/EDSY) under CC BY-NC 4.0. Its `THIRD_PARTY_NOTICES.md` lists every source and its terms
+- ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and engineering blueprint recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data); this game data is Frontier's, used under Frontier's terms
+- [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core) for the ship planner and the experimental recipes: its code under the MIT licence, and ship and module data and hull drawings that are Frontier's, with parts derived from [EDSY](https://github.com/taleden/EDSY) under CC BY-NC 4.0. Its `THIRD_PARTY_NOTICES.md` lists every source and its terms
 
 The MIT licence above covers this app's own code. It doesn't cover the game data and drawings the app contains, which stay under the terms listed here, some of them non-commercial.
 

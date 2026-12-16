@@ -1,6 +1,7 @@
 // Rebuilds src/shared/data/*.json from EDCD's FDevIDs reference tables.
 // Run with: npm run data
 import { writeFile } from 'node:fs/promises'
+import { EXPERIMENTAL_EFFECT_COSTS } from '@elite-dangerous-almanac/core/ships/experimental-effect-costs'
 
 const BASE = 'https://raw.githubusercontent.com/EDCD/FDevIDs/master/'
 const OUT = new URL('../src/shared/data/', import.meta.url)
@@ -84,10 +85,29 @@ const GROUP = {
 }
 const titleCase = (s) => s.replace(/\b[a-z]/g, (c) => c.toUpperCase())
 
+// Experimental recipes come from Almanac-Core where it has the symbol. coriolis-data gives some
+// experimentals another module's recipe (Thermo Block on a shield generator gets the booster's);
+// docs/ALMANAC-CORE-REVIEW.md lists them. The script prints every recipe Almanac changes.
+function almanacRecipe(k) {
+  const list = EXPERIMENTAL_EFFECT_COSTS[k]
+  if (!list) return undefined
+  const out = {}
+  for (const m of list) {
+    const sym = m.symbol.toLowerCase()
+    if (!materials[sym]) throw new Error(`${k}: unknown Almanac material "${m.symbol}"`)
+    out[sym] = m.count
+  }
+  return out
+}
+const sameRecipe = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, n]) => b[k] === n)
 const specials = await coriolis('specials')
 const experimentals = {}
 for (const [k, x] of Object.entries(specials)) {
-  if (x.components) experimentals[k] = { name: x.name, cost: recipe(x.components, k) }
+  if (!x.components) continue
+  const theirs = recipe(x.components, k)
+  const almanac = almanacRecipe(k)
+  if (almanac && !sameRecipe(almanac, theirs)) console.log(`${k}: Almanac recipe ${JSON.stringify(almanac)} replaces coriolis ${JSON.stringify(theirs)}`)
+  experimentals[k] = { name: x.name, cost: almanac && !sameRecipe(almanac, theirs) ? almanac : theirs }
 }
 // Which experimentals each blueprint's modules accept, from coriolis' per-module lists.
 const coriolisModules = await coriolis('modules')
