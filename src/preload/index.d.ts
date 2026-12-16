@@ -2,6 +2,7 @@ import type { LiveStatus, OverlayState, Snapshot, UpdateState } from '../shared/
 import type { Quest } from '../shared/quests'
 import type { Route } from '../shared/route'
 import type { Pin } from '../shared/engineering'
+import type { SavedBuild } from '../shared/builds'
 import type { Waypoints } from '../shared/waypoints'
 import type { NotesState } from '../shared/changelog'
 
@@ -35,6 +36,10 @@ declare global {
       pins: {
         get(): Promise<Pin[]>
         save(list: Pin[]): Promise<Pin[]>
+      }
+      builds: {
+        get(): Promise<SavedBuild[]>
+        save(list: SavedBuild[]): Promise<SavedBuild[]>
       }
       notes: {
         get(): Promise<NotesState>

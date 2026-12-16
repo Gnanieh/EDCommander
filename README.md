@@ -1,6 +1,6 @@
 # ED Commander
 
-A desktop companion for Elite Dangerous. It reads the journal files the game writes on your PC and turns them into a live, navigable commander panel: HUD, ranks, fleet loadouts, engineers, inventory and career stats.
+A desktop companion for Elite Dangerous. It reads the journal files the game writes on your PC and turns them into a live, navigable commander panel: HUD, ranks, fleet loadouts, a ship planner, engineers, inventory and career stats.
 
 It works offline. It needs no account or key, and everything it shows comes from the files in your journal folder. The only thing it fetches is its own updates: the app checks GitHub Releases at start-up, every 6 hours and when you click **Check for updates** (see [Updates](#updates)).
 
@@ -10,7 +10,8 @@ It works offline. It needs no account or key, and everything it shows comes from
 | --- | --- |
 | **Live HUD** | Current ship, system and station facts, fuel, cargo, legal state, jump range, plotted route, this session's totals, what you're carrying unbanked, and an event log |
 | **Ranks** (under Career) | Pilot and navy ranks with progress, superpower reputation, Powerplay pledge and merits |
-| **Fleet** (under Engineers) | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module |
+| **Fleet** (under Ships) | Every ship you own with jump range, cargo, rebuy and location, and a module search across ships. Each ship has a full loadout page with engineering per module, and a **Plan a refit** button |
+| **Planner** (under Ships) | Plan a build from one of your ships or a new hull, and see its cost, rebuy, power, mass, jump range, shields, armour and speed as you fit modules (see below) |
 | **Unbanked** (on the HUD) | Bounty vouchers and combat bonds by faction, unsold exploration data (systems, bodies, first discoveries) and analysed organic samples, against your current rebuy. All of it is lost if the ship is destroyed. Exploration value is estimated from your own average payout per system, because the journal gives no value per body. Organic samples are priced from what Vista Genomics last paid you for that species |
 | **Exobiology** (on the HUD) | In a system with biological signals, each body with how many species are left and its genera, green once analysed. While you sample, the count of 3 and how far you are from your earlier samples against the genus's minimum distance (see below) |
 | **Missions** | Active missions sorted by time left, with reward and destination, and the ones whose destination is your current system marked. In a wing, it names your wingmates and notes that missions they share with you can't be listed: the game only writes those to the journal of the wingmate who took them. **Personal quests** turn an AI assistant's advice into a goal tracker (see below) |
@@ -19,7 +20,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Map** | A top-down map of every system you've visited. Drag to pan, scroll to zoom, find a system by name, and filter to the systems where you scanned, mapped or landed on a body. Click a system to list your own bodies there with type and distance, marked mapped, landed, first discovered, terraformable or landable. Nav beacon data and belt clusters are left out, and selling data or dying doesn't remove anything |
 | **Route** (under Map) | A route you imported from Spansh or EDGalaxy, with the next target and rows that tick themselves off from your journals (see below) |
 | **Waypoints** (under Map) | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
-| **Engineers** | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
+| **Engineers** (under Ships) | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
 | **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
 | **Career** | Earnings by activity, logbook totals and your most visited systems. **Sessions** keeps every play session with what it earned and what you did (see below) |
 
@@ -87,9 +88,28 @@ The HUD's **Exobiology** panel shows up in any system with biological signals, a
 
 Positions are only known for samples taken while the app runs: the journal doesn't record where a sample was taken. The minimum distances (for example Bacterium and Stratum 500 m, Frutexa 150 m, Osseus 800 m) come from community data and haven't been checked in game yet. A genus without one shows the distance only.
 
+## Ship planner
+
+**Ships → Planner** plans a build before you fly to a shipyard. Start from one of your ships (**Plan a refit** on its page, or pick it on the Planner) or from a new hull as the shipyard sells it. Click **Change** on a slot to see what fits there: each module type the slot takes, and for each size and rating its price and what it does to mass, spare power and jump range. A module you already own says where it is: in storage, or on another ship.
+
+The figures change as you fit:
+
+- list price, rebuy, and what you still have to spend
+- maximum, full-tank and laden jump range, and the range on a full tank
+- shields and armour, with their resistances
+- top and boost speed, unladen and laden, and the engine capacitor
+- mass, cargo, passengers and fuel
+- power draw against the power plant, per priority group, with hardpoints retracted and deployed
+
+Set a module's priority, or switch it off, to see which groups lose power. A build from one of your ships keeps its real engineering, and lists the slots you changed with what each figure gained or lost. The hull drawings above the slots light up the hardpoint or utility mount you point at, and clicking one on the drawing changes it.
+
+**To spend** counts modules on the ship and in storage as free, and the hull as free when you refit a ship of the same type. Prices are list prices: some stations sell for less, so the game's value for a ship can differ. A Federal or Imperial hull says which navy rank it needs. Engineering on modules you fit isn't planned yet; they go in unengineered. Saved builds are kept in `builds.json` next to the app's settings.
+
+The ship and module data, the drawings and the sums come from [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core). Its jump range, mass, cargo and fuel figures match the game's own for every ship in the test journals.
+
 ## Engineer planner
 
-**Engineers** lists all 25 ship engineers, also the ones your journals don't name yet. Click a name to see the module types that engineer works on, each with the highest grade they offer. Click a module type to see its blueprints: the materials for one roll at each grade, with what you hold, and the experimental effects for that module type. The popup says whether the engineer is unlocked and up to which grade you can roll with them now. Odyssey engineers are listed, but suit and weapon engineering isn't in the planner.
+**Ships → Engineers** lists all 25 ship engineers, also the ones your journals don't name yet. Click a name to see the module types that engineer works on, each with the highest grade they offer. Click a module type to see its blueprints: the materials for one roll at each grade, with what you hold, and the experimental effects for that module type. The popup says whether the engineer is unlocked and up to which grade you can roll with them now. Odyssey engineers are listed, but suit and weapon engineering isn't in the planner.
 
 **Pin** adds the blueprint at the highest grade the engineer offers, with an experimental if you pick one, to the pins in the Material trader (below). Which engineer offers what comes from [coriolis-data](https://github.com/EDCD/coriolis-data), the same source as the recipes, and isn't checked in game.
 
@@ -169,11 +189,11 @@ The first start reads every journal, which takes a while with years of them. The
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes six files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh or EDGalaxy route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints) and `replay-cache.json` (what the app read from your journals, so it starts faster).
+- **On your PC:** it reads your journal folder and writes seven files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh or EDGalaxy route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints), `builds.json` (your saved ship builds) and `replay-cache.json` (what the app read from your journals, so it starts faster).
 - **Update check:** at start-up, every 6 hours and when you click **Check for updates**, the app asks GitHub for the latest release and its notes. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links, and the sources linked from Tips, open in your browser, where those sites' own policies apply.
-- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings, quests, route, pins and waypoints. Delete that folder to remove them.
+- **Removing your data:** uninstalling keeps `%APPDATA%\ed-commander`, so a reinstall keeps your settings, quests, route, pins, waypoints and builds. Delete that folder to remove them.
 
 ## Development
 
@@ -247,7 +267,7 @@ A dev build can't update. To try the footer and the popup anyway, set `ED_UPDATE
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh, GitHub and the sites the Tips tab cites (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
-- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left), the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius), the exobiology sample spacing (`exobio.ts`) and the Tips text (`tips.ts`, reading `data/tips.json`).
+- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left), the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius), the exobiology sample spacing (`exobio.ts`), the Tips text (`tips.ts`, reading `data/tips.json`) and the ship planner's link to Almanac-Core (`shipbuild.ts`, the only file that imports it; the Planner tab loads it on first open, so the overlay doesn't carry it). `builds.ts` checks saved builds, so the main process never loads Almanac-Core.
 - **Motion** is CSS only (no animation library), in `styles.css`: entrances ease out over 200 ms, bars glide between values, buttons dip to 97% while pressed, table pages stagger in 30 ms a row, and a confirmation pulses once. Only `transform` and `opacity` animate, and Windows' *Show animations* setting (reduced motion) turns movement off.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
@@ -274,13 +294,14 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 8. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
 9. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
-Market, outfitting and shipyard lookups stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them.
+Searches for where to buy something (market, outfitting, shipyard) stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them. The ship planner plans a build; it doesn't search where to buy it.
 
 ## Changelog
 
 ### Unreleased
 
-_Nothing yet._
+- Ship planner, under the new **Ships** tab: plan a refit of one of your ships or a build on a new hull, and see its cost, rebuy, power per priority, mass, jump range, shields, armour and speed as you fit modules. Modules you own count as free, builds can be saved, and the hull drawing lights up the slot you point at. Each ship page has a **Plan a refit** button.
+- **Engineers** is now **Ships**, with **Fleet**, **Planner** and **Engineers** under it. Old links still open the right page.
 
 ### 0.17.0 (2026-12-14)
 
@@ -395,7 +416,10 @@ The app also contains:
 - React, electron-updater and their dependencies, under their own permissive licences
 - Electron and Chromium
 - ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and engineering blueprint and experimental recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data); this game data is Frontier's, used under Frontier's terms
+- [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core) for the ship planner: its code under the MIT licence, and ship and module data and hull drawings that are Frontier's, with parts derived from [EDSY](https://github.com/taleden/EDSY) under CC BY-NC 4.0. Its `THIRD_PARTY_NOTICES.md` lists every source and its terms
 
-The licence texts sit next to `ED Commander.exe` in the install folder: `LICENSE.txt`, `LICENSE.rajdhani.txt`, `LICENSE.saira.txt`, `LICENSE.electron.txt` and `LICENSES.chromium.html`. The dependencies' licences are inside `resources\app.asar`.
+The MIT licence above covers this app's own code. It doesn't cover the game data and drawings the app contains, which stay under the terms listed here, some of them non-commercial.
+
+The licence texts sit next to `ED Commander.exe` in the install folder: `LICENSE.txt`, `LICENSE.rajdhani.txt`, `LICENSE.saira.txt`, `LICENSE.almanac.txt`, `THIRD_PARTY_NOTICES.almanac.md`, `LICENSE.electron.txt` and `LICENSES.chromium.html`. The dependencies' licences are inside `resources\app.asar`.
 
 Elite Dangerous is a trademark of Frontier Developments plc. This project is not affiliated with or endorsed by Frontier Developments.

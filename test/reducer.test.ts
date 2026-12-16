@@ -37,6 +37,19 @@ describe('reducer', () => {
     expect(s.soldShips[0].id).toBe(9)
   })
 
+  it('keeps an engineered module\'s experimental name and symbol', () => {
+    const s = createState()
+    applyEvent(s, ev('Loadout', {
+      ShipID: 3, Ship: 'asp', Modules: [{
+        Slot: 'FrameShiftDrive', Item: 'Int_Hyperdrive_Size5_Class5', On: true, Priority: 0,
+        Engineering: { BlueprintName: 'FSD_LongRange', Level: 5, Quality: 1, ExperimentalEffect: 'special_fsd_heavy', ExperimentalEffect_Localised: 'Mass Manager', Modifiers: [] }
+      }]
+    }))
+    const eng = s.ships['3'].modules[0].eng
+    expect(eng?.experimental).toBe('Mass Manager')
+    expect(eng?.experimentalSymbol).toBe('special_fsd_heavy')
+  })
+
   it('consumes the nav route as you jump', () => {
     const s = createState()
     s.location.system = 'A'

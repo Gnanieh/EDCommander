@@ -1,0 +1,2915 @@
+[
+ {
+  "event": "Loadout",
+  "Ship": "federation_dropship_mkii",
+  "ShipID": 1,
+  "HullValue": 19814205,
+  "ModulesValue": 44398196,
+  "HullHealth": 1,
+  "UnladenMass": 803.699951,
+  "CargoCapacity": 16,
+  "MaxJumpRange": 19.037651,
+  "FuelCapacity": {
+   "Main": 16,
+   "Reserve": 0.72
+  },
+  "Rebuy": 3210620,
+  "Modules": [
+   {
+    "Slot": "LargeHardpoint1",
+    "Item": "hpt_basicmissilerack_fixed_large",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 6,
+    "AmmoInHopper": 36,
+    "Health": 1,
+    "Value": 1250376,
+    "Engineering": {
+     "BlueprintName": "Weapon_RapidFire",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 14.347826,
+       "OriginalValue": 13.333334,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 39.599998,
+       "OriginalValue": 40,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "RateOfFire",
+       "Value": 0.362319,
+       "OriginalValue": 0.333333,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ReloadTime",
+       "Value": 9,
+       "OriginalValue": 12,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Jitter",
+       "Value": 0.5,
+       "OriginalValue": 0,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LargeHardpoint2",
+    "Item": "hpt_basicmissilerack_fixed_large",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 6,
+    "AmmoInHopper": 36,
+    "Health": 1,
+    "Value": 1250376,
+    "Engineering": {
+     "BlueprintName": "Weapon_RapidFire",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 14.347826,
+       "OriginalValue": 13.333334,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 39.599998,
+       "OriginalValue": 40,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "RateOfFire",
+       "Value": 0.362319,
+       "OriginalValue": 0.333333,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ReloadTime",
+       "Value": 9,
+       "OriginalValue": 12,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Jitter",
+       "Value": 0.5,
+       "OriginalValue": 0,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "MediumHardpoint1",
+    "Item": "hpt_pulselaser_gimbal_medium",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 28320,
+    "Engineering": {
+     "BlueprintName": "Weapon_Overcharged",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 12.442857,
+       "OriginalValue": 9.571428,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 3.484,
+       "OriginalValue": 2.68,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "DistributorDraw",
+       "Value": 0.621,
+       "OriginalValue": 0.54,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "ThermalLoad",
+       "Value": 0.5562,
+       "OriginalValue": 0.54,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "MediumHardpoint2",
+    "Item": "hpt_pulselaser_gimbal_medium",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 28320,
+    "Engineering": {
+     "BlueprintName": "Weapon_Overcharged",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 12.442857,
+       "OriginalValue": 9.571428,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 3.484,
+       "OriginalValue": 2.68,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "DistributorDraw",
+       "Value": 0.621,
+       "OriginalValue": 0.54,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "ThermalLoad",
+       "Value": 0.5562,
+       "OriginalValue": 0.54,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "TinyHardpoint1",
+    "Item": "hpt_heatsinklauncher_turret_tiny",
+    "On": true,
+    "Priority": 1,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 2,
+    "Health": 1,
+    "Value": 3500
+   },
+   {
+    "Slot": "TinyHardpoint2",
+    "Item": "hpt_cloudscanner_size0_class1",
+    "On": true,
+    "Priority": 3,
+    "Health": 1,
+    "Value": 13544
+   },
+   {
+    "Slot": "TinyHardpoint3",
+    "Item": "hpt_crimescanner_size0_class1",
+    "On": true,
+    "Priority": 3,
+    "Health": 1,
+    "Value": 13544,
+    "Engineering": {
+     "BlueprintName": "Sensor_LongRange",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "PowerDraw",
+       "Value": 0.22,
+       "OriginalValue": 0.2,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "ScannerRange",
+       "Value": 2480,
+       "OriginalValue": 2000,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "MaxAngle",
+       "Value": 13.5,
+       "OriginalValue": 15,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "TinyHardpoint4",
+    "Item": "hpt_chafflauncher_tiny",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 10,
+    "Health": 1,
+    "Value": 7225
+   },
+   {
+    "Slot": "PaintJob",
+    "Item": "paintjob_federation_dropship_mkii_lrpo_azure",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Armour",
+    "Item": "federation_dropship_mkii_armour_grade2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 7925682
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size6_class5",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 11025433
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size6_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 4584201
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 5103953,
+    "Engineering": {
+     "BlueprintName": "FSD_LongRange",
+     "Level": 2,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 23,
+       "OriginalValue": 20,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 112.800003,
+       "OriginalValue": 120,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerDraw",
+       "Value": 0.636,
+       "OriginalValue": 0.6,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "FSDOptimalMass",
+       "Value": 1312.5,
+       "OriginalValue": 1050,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1055120
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size6_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 2954335
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size4_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 376829,
+    "Engineering": {
+     "BlueprintName": "Sensor_LongRange",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 12,
+       "OriginalValue": 10,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "SensorTargetScanAngle",
+       "Value": 27,
+       "OriginalValue": 30,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Range",
+       "Value": 7728,
+       "OriginalValue": 6720,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size4_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot01_Size5",
+    "Item": "int_shieldgenerator_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 5103953
+   },
+   {
+    "Slot": "Slot02_Size5",
+    "Item": "int_hullreinforcement_size5_class2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 382500
+   },
+   {
+    "Slot": "Slot03_Size4",
+    "Item": "int_cargorack_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 29179
+   },
+   {
+    "Slot": "Slot04_Size3",
+    "Item": "int_multidronecontrol_operations_size3_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 68000
+   },
+   {
+    "Slot": "Slot05_Size2",
+    "Item": "int_fsdinterdictor_size2_class5",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 2313360
+   },
+   {
+    "Slot": "Slot06_Size2",
+    "Item": "int_fuelscoop_size2_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 242118
+   },
+   {
+    "Slot": "Slot07_Size1",
+    "Item": "int_supercruiseassist",
+    "On": true,
+    "Priority": 3,
+    "Health": 1
+   },
+   {
+    "Slot": "Military01",
+    "Item": "int_shieldcellbank_size4_class5",
+    "On": true,
+    "Priority": 1,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 3,
+    "Health": 1,
+    "Value": 443328
+   },
+   {
+    "Slot": "Military02",
+    "Item": "int_modulereinforcement_size4_class2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 195000
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "federation_dropship_mkii_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoor",
+    "On": true,
+    "Priority": 3,
+    "Health": 1
+   }
+  ]
+ },
+ {
+  "event": "Loadout",
+  "Ship": "asp",
+  "ShipID": 2,
+  "HullValue": 5216176,
+  "ModulesValue": 19587137,
+  "HullHealth": 1,
+  "UnladenMass": 391.299988,
+  "CargoCapacity": 0,
+  "MaxJumpRange": 48.806427,
+  "FuelCapacity": {
+   "Main": 40,
+   "Reserve": 0.63
+  },
+  "Rebuy": 1240165,
+  "Modules": [
+   {
+    "Slot": "TinyHardpoint1",
+    "Item": "hpt_heatsinklauncher_turret_tiny",
+    "On": true,
+    "Priority": 1,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 2,
+    "Health": 1,
+    "Value": 3500
+   },
+   {
+    "Slot": "PaintJob",
+    "Item": "paintjob_asp_lrpo_azure",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Armour",
+    "Item": "asp_armour_grade1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size5_class5",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 3675145,
+    "Engineering": {
+     "BlueprintName": "PowerPlant_Boosted",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Integrity",
+       "Value": 100.699997,
+       "OriginalValue": 106,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerCapacity",
+       "Value": 22.848,
+       "OriginalValue": 20.4,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "HeatEfficiency",
+       "Value": 0.42,
+       "OriginalValue": 0.4,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size5_class3",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 482041,
+    "Engineering": {
+     "BlueprintName": "Engine_Dirty",
+     "Level": 2,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Integrity",
+       "Value": 90.239998,
+       "OriginalValue": 96,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerDraw",
+       "Value": 5.406,
+       "OriginalValue": 5.1,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "EngineOptimalMass",
+       "Value": 665,
+       "OriginalValue": 700,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "EngineOptPerformance",
+       "Value": 119.000008,
+       "OriginalValue": 100,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "EngineHeatRate",
+       "Value": 1.69,
+       "OriginalValue": 1.3,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 4338361,
+    "Engineering": {
+     "BlueprintName": "FSD_LongRange",
+     "Level": 5,
+     "Quality": 0.6,
+     "ExperimentalEffect": "special_fsd_heavy",
+     "ExperimentalEffect_Localised": "Mass Manager",
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 26,
+       "OriginalValue": 20,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 93.840004,
+       "OriginalValue": 120,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerDraw",
+       "Value": 0.69,
+       "OriginalValue": 0.6,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "FSDOptimalMass",
+       "Value": 1648.919922,
+       "OriginalValue": 1050,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size4_class1",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 9646
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size3_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 134582,
+    "Engineering": {
+     "BlueprintName": "PowerDistributor_PriorityEngines",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "WeaponsCapacity",
+       "Value": 23.280001,
+       "OriginalValue": 24,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "WeaponsRecharge",
+       "Value": 2.772,
+       "OriginalValue": 2.8,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "EnginesCapacity",
+       "Value": 21.6,
+       "OriginalValue": 18,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "EnginesRecharge",
+       "Value": 1.508,
+       "OriginalValue": 1.3,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "SystemsCapacity",
+       "Value": 17.460001,
+       "OriginalValue": 18,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "SystemsRecharge",
+       "Value": 1.261,
+       "OriginalValue": 1.3,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1055120,
+    "Engineering": {
+     "BlueprintName": "Sensor_LongRange",
+     "Level": 2,
+     "Quality": 0.75,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 28,
+       "OriginalValue": 20,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "SensorTargetScanAngle",
+       "Value": 25.5,
+       "OriginalValue": 30,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Range",
+       "Value": 8787,
+       "OriginalValue": 6960,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size5_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 83090
+   },
+   {
+    "Slot": "Slot02_Size5",
+    "Item": "int_fuelscoop_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 9073694
+   },
+   {
+    "Slot": "Slot03_Size3",
+    "Item": "int_fueltank_size3_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 6004
+   },
+   {
+    "Slot": "Slot04_Size3",
+    "Item": "int_buggybay_size2_class2",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 21600
+   },
+   {
+    "Slot": "Slot05_Size3",
+    "Item": "int_shieldgenerator_size3_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 431726
+   },
+   {
+    "Slot": "Slot06_Size2",
+    "Item": "int_detailedsurfacescanner_tiny",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 250000
+   },
+   {
+    "Slot": "Slot07_Size2",
+    "Item": "int_supercruiseassist",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 9121
+   },
+   {
+    "Slot": "Slot08_Size1",
+    "Item": "int_dockingcomputer_advanced",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 13507
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "asp_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoor",
+    "On": true,
+    "Priority": 3,
+    "Health": 1
+   }
+  ]
+ },
+ {
+  "event": "Loadout",
+  "Ship": "python",
+  "ShipID": 3,
+  "HullValue": 47018236,
+  "ModulesValue": 29643233,
+  "HullHealth": 1,
+  "UnladenMass": 784.199951,
+  "CargoCapacity": 32,
+  "MaxJumpRange": 15.606437,
+  "FuelCapacity": {
+   "Main": 32,
+   "Reserve": 0.83
+  },
+  "Rebuy": 3833077,
+  "Modules": [
+   {
+    "Slot": "LargeHardpoint1",
+    "Item": "hpt_pulselaser_gimbal_large",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 119510,
+    "Engineering": {
+     "BlueprintName": "Weapon_Overcharged",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 19.20645,
+       "OriginalValue": 14.774194,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 5.954,
+       "OriginalValue": 4.58,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "DistributorDraw",
+       "Value": 1.058,
+       "OriginalValue": 0.92,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "ThermalLoad",
+       "Value": 0.9476,
+       "OriginalValue": 0.92,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LargeHardpoint2",
+    "Item": "hpt_pulselaser_gimbal_large",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 119510,
+    "Engineering": {
+     "BlueprintName": "Weapon_Overcharged",
+     "Level": 1,
+     "Quality": 0.8,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 18.910967,
+       "OriginalValue": 14.774194,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 5.8624,
+       "OriginalValue": 4.58,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "DistributorDraw",
+       "Value": 1.058,
+       "OriginalValue": 0.92,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "ThermalLoad",
+       "Value": 0.9476,
+       "OriginalValue": 0.92,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LargeHardpoint3",
+    "Item": "hpt_pulselaser_gimbal_large",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 119510
+   },
+   {
+    "Slot": "MediumHardpoint1",
+    "Item": "hpt_railgun_fixed_medium",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 80,
+    "Health": 1,
+    "Value": 350880
+   },
+   {
+    "Slot": "MediumHardpoint2",
+    "Item": "hpt_railgun_fixed_medium",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 80,
+    "Health": 1,
+    "Value": 350880
+   },
+   {
+    "Slot": "TinyHardpoint1",
+    "Item": "hpt_heatsinklauncher_turret_tiny",
+    "On": true,
+    "Priority": 1,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 2,
+    "Health": 1,
+    "Value": 2975
+   },
+   {
+    "Slot": "TinyHardpoint2",
+    "Item": "hpt_crimescanner_size0_class3",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 103615
+   },
+   {
+    "Slot": "TinyHardpoint3",
+    "Item": "hpt_chafflauncher_tiny",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 10,
+    "Health": 1,
+    "Value": 7225
+   },
+   {
+    "Slot": "TinyHardpoint4",
+    "Item": "hpt_cloudscanner_size0_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 11513
+   },
+   {
+    "Slot": "Armour",
+    "Item": "python_armour_grade1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size7_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 3675145
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size6_class3",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1528068
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_overcharge_size5_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1735344
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size4_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 376829
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size7_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 3308855
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size6_class2",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 189078
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size5_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 83090
+   },
+   {
+    "Slot": "Slot01_Size6",
+    "Item": "int_cargorack_size5_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 94831
+   },
+   {
+    "Slot": "Slot02_Size6",
+    "Item": "int_shieldcellbank_size6_class5",
+    "On": true,
+    "Priority": 1,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 4,
+    "Health": 1,
+    "Value": 2954335
+   },
+   {
+    "Slot": "Slot03_Size6",
+    "Item": "int_shieldgenerator_size6_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 13752602
+   },
+   {
+    "Slot": "Slot04_Size5",
+    "Item": "int_fsdinterdictor_size4_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 223911
+   },
+   {
+    "Slot": "Slot05_Size5",
+    "Item": "int_hullreinforcement_size5_class2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 382500
+   },
+   {
+    "Slot": "Slot06_Size4",
+    "Item": "int_modulereinforcement_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 55250
+   },
+   {
+    "Slot": "Slot07_Size3",
+    "Item": "int_multidronecontrol_operations_size3_class4",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 68000
+   },
+   {
+    "Slot": "Slot09_Size2",
+    "Item": "int_buggybay_size2_class2",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 21600
+   },
+   {
+    "Slot": "Slot10_Size1",
+    "Item": "int_supercruiseassist",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 7752
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 425
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "python_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoor",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   }
+  ]
+ },
+ {
+  "event": "Loadout",
+  "Ship": "dolphin",
+  "ShipID": 4,
+  "HullValue": 930993,
+  "ModulesValue": 8264847,
+  "HullHealth": 1,
+  "UnladenMass": 253.300003,
+  "CargoCapacity": 0,
+  "MaxJumpRange": 22.594013,
+  "FuelCapacity": {
+   "Main": 20,
+   "Reserve": 0.5
+  },
+  "Rebuy": 459791,
+  "Modules": [
+   {
+    "Slot": "TinyHardpoint1",
+    "Item": "hpt_shieldbooster_size0_class4",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 103700
+   },
+   {
+    "Slot": "TinyHardpoint2",
+    "Item": "hpt_heatsinklauncher_turret_tiny",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 2,
+    "Health": 1,
+    "Value": 2975
+   },
+   {
+    "Slot": "TinyHardpoint3",
+    "Item": "hpt_shieldbooster_size0_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 238850
+   },
+   {
+    "Slot": "Armour",
+    "Item": "dolphin_armour_grade1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size4_class5",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 1225049
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 4338361
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_size4_class5",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 1368568
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size4_class1",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 9646
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size3_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 134582
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size3_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 53834
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size4_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 21023
+   },
+   {
+    "Slot": "Slot01_Size5",
+    "Item": "int_passengercabin_size5_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 289448
+   },
+   {
+    "Slot": "Slot02_Size4",
+    "Item": "int_passengercabin_size4_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 170586
+   },
+   {
+    "Slot": "Slot03_Size4",
+    "Item": "int_shieldgenerator_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 16896
+   },
+   {
+    "Slot": "Slot04_Size3",
+    "Item": "int_passengercabin_size3_class2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 22700
+   },
+   {
+    "Slot": "Slot05_Size2",
+    "Item": "int_passengercabin_size2_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 3666
+   },
+   {
+    "Slot": "Slot06_Size2",
+    "Item": "int_fuelscoop_size2_class5",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 242118
+   },
+   {
+    "Slot": "Slot07_Size2",
+    "Item": "int_fueltank_size2_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 3188
+   },
+   {
+    "Slot": "Slot08_Size1",
+    "Item": "int_supercruiseassist",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 7752
+   },
+   {
+    "Slot": "Slot09_Size1",
+    "Item": "int_dockingcomputer_advanced",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 11480
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 425
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "dolphin_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoor",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   }
+  ]
+ },
+ {
+  "event": "Loadout",
+  "Ship": "cobramkv",
+  "ShipID": 5,
+  "HullValue": 1989460,
+  "ModulesValue": 6838117,
+  "HullHealth": 1,
+  "UnladenMass": 225.600006,
+  "CargoCapacity": 72,
+  "MaxJumpRange": 31.664724,
+  "FuelCapacity": {
+   "Main": 16,
+   "Reserve": 0.49
+  },
+  "Rebuy": 441380,
+  "Modules": [
+   {
+    "Slot": "MediumHardpoint1",
+    "Item": "hpt_mininglaser_turret_medium",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 32576
+   },
+   {
+    "Slot": "MediumHardpoint2",
+    "Item": "hpt_mininglaser_turret_medium",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 32576
+   },
+   {
+    "Slot": "MediumHardpoint3",
+    "Item": "hpt_mininglaser_turret_medium",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 27690
+   },
+   {
+    "Slot": "SmallHardpoint1",
+    "Item": "hpt_mininglaser_turret_small",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 9400
+   },
+   {
+    "Slot": "SmallHardpoint2",
+    "Item": "hpt_mininglaser_turret_small",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 7990
+   },
+   {
+    "Slot": "TinyHardpoint1",
+    "Item": "hpt_heatsinklauncher_turret_tiny",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 2,
+    "Health": 1,
+    "Value": 2975
+   },
+   {
+    "Slot": "TinyHardpoint2",
+    "Item": "hpt_mrascanner_size0_class2",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 34539
+   },
+   {
+    "Slot": "Armour",
+    "Item": "cobramkv_armour_grade1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size4_class5",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 1225049
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size4_class5",
+    "On": false,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1368568
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_size4_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1368568,
+    "Engineering": {
+     "BlueprintName": "FSD_LongRange",
+     "Level": 2,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 11.5,
+       "OriginalValue": 10,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 94,
+       "OriginalValue": 100,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerDraw",
+       "Value": 0.477,
+       "OriginalValue": 0.45,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "FSDOptimalMass",
+       "Value": 656.25,
+       "OriginalValue": 525,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size3_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size4_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 376829
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size3_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 134582
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size4_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot01_Size5",
+    "Item": "int_cargorack_size5_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 94832
+   },
+   {
+    "Slot": "Slot02_Size4",
+    "Item": "int_cargorack_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot03_Size4",
+    "Item": "int_cargorack_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 29179
+   },
+   {
+    "Slot": "Slot04_Size4",
+    "Item": "int_shieldgenerator_size4_class1",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 16897
+   },
+   {
+    "Slot": "Slot05_Size3",
+    "Item": "int_cargorack_size3_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 8978
+   },
+   {
+    "Slot": "Slot06_Size3",
+    "Item": "int_fuelscoop_size3_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 225738
+   },
+   {
+    "Slot": "Slot07_Size3",
+    "Item": "int_refinery_size3_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1821771
+   },
+   {
+    "Slot": "Slot08_Size2",
+    "Item": "int_buggybay_size2_class2",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 18360
+   },
+   {
+    "Slot": "Slot09_Size1",
+    "Item": "int_dronecontrol_collection_size1_class2",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1020
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "cobramkv_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoor",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   }
+  ]
+ },
+ {
+  "event": "Loadout",
+  "Ship": "anaconda",
+  "ShipID": 6,
+  "HullValue": 121080228,
+  "ModulesValue": 106977432,
+  "HullHealth": 1,
+  "UnladenMass": 1477.540039,
+  "CargoCapacity": 32,
+  "MaxJumpRange": 15.344982,
+  "FuelCapacity": {
+   "Main": 32,
+   "Reserve": 1.07
+  },
+  "Rebuy": 11402888,
+  "Modules": [
+   {
+    "Slot": "HugeHardpoint1",
+    "Item": "hpt_multicannon_gimbal_huge",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 85,
+    "AmmoInHopper": 2100,
+    "Health": 1,
+    "Value": 5420960,
+    "Engineering": {
+     "BlueprintName": "Weapon_Overcharged",
+     "Level": 2,
+     "Quality": 0.5,
+     "ExperimentalEffect": "special_auto_loader",
+     "ExperimentalEffect_Localised": "Auto Loader",
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 31.454546,
+       "OriginalValue": 23.299664,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 4.671,
+       "OriginalValue": 3.46,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "DistributorDraw",
+       "Value": 0.444,
+       "OriginalValue": 0.37,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "ThermalLoad",
+       "Value": 0.5406,
+       "OriginalValue": 0.51,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "AmmoClipSize",
+       "Value": 85,
+       "OriginalValue": 90,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LargeHardpoint1",
+    "Item": "hpt_multicannon_gimbal_large",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 90,
+    "AmmoInHopper": 2100,
+    "Health": 1,
+    "Value": 491671,
+    "Engineering": {
+     "BlueprintName": "Weapon_Efficient",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 20.448,
+       "OriginalValue": 18.933332,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 3.0672,
+       "OriginalValue": 2.84,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ThermalLoad",
+       "Value": 0.2125,
+       "OriginalValue": 0.34,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LargeHardpoint2",
+    "Item": "hpt_multicannon_gimbal_large",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 90,
+    "AmmoInHopper": 2100,
+    "Health": 1,
+    "Value": 491671,
+    "Engineering": {
+     "BlueprintName": "Weapon_Efficient",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 20.448,
+       "OriginalValue": 18.933332,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 3.0672,
+       "OriginalValue": 2.84,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ThermalLoad",
+       "Value": 0.2125,
+       "OriginalValue": 0.34,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LargeHardpoint3",
+    "Item": "hpt_multicannon_gimbal_large",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 90,
+    "AmmoInHopper": 2100,
+    "Health": 1,
+    "Value": 491671,
+    "Engineering": {
+     "BlueprintName": "Weapon_Efficient",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "DamagePerSecond",
+       "Value": 20.448,
+       "OriginalValue": 18.933332,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "Damage",
+       "Value": 3.0672,
+       "OriginalValue": 2.84,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ThermalLoad",
+       "Value": 0.2125,
+       "OriginalValue": 0.34,
+       "LessIsGood": 1
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "MediumHardpoint1",
+    "Item": "hpt_pulselaser_turret_medium",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 112880
+   },
+   {
+    "Slot": "MediumHardpoint2",
+    "Item": "hpt_pulselaser_turret_medium",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 112880
+   },
+   {
+    "Slot": "SmallHardpoint1",
+    "Item": "hpt_beamlaser_turret_small",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 425000
+   },
+   {
+    "Slot": "SmallHardpoint2",
+    "Item": "hpt_beamlaser_turret_small",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 425000
+   },
+   {
+    "Slot": "TinyHardpoint1",
+    "Item": "hpt_chafflauncher_tiny",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 10,
+    "Health": 1,
+    "Value": 7225
+   },
+   {
+    "Slot": "TinyHardpoint2",
+    "Item": "hpt_heatsinklauncher_turret_tiny",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 2,
+    "Health": 1,
+    "Value": 2975
+   },
+   {
+    "Slot": "TinyHardpoint4",
+    "Item": "hpt_plasmapointdefence_turret_tiny",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 12,
+    "AmmoInHopper": 10000,
+    "Health": 1,
+    "Value": 15765
+   },
+   {
+    "Slot": "TinyHardpoint5",
+    "Item": "hpt_shieldbooster_size0_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 238850
+   },
+   {
+    "Slot": "TinyHardpoint6",
+    "Item": "hpt_shieldbooster_size0_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 238850
+   },
+   {
+    "Slot": "TinyHardpoint7",
+    "Item": "hpt_shieldbooster_size0_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 238850
+   },
+   {
+    "Slot": "TinyHardpoint8",
+    "Item": "hpt_shieldbooster_size0_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 238850
+   },
+   {
+    "Slot": "Armour",
+    "Item": "anaconda_armour_grade1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Engineering": {
+     "BlueprintName": "Armour_Advanced",
+     "Level": 3,
+     "Quality": 0.75,
+     "Modifiers": [
+      {
+       "Label": "DefenceModifierHealthMultiplier",
+       "Value": 74.600006,
+       "OriginalValue": 79.999992,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "KineticResistance",
+       "Value": -10.100007,
+       "OriginalValue": -20.000004,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ThermicResistance",
+       "Value": 8.249998,
+       "OriginalValue": 0,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ExplosiveResistance",
+       "Value": -28.450001,
+       "OriginalValue": -39.999996,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size8_class4",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 33076298
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size7_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 14531916
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_size6_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 4584201,
+    "Engineering": {
+     "BlueprintName": "FSD_LongRange",
+     "Level": 2,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 73.599998,
+       "OriginalValue": 64,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 159.800003,
+       "OriginalValue": 170,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerDraw",
+       "Value": 0.6678,
+       "OriginalValue": 0.63,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "FSDOptimalMass",
+       "Value": 1875,
+       "OriginalValue": 1500,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size5_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 27011
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size8_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 23161983
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size8_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 9264793
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size5_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 83090
+   },
+   {
+    "Slot": "Slot01_Size7",
+    "Item": "int_fighterbay_size7_class1",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 2013922
+   },
+   {
+    "Slot": "Slot02_Size6",
+    "Item": "int_shieldcellbank_size6_class5",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 4,
+    "Health": 1,
+    "Value": 2954335
+   },
+   {
+    "Slot": "Slot03_Size6",
+    "Item": "int_shieldgenerator_size6_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 4584201
+   },
+   {
+    "Slot": "Slot05_Size5",
+    "Item": "int_cargorack_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 29178
+   },
+   {
+    "Slot": "Slot06_Size5",
+    "Item": "int_hullreinforcement_size5_class2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 382500,
+    "Engineering": {
+     "BlueprintName": "HullReinforcement_HeavyDuty",
+     "Level": 3,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 19.84,
+       "OriginalValue": 16,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "DefenceModifierHealthAddition",
+       "Value": 577.200012,
+       "OriginalValue": 390,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "KineticResistance",
+       "Value": 11.275,
+       "OriginalValue": 2.499998,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ThermicResistance",
+       "Value": 11.275,
+       "OriginalValue": 2.499998,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ExplosiveResistance",
+       "Value": 11.275,
+       "OriginalValue": 2.499998,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "Slot07_Size5",
+    "Item": "int_hullreinforcement_size5_class2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 382500
+   },
+   {
+    "Slot": "Slot08_Size4",
+    "Item": "int_cargorack_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 29179
+   },
+   {
+    "Slot": "Slot09_Size4",
+    "Item": "int_multidronecontrol_operations_size3_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 68000
+   },
+   {
+    "Slot": "Slot10_Size4",
+    "Item": "int_fuelscoop_size4_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 2433010
+   },
+   {
+    "Slot": "Slot13_Size2",
+    "Item": "int_largebuggybay_size2_class3",
+    "On": false,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 27540
+   },
+   {
+    "Slot": "Slot14_Size1",
+    "Item": "int_supercruiseassist",
+    "On": true,
+    "Priority": 2,
+    "Health": 1,
+    "Value": 7752
+   },
+   {
+    "Slot": "Military01",
+    "Item": "int_modulereinforcement_size5_class2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 382500
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 425
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "anaconda_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoor",
+    "On": false,
+    "Priority": 2,
+    "Health": 1
+   }
+  ]
+ },
+ {
+  "event": "Loadout",
+  "Ship": "mediumtransport01",
+  "ShipID": 7,
+  "HullHealth": 1,
+  "UnladenMass": 489,
+  "CargoCapacity": 0,
+  "MaxJumpRange": 16.610708,
+  "FuelCapacity": {
+   "Main": 32,
+   "Reserve": 0.75
+  },
+  "Rebuy": 0,
+  "Modules": [
+   {
+    "Slot": "MediumHardpoint1",
+    "Item": "hpt_pulselaser_fixed_small",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "MediumHardpoint2",
+    "Item": "hpt_pulselaser_fixed_small",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "Armour",
+    "Item": "mediumtransport01_armour_grade1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size5_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size6_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_overcharge_size5_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size6_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size5_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size3_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size5_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot01_Size6",
+    "Item": "int_shieldgenerator_size5_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot02_Size5",
+    "Item": "int_passengercabin_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot06_Size2",
+    "Item": "int_supercruiseassist",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot07_Size1",
+    "Item": "int_dockingcomputer_advanced",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "Passenger01",
+    "Item": "int_passengercabin_size5_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Passenger02",
+    "Item": "int_passengercabin_size5_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Passenger03",
+    "Item": "int_passengercabin_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "mediumtransport01_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoorfdl",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   }
+  ]
+ },
+ {
+  "event": "Loadout",
+  "Ship": "mandalay",
+  "ShipID": 8,
+  "HullValue": 17639220,
+  "ModulesValue": 19712198,
+  "HullHealth": 1,
+  "UnladenMass": 297.700012,
+  "CargoCapacity": 0,
+  "MaxJumpRange": 67.484665,
+  "FuelCapacity": {
+   "Main": 96,
+   "Reserve": 0.5
+  },
+  "Rebuy": 1867571,
+  "Modules": [
+   {
+    "Slot": "TinyHardpoint1",
+    "Item": "hpt_heatsinklauncher_turret_tiny",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 2,
+    "Health": 1,
+    "Value": 3500
+   },
+   {
+    "Slot": "Armour",
+    "Item": "mandalay_armour_grade1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size5_class5",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 4323699
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 5103953
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_overcharge_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 6124743,
+    "Engineering": {
+     "BlueprintName": "FSD_LongRange",
+     "Level": 4,
+     "Quality": 1,
+     "ExperimentalEffect": "special_fsd_heavy",
+     "ExperimentalEffect_Localised": "Mass Manager",
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 25,
+       "OriginalValue": 20,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 97.152,
+       "OriginalValue": 120,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerDraw",
+       "Value": 0.672,
+       "OriginalValue": 0.6,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "FSDOptimalMass",
+       "Value": 1771.899902,
+       "OriginalValue": 1175,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size4_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 1241317,
+    "Engineering": {
+     "BlueprintName": "PowerDistributor_HighCapacity",
+     "Level": 2,
+     "Quality": 1,
+     "ExperimentalEffect": "special_powerdistributor_lightweight",
+     "ExperimentalEffect_Localised": "Stripped Down",
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 18,
+       "OriginalValue": 20,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 121.899994,
+       "OriginalValue": 106,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "WeaponsCapacity",
+       "Value": 48.380001,
+       "OriginalValue": 41,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "WeaponsRecharge",
+       "Value": 4.042,
+       "OriginalValue": 4.3,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "EnginesCapacity",
+       "Value": 34.220001,
+       "OriginalValue": 29,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "EnginesRecharge",
+       "Value": 2.35,
+       "OriginalValue": 2.5,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "SystemsCapacity",
+       "Value": 34.220001,
+       "OriginalValue": 29,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "SystemsRecharge",
+       "Value": 2.35,
+       "OriginalValue": 2.5,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size5_class1",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Engineering": {
+     "BlueprintName": "Sensor_LightWeight",
+     "Level": 3,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 10,
+       "OriginalValue": 20,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 60.200001,
+       "OriginalValue": 86,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "SensorTargetScanAngle",
+       "Value": 25.5,
+       "OriginalValue": 30,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size5_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot01_Size6",
+    "Item": "int_fueltank_size6_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 341577
+   },
+   {
+    "Slot": "Slot02_Size5",
+    "Item": "int_fuelscoop_size5_class4",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 2268424
+   },
+   {
+    "Slot": "Slot04_Size4",
+    "Item": "int_shieldgenerator_size4_class1",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 19878,
+    "Engineering": {
+     "BlueprintName": "ShieldGenerator_Optimised",
+     "Level": 2,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 7.4,
+       "OriginalValue": 10,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 57.599998,
+       "OriginalValue": 64,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerDraw",
+       "Value": 0.99,
+       "OriginalValue": 1.32,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "ShieldGenOptimalMass",
+       "Value": 276.450012,
+       "OriginalValue": 285,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "ShieldGenStrength",
+       "Value": 84.799995,
+       "OriginalValue": 80,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "Slot07_Size2",
+    "Item": "int_buggybay_size2_class2",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 21600
+   },
+   {
+    "Slot": "Slot08_Size1",
+    "Item": "int_detailedsurfacescanner_tiny",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 250000,
+    "Engineering": {
+     "BlueprintName": "Sensor_Expanded",
+     "Level": 1,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "PowerDraw",
+       "Value": 0,
+       "OriginalValue": 0,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "DSS_PatchRadius",
+       "Value": 22,
+       "OriginalValue": 20,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "Slot09_Size1",
+    "Item": "int_dockingcomputer_advanced",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 13507
+   },
+   {
+    "Slot": "Slot10_Size1",
+    "Item": "int_supercruiseassist",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "mandalay_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoorfdl",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   }
+  ]
+ },
+ {
+  "event": "Loadout",
+  "Ship": "krait_mkii",
+  "ShipID": 9,
+  "HullValue": 45814205,
+  "ModulesValue": 65460608,
+  "HullHealth": 1,
+  "UnladenMass": 630,
+  "CargoCapacity": 16,
+  "MaxJumpRange": 30.942871,
+  "FuelCapacity": {
+   "Main": 96,
+   "Reserve": 0.63
+  },
+  "Rebuy": 5567198,
+  "Modules": [
+   {
+    "Slot": "MediumHardpoint1",
+    "Item": "hpt_flakmortar_fixed_medium",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 32,
+    "Health": 1,
+    "Value": 261800
+   },
+   {
+    "Slot": "MediumHardpoint2",
+    "Item": "hpt_flakmortar_fixed_medium",
+    "On": true,
+    "Priority": 0,
+    "AmmoInClip": 1,
+    "AmmoInHopper": 32,
+    "Health": 1,
+    "Value": 261800
+   },
+   {
+    "Slot": "Armour",
+    "Item": "krait_mkii_armour_grade1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerPlant",
+    "Item": "int_powerplant_size7_class2",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 1441233
+   },
+   {
+    "Slot": "MainEngines",
+    "Item": "int_engine_size6_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 16179531
+   },
+   {
+    "Slot": "FrameShiftDrive",
+    "Item": "int_hyperdrive_overcharge_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 6124743,
+    "Engineering": {
+     "BlueprintName": "FSD_LongRange",
+     "Level": 4,
+     "Quality": 1,
+     "Modifiers": [
+      {
+       "Label": "Mass",
+       "Value": 25,
+       "OriginalValue": 20,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "Integrity",
+       "Value": 105.599998,
+       "OriginalValue": 120,
+       "LessIsGood": 0
+      },
+      {
+       "Label": "PowerDraw",
+       "Value": 0.672,
+       "OriginalValue": 0.6,
+       "LessIsGood": 1
+      },
+      {
+       "Label": "FSDOptimalMass",
+       "Value": 1703.75,
+       "OriginalValue": 1175,
+       "LessIsGood": 0
+      }
+     ]
+    }
+   },
+   {
+    "Slot": "LifeSupport",
+    "Item": "int_lifesupport_size4_class1",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "PowerDistributor",
+    "Item": "int_powerdistributor_size7_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 9731925
+   },
+   {
+    "Slot": "Radar",
+    "Item": "int_sensors_size6_class3",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 556110
+   },
+   {
+    "Slot": "FuelTank",
+    "Item": "int_fueltank_size5_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "Slot01_Size6",
+    "Item": "int_fuelscoop_size6_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 28763610
+   },
+   {
+    "Slot": "Slot02_Size6",
+    "Item": "int_fueltank_size6_class3",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 341577
+   },
+   {
+    "Slot": "Slot03_Size5",
+    "Item": "int_dronecontrol_collection_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 777600
+   },
+   {
+    "Slot": "Slot04_Size5",
+    "Item": "int_dronecontrol_collection_size5_class5",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 129600
+   },
+   {
+    "Slot": "Slot05_Size4",
+    "Item": "int_cargorack_size4_class1",
+    "On": true,
+    "Priority": 1,
+    "Health": 1,
+    "Value": 34328
+   },
+   {
+    "Slot": "Slot06_Size3",
+    "Item": "int_buggybay_size2_class2",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 86400
+   },
+   {
+    "Slot": "Slot07_Size3",
+    "Item": "int_shieldgenerator_size3_class1",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 6271
+   },
+   {
+    "Slot": "Slot08_Size2",
+    "Item": "int_detailedsurfacescanner_tiny",
+    "On": true,
+    "Priority": 0,
+    "Health": 1,
+    "Value": 250000
+   },
+   {
+    "Slot": "Slot09_Size1",
+    "Item": "int_supercruiseassist",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   },
+   {
+    "Slot": "PlanetaryApproachSuite",
+    "Item": "int_planetapproachsuite_advanced",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "VesselVoice",
+    "Item": "voicepack_verity",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "ShipCockpit",
+    "Item": "krait_mkii_cockpit",
+    "On": true,
+    "Priority": 1,
+    "Health": 1
+   },
+   {
+    "Slot": "CargoHatch",
+    "Item": "modularcargobaydoor",
+    "On": true,
+    "Priority": 2,
+    "Health": 1
+   }
+  ]
+ }
+]

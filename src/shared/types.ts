@@ -17,7 +17,10 @@ export interface ModuleEng {
   level: number
   quality: number
   engineer?: string
+  /** The experimental's display name, as the journal localises it. */
   experimental?: string
+  /** The experimental's symbol (`special_fsd_heavy`), which the ship planner needs to rebuild a loadout. */
+  experimentalSymbol?: string
   modifiers: Modifier[]
 }
 

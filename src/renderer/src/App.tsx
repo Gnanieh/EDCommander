@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { NotesState } from '@shared/changelog'
 import { shipName } from '@shared/names'
 import { ago, credits, num, signed } from './format'
@@ -14,6 +14,8 @@ import StarMap from './views/StarMap'
 import Route from './views/Route'
 import WaypointsView from './views/Waypoints'
 import Tips from './views/Tips'
+// The planner carries Almanac-Core's ship data (about 1 MB), so it loads only when opened, not with the overlay.
+const Planner = lazy(() => import('./views/Planner'))
 import { SubNav } from './components/ui'
 import { UpdateNotes } from './components/UpdateNotes'
 import { UpdateCheckButton, UpdatePopup, useUpdatePrompt } from './components/UpdatePrompt'
@@ -24,7 +26,7 @@ const TABS: [string, string][] = [
   ['missions', 'Missions'],
   ['stations', 'Stations'],
   ['map', 'Map'],
-  ['engineers', 'Engineers'],
+  ['ships', 'Ships'],
   ['inventory', 'Inventory'],
   ['career', 'Career'],
   ['tips', 'Tips']
@@ -36,7 +38,9 @@ const MOVED: Record<string, string> = {
   route: 'map-route',
   waypoints: 'map-waypoints',
   ranks: 'career-ranks',
-  fleet: 'engineers-fleet'
+  fleet: 'ships',
+  'engineers-fleet': 'ships',
+  engineers: 'ships-engineers'
 }
 
 function useHash(): string {
@@ -102,7 +106,7 @@ export default function App() {
   }
 
   const cur = s.currentShipId != null ? s.ships[String(s.currentShipId)] : undefined
-  const tab = hash.startsWith('ship-') ? 'engineers' : hash.split('-')[0]
+  const tab = hash.startsWith('ship-') ? 'ships' : hash.split('-')[0]
   const sub = hash.startsWith('ship-') ? 'fleet' : hash.split('-')[1]
   const live = s.gameRunning && s.lastEventAt != null && now - Date.parse(s.lastEventAt) < 3 * 3600_000
   const delta = s.commander.credits != null && s.session.startCredits != null ? s.commander.credits - s.session.startCredits : 0
@@ -125,11 +129,14 @@ export default function App() {
           : <StarMap s={s} />}
       </>
     )
-  } else if (tab === 'engineers') {
+  } else if (tab === 'ships') {
     view = (
       <>
-        <SubNav base="engineers" cur={sub ?? 'engineers'} subs={[['engineers', 'Engineers'], ['fleet', 'Fleet', num(Object.keys(s.ships).length)]]} />
-        {hash.startsWith('ship-') ? <ShipDetail s={s} id={hash.slice(5)} /> : sub === 'fleet' ? <Fleet s={s} /> : <Engineers s={s} />}
+        <SubNav base="ships" cur={sub ?? 'fleet'} subs={[['fleet', 'Fleet', num(Object.keys(s.ships).length)], ['planner', 'Planner'], ['engineers', 'Engineers']]} />
+        {hash.startsWith('ship-') ? <ShipDetail s={s} id={hash.slice(5)} />
+          : sub === 'planner' ? <Suspense fallback={<p className="dim">Loading the planner…</p>}><Planner s={s} arg={hash.split('-')[2]} /></Suspense>
+          : sub === 'engineers' ? <Engineers s={s} />
+          : <Fleet s={s} />}
       </>
     )
   } else if (tab === 'inventory') view = <Inventory s={s} sub={sub ?? 'materials'} />

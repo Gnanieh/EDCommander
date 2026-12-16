@@ -348,6 +348,7 @@ function readEng(raw: JEvent | undefined): ModuleEng | undefined {
     quality: raw.Quality ?? 0,
     engineer: raw.Engineer,
     experimental: raw.ExperimentalEffect_Localised ?? raw.ExperimentalEffect,
+    experimentalSymbol: raw.ExperimentalEffect,
     modifiers: (raw.Modifiers ?? [])
       .filter((m: JEvent) => typeof m.Value === 'number')
       .map((m: JEvent) => ({ label: m.Label, value: m.Value, original: m.OriginalValue, lessIsGood: !!m.LessIsGood }))
