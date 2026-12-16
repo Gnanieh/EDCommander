@@ -1,6 +1,6 @@
 # Almanac-Core: where it beats what the app has
 
-Status: items 1 (ship planner) and 2 (experimental recipes only) built on 16 December 2026; the rest wait for a decision. Checked on 16 December 2026 against `@elite-dangerous-almanac/core` 0.2.20 (npm, 17 November 2026) and the app's data tables at 0.17.0.
+Status: items 1 (ship planner) and 2 (engineering recipes) built on 16 December 2026; the rest wait for a decision. Checked on 16 December 2026 against `@elite-dangerous-almanac/core` 0.2.20 (npm, 17 November 2026) and the app's data tables at 0.17.0.
 
 The ship planner will use [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core) (decided 16 December 2026). This review checks each of its areas against what ED Commander has now, to see where else it's worth using.
 
@@ -125,7 +125,8 @@ Keep FDevIDs for ship and module names, because it lists old modules. Keep corio
 
 1. **Ship planner** (decided).
 2. **Engineering recipes from Almanac:** blueprints and experimentals. This fixes the 10 wrong experimental recipes in Material trader pins and adds 31 blueprints. It's a small change: `build-data.mjs` and a JSON diff. Worth doing first, because it's a bug fix.
-   - *Done for experimentals:* `npm run data` keeps coriolis-data's list of experimentals and which modules take them, and takes each recipe from Almanac where Almanac has the symbol. That changes the 10 above and Dazzle Shell (Almanac's reading, from Inara; still to check in game). The 4 symbols only coriolis-data has carry the same recipe as Almanac's matching effect, so they stay. Blueprints are not done yet.
+   - *Done for experimentals:* `npm run data` keeps coriolis-data's list of experimentals and which modules take them, and takes each recipe from Almanac where Almanac has the symbol. That changes the 10 above and Dazzle Shell (Almanac's reading, from Inara; still to check in game). The 4 symbols only coriolis-data has carry the same recipe as Almanac's matching effect, so they stay.
+   - *Done for blueprints:* the 30 blueprints coriolis-data lacks come from Almanac, with their Merc Coin per roll. `MC_Overcharged` stays out: Almanac says the game writes `Weapon_Overcharged` for multi-cannons too. Almanac has seen no journal spelling for the Operations ids yet, so a fitted module may not match them by name. Hardened Surface Fragments (`tg_abrasion03`), which Anti-Guardian Zone Resistance needs, joins the materials table.
 3. **Names from Almanac:** commodities (with the rare flag), micro resources, materials. This removes the hand-kept extras in `build-data.mjs`.
 4. **Live jump range** on the HUD, and figures on each Fleet ship page: comes almost free once the planner's adapter exists.
 5. **Odyssey engineering pins** (roadmap item 8): built on Almanac's equipment data.

@@ -3,6 +3,7 @@ import modulesData from './data/modules.json'
 import shipsData from './data/ships.json'
 import commoditiesData from './data/commodities.json'
 import microData from './data/microresources.json'
+import blueprintsData from './data/blueprints.json'
 import type { MaterialType } from './types'
 
 /** category: the material trader's row ("1".."7" for raw). Absent for Guardian and Thargoid materials, which can't be traded. */
@@ -116,8 +117,14 @@ const BLUEPRINTS: Record<string, string> = {
   ShieldCellBank_Specialised: 'Specialised'
 }
 
+const BLUEPRINT_TABLE = blueprintsData as Record<string, { name: string }>
+
+/** The hand-kept names first, then the blueprint table's, then a guess from the symbol. */
 export function blueprintName(bp: string): string {
-  return BLUEPRINTS[bp] ?? prettify(bp.includes('_') ? bp.slice(bp.indexOf('_') + 1) : bp)
+  // Journal values are untrusted: "constructor" must not find Object.prototype.
+  if (Object.hasOwn(BLUEPRINTS, bp)) return BLUEPRINTS[bp]
+  if (Object.hasOwn(BLUEPRINT_TABLE, bp)) return BLUEPRINT_TABLE[bp].name
+  return prettify(bp.includes('_') ? bp.slice(bp.indexOf('_') + 1) : bp)
 }
 
 export function prettify(s: string): string {

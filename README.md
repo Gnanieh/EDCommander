@@ -109,7 +109,7 @@ The ship and module data, the drawings and the sums come from [Almanac-Core](htt
 
 ## Engineer planner
 
-**Ships → Engineers** lists all 25 ship engineers, also the ones your journals don't name yet. Click a name to see the module types that engineer works on, each with the highest grade they offer. Click a module type to see its blueprints: the materials for one roll at each grade, with what you hold, and the experimental effects for that module type. The popup says whether the engineer is unlocked and up to which grade you can roll with them now. Odyssey engineers are listed, but suit and weapon engineering isn't in the planner.
+**Ships → Engineers** lists all 25 ship engineers, also the ones your journals don't name yet. Click a name to see the module types that engineer works on, each with the highest grade they offer. Click a module type to see its blueprints: the materials for one roll at each grade, with what you hold, and the experimental effects for that module type. The popup says whether the engineer is unlocked and up to which grade you can roll with them now. Odyssey engineers are listed, but suit and weapon engineering isn't in the planner. The Operations blueprints are in the Material trader's pin list only (see below).
 
 **Pin** adds the blueprint at the highest grade the engineer offers, with an experimental if you pick one, to the pins in the Material trader (below). Which engineer offers what comes from [coriolis-data](https://github.com/EDCD/coriolis-data), the same source as the blueprint recipes, and isn't checked in game. Experimental recipes come from [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core), because coriolis-data gives some experimentals another module's recipe.
 
@@ -142,6 +142,8 @@ A session runs from login to quitting the game, going back to the main menu, or 
 **Inventory → Material trader** lays out raw, manufactured and encoded materials like the in-game material trader: a row per category, a column per grade, and your count against the cap in each cell. It works anywhere, so you can plan a trade before you fly to a trader. Click a material to see what you hold that trades into it, the rate, and how many you can get. Guardian and Thargoid materials aren't on the grid, because traders don't take them.
 
 Pin the blueprints you plan to roll. Pick a blueprint (grouped by module), a target grade, and optionally a fitted engineered module from your fleet and an experimental effect. A module that already has that blueprint starts from its current grade and quality; any other module starts from scratch. The table sums all pins: each material needed for the next grade and to the target, what you hold, what's missing, and the best trade for it. The best trade covers the shortfall with the smallest share of a material you can spare, and never offers material your pins need. The grid marks every pinned material with what you hold against what the pins need.
+
+The blueprint list also has 30 recipes from Almanac-Core that coriolis-data lacks: the Operations recipes, most of them for one Mercenary module (named with its size, such as *Extended (5E)*), and Anti-Guardian Zone Resistance. A Mercenary module is sold at grade 1, so its recipe starts at grade 2. Most of these recipes also charge Merc Coins per roll. The table says how many your pins need, against the balance the game wrote at your last login. These blueprints aren't tied to an engineer, so the Engineer planner doesn't list them.
 
 Two figures are estimates. Rolls assume full engineer reputation, where grade N takes N rolls. The trade rates are 6 to 1 for one grade up, 1 to 3 for one grade down, and 6 times the cost across categories of the same type, rounded up to whole trades. Pins are saved in `pins.json` next to the app's settings.
 
@@ -206,7 +208,7 @@ ED Commander collects nothing about you. It has no server and no account to send
 | `npm run dist` | Installer and portable exe to `dist/` |
 | `npm run release -- <patch\|minor\|major>` | Checks, version bump, changelog and installer in one go (see below) |
 | `npm run icon` | Re-render `resources/icon.ico` and `icon.png` from `resources/icon.svg` |
-| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), the engineering recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data), and the experimental recipes from the installed Almanac-Core package. It prints each experimental recipe that Almanac-Core changes |
+| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), the engineering recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data), and the experimental recipes and the blueprints coriolis-data lacks from the installed Almanac-Core package. It prints each recipe that Almanac-Core changes or adds |
 
 To have the tests also replay your own journal folder end to end:
 
@@ -300,6 +302,7 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
+- 30 more blueprints to pin in the Material trader, from Almanac-Core: the Operations recipes for Mercenary modules, Fuel Scoop's Scoop Rate Enhanced, the lasers' Plasma Conversion, and Anti-Guardian Zone Resistance. Pins say how many Merc Coins they need, against your balance at your last login. Blueprints without a hand-kept name now use the table's name, so some read as in game: *Lightweight*, *Ammo Capacity*, *Expanded Capture Arc*, *Expanded Probe Scanning Radius*.
 - Fixed 11 experimental recipes in the Engineer planner and the Material trader pins, so pins count the right materials. Examples: Thermo Block, Force Block, Double Braced and Fast Charge on a shield generator; Reflective Plating on a hull reinforcement; Thermal Vent; Drag Munitions. The recipes now come from Almanac-Core.
 - Ship planner, under the new **Ships** tab: plan a refit of one of your ships or a build on a new hull, and see its cost, rebuy, power per priority, mass, jump range, shields, armour and speed as you fit modules. Modules you own count as free, builds can be saved, and the hull drawing lights up the slot you point at. Each ship page has a **Plan a refit** button.
 - **Engineers** is now **Ships**, with **Fleet**, **Planner** and **Engineers** under it. Old links still open the right page.
@@ -417,7 +420,7 @@ The app also contains:
 - React, electron-updater and their dependencies, under their own permissive licences
 - Electron and Chromium
 - ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and engineering blueprint recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data); this game data is Frontier's, used under Frontier's terms
-- [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core) for the ship planner and the experimental recipes: its code under the MIT licence, and ship and module data and hull drawings that are Frontier's, with parts derived from [EDSY](https://github.com/taleden/EDSY) under CC BY-NC 4.0. Its `THIRD_PARTY_NOTICES.md` lists every source and its terms
+- [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core) for the ship planner, the experimental recipes and 30 blueprints: its code under the MIT licence, and ship and module data and hull drawings that are Frontier's, with parts derived from [EDSY](https://github.com/taleden/EDSY) under CC BY-NC 4.0. Its `THIRD_PARTY_NOTICES.md` lists every source and its terms
 
 The MIT licence above covers this app's own code. It doesn't cover the game data and drawings the app contains, which stay under the terms listed here, some of them non-commercial.
 

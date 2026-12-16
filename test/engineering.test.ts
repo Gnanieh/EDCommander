@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyEvent, createState, type JEvent } from '../src/main/journal/reducer'
-import { BLUEPRINTS, EXPERIMENTALS, MODULE_TYPES, acceptedExperimental, SHIP_ENGINEERS, engineerOffers, moduleOffer, pinNeeds, pinPlan, sanitizePins, shipEngineer, tradeOptions, tradeRate, type Pin } from '../src/shared/engineering'
+import { BLUEPRINTS, EXPERIMENTALS, MODULE_TYPES, acceptedExperimental, SHIP_ENGINEERS, engineerOffers, moduleOffer, pinCoins, pinNeeds, pinPlan, sanitizePins, shipEngineer, tradeOptions, tradeRate, type Pin } from '../src/shared/engineering'
 import { MATERIALS } from '../src/shared/names'
 import { EXPERIMENTAL_EFFECT_COSTS } from '@elite-dangerous-almanac/core/ships/experimental-effect-costs'
 
@@ -43,6 +43,16 @@ describe('engineering data', () => {
       expect(EXPERIMENTALS[k].cost, k).toEqual(Object.fromEntries(list.map((m) => [m.symbol.toLowerCase(), m.count])))
     }
     expect(both).toBeGreaterThan(80)
+  })
+
+  it("adds the blueprints coriolis-data doesn't have from Almanac-Core, with their Merc Coin", () => {
+    expect(Object.keys(BLUEPRINTS)).toHaveLength(110)
+    expect(BLUEPRINTS.FuelScoop_Efficiency).toMatchObject({ name: 'Scoop Rate Enhanced', module: 'Fuel scoop', coins: { 1: 10, 5: 30 } })
+    // A Mercenary module is sold at grade 1, so its recipe starts at grade 2.
+    expect(BLUEPRINTS.CargoRackS5C1_Extended).toMatchObject({ name: 'Extended (5E)', module: 'Cargo rack', coins: { 2: 5, 3: 10, 4: 15 } })
+    expect(Object.keys(BLUEPRINTS.CargoRackS5C1_Extended.grades)).toEqual(['2', '3', '4'])
+    expect(BLUEPRINTS.GuardianModule_Sturdy.grades['1']).toEqual({ tg_abrasion03: 2, tg_causticcrystal: 1 })
+    expect(BLUEPRINTS.FSD_LongRange.coins).toBeUndefined()
   })
 
   it('gives each tradeable material a category, one per grade in its row', () => {
@@ -135,6 +145,15 @@ describe('pinned blueprints', () => {
   it('counts the experimental as the next step when the grades are done', () => {
     const s = commander([], 5, 1)
     expect(pinNeeds([fitted], s).map((n) => [n.sym, n.next])).toEqual(expect.arrayContaining([['galvanisingalloys', 3], ['disruptedwakeechoes', 5]]))
+  })
+
+  it('counts Merc Coin per roll for the recipes that charge it, from grade 2 on a Mercenary module', () => {
+    const s = commander()
+    const cargo: Pin = { id: 'c', blueprint: 'CargoRackS5C1_Extended', grade: 4 }
+    expect(pinPlan(cargo, s)?.steps).toEqual([{ grade: 2, rolls: 2 }, { grade: 3, rolls: 3 }, { grade: 4, rolls: 4 }])
+    expect(pinCoins([cargo], s)).toEqual({ next: 5 * 2, target: 5 * 2 + 10 * 3 + 15 * 4 })
+    expect(pinCoins([fresh, fitted], s)).toEqual({ next: 0, target: 0 })
+    expect(sanitizePins([cargo, { ...cargo, id: 'd', grade: 1 }]).map((p) => p.id)).toEqual(['c'])
   })
 
   it('sanitizes pins from disk or IPC', () => {

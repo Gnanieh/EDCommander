@@ -469,6 +469,10 @@ describe('reducer', () => {
     expect(moduleName('ferdelance_armour_grade1')).toBe('Lightweight Alloy')
     expect(blueprintName('FSD_Shielded')).toBe('Shielded')
     expect(blueprintName('Weapon_Unknown_Thing')).toBe('Unknown Thing')
+    // Not hand-kept: the blueprint table's name, then a guess.
+    expect(blueprintName('Misc_LightWeight')).toBe('Lightweight')
+    expect(blueprintName('FuelScoop_Efficiency')).toBe('Scoop Rate Enhanced')
+    expect(blueprintName('constructor')).toBe('Constructor')
   })
 
   it('sorts both journal file name formats', () => {

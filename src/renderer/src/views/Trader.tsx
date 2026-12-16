@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import type { CommanderState, MaterialType, Ship } from '@shared/types'
 import { MATERIALS, MATERIAL_CAP, blueprintName, moduleName, shipName } from '@shared/names'
-import { BLUEPRINTS, EXPERIMENTALS, gradesOf, heldOf, pinNeeds, pinPlan, tradeOptions, type Cost, type MaterialNeed, type Pin } from '@shared/engineering'
+import { BLUEPRINTS, EXPERIMENTALS, gradesOf, heldOf, pinCoins, pinNeeds, pinPlan, tradeOptions, type Cost, type MaterialNeed, type Pin } from '@shared/engineering'
 import { Empty, Panel, Pips } from '../components/ui'
 import { num, pct } from '../format'
 
@@ -45,6 +45,7 @@ export default function Trader({ s }: { s: CommanderState }) {
   }, [])
 
   const needs = useMemo(() => pinNeeds(pins ?? [], s), [pins, s])
+  const coins = useMemo(() => pinCoins(pins ?? [], s), [pins, s])
 
   if (!pins) return <p className="dim">Loading pins…</p>
 
@@ -67,7 +68,7 @@ export default function Trader({ s }: { s: CommanderState }) {
       <h2 className="title">{heading}</h2>
       <PinForm s={s} onPin={(p) => save([...pins, p])} />
       {pins.length ? <Pins s={s} pins={pins} onRemove={(id) => save(pins.filter((p) => p.id !== id))} /> : null}
-      {needs.length ? <Needs s={s} needs={needs} keep={keep} /> : null}
+      {needs.length ? <Needs s={s} needs={needs} keep={keep} coins={coins} /> : null}
       {GRID.map((g) => (
         <Panel key={g.type} className="mt" title={`${g.type} trader`}>
           <div className="scroll">
@@ -254,7 +255,9 @@ function Pins({ s, pins, onRemove }: { s: CommanderState; pins: Pin[]; onRemove:
   )
 }
 
-function Needs({ s, needs, keep }: { s: CommanderState; needs: MaterialNeed[]; keep: Cost }) {
+function Needs({ s, needs, keep, coins }: { s: CommanderState; needs: MaterialNeed[]; keep: Cost; coins: { next: number; target: number } }) {
+  // The journal's Statistics event writes the balance at each login.
+  const held = s.statistics?.Bank_Account?.MercCoins_Current
   return (
     <Panel className="mt scroll" title="Materials for your pins" aside={<span className="dim sm">Summed across all pins</span>}>
       <table className="tneeds">
@@ -274,6 +277,12 @@ function Needs({ s, needs, keep }: { s: CommanderState; needs: MaterialNeed[]; k
           ))}
         </tbody>
       </table>
+      {coins.target ? (
+        <p className="sm">
+          These pins also cost about {num(coins.target)} Merc Coins, {num(coins.next)} of them for the next grade
+          {typeof held === 'number' ? <>. You had {num(held)} at your last login{held < coins.target ? <span className="warnt">, {num(coins.target - held)} short</span> : null}.</> : '.'}
+        </p>
+      ) : null}
     </Panel>
   )
 }
