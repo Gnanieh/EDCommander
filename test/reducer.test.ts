@@ -3,10 +3,10 @@ import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { applyEvent, applyNavRouteFile, applyStatusFile, createState, type JEvent } from '../src/main/journal/reducer'
+import { applyCargoFile, applyEvent, applyNavRouteFile, applyStatusFile, createState, type JEvent } from '../src/main/journal/reducer'
 import { journalKey } from '../src/main/journal/folder'
 import { JournalService } from '../src/main/journal/service'
-import { moduleName, blueprintName } from '../src/shared/names'
+import { moduleName, blueprintName, commodityName, isRareCommodity, materialInfo, microName } from '../src/shared/names'
 import { has, FLAG, modeLabel } from '../src/shared/status'
 import { unbankedTotals } from '../src/shared/unbanked'
 
@@ -473,6 +473,26 @@ describe('reducer', () => {
     expect(blueprintName('Misc_LightWeight')).toBe('Lightweight')
     expect(blueprintName('FuelScoop_Efficiency')).toBe('Scoop Rate Enhanced')
     expect(blueprintName('constructor')).toBe('Constructor')
+  })
+
+  it('names rare goods, Powerplay data and Thargoid materials from Almanac-Core, and keeps EDCD names where they differ', () => {
+    expect(commodityName('XiheCompanions')).toBe('Xihe Biomorphic Companions')
+    expect(isRareCommodity('xihecompanions')).toBe(true)
+    expect(isRareCommodity('gold')).toBe(false)
+    expect(microName('powerresearchdata')).toBe('Power Research Data')
+    expect(materialInfo('tg_abrasion01')).toEqual({ name: 'Heat Exposure Specimen', type: 'Manufactured', grade: 5 })
+    expect(materialInfo('guardian_moduleblueprint')?.name).toBe('Guardian Module Blueprint Segment')
+    // Journal symbols are untrusted: none of them reaches Object.prototype.
+    expect(commodityName('constructor')).toBe('Constructor')
+    expect(isRareCommodity('__proto__')).toBe(false)
+    expect(materialInfo('toString')).toBeUndefined()
+  })
+
+  it('marks a rare good in cargo by its journal symbol', () => {
+    const s = createState()
+    applyCargoFile(s, { timestamp: '2026-12-01T10:00:00Z', event: 'Cargo', Vessel: 'Ship', Count: 4, Inventory: [{ Name: 'xihecompanions', Count: 4, Stolen: 0 }] })
+    expect(s.cargo.items[0]).toMatchObject({ name: 'xihecompanions', label: 'Xihe Biomorphic Companions', count: 4 })
+    expect(isRareCommodity(s.cargo.items[0].name)).toBe(true)
   })
 
   it('sorts both journal file name formats', () => {

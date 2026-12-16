@@ -4,6 +4,8 @@ import { writeFile } from 'node:fs/promises'
 import { EXPERIMENTAL_EFFECT_COSTS } from '@elite-dangerous-almanac/core/ships/experimental-effect-costs'
 import { BLUEPRINTS as ALMANAC_BLUEPRINTS } from '@elite-dangerous-almanac/core/ships/blueprints'
 import { BLUEPRINT_COSTS, BLUEPRINT_MERC_COIN_COSTS } from '@elite-dangerous-almanac/core/ships/blueprint-costs'
+import { ALL_COMMODITIES } from '@elite-dangerous-almanac/core/commodities'
+import { ALL_MATERIALS, ALL_MICRO_RESOURCES } from '@elite-dangerous-almanac/core/materials'
 
 const BASE = 'https://raw.githubusercontent.com/EDCD/FDevIDs/master/'
 const OUT = new URL('../src/shared/data/', import.meta.url)
@@ -49,16 +51,22 @@ for (const r of await table('material')) {
   const category = r.category && r.category !== 'None' ? r.category : undefined
   materials[r.symbol.toLowerCase()] = { name: r.name.trim(), type: r.type, grade: Number(r.rarity), category }
 }
-// Names the game writes that EDCD's tables don't list yet. Names are the journal's own _Localised text,
-// grades from EDDI's Material.cs. An entry upstream always wins, so these drop out once EDCD adds them.
-const EXTRA_MATERIALS = {
-  tg_causticshard: { name: 'Caustic Shard', type: 'Manufactured', grade: 2 },
-  tg_causticgeneratorparts: { name: 'Corrosive Mechanisms', type: 'Manufactured', grade: 3 },
-  tg_causticcrystal: { name: 'Caustic Crystal', type: 'Manufactured', grade: 4 },
-  // From Almanac-Core: Anti-Guardian Zone Resistance needs it.
-  tg_abrasion03: { name: 'Hardened Surface Fragments', type: 'Manufactured', grade: 1 }
+// Almanac-Core fills in the names EDCD's tables don't list yet (Thargoid materials, rare goods, Powerplay
+// data). Where both name an entry and the names differ, EDCD's stays and the script prints both.
+const capital = (s) => s[0].toUpperCase() + s.slice(1)
+function fillFromAlmanac(what, table, list, entry) {
+  let added = 0
+  for (const x of Array.isArray(list) ? list : Object.values(list)) {
+    const k = x.symbol.toLowerCase()
+    if (!table[k]) {
+      table[k] = entry(x)
+      added++
+    } else if (table[k].name !== x.name) console.log(`${what} ${k}: keeps EDCD's "${table[k].name}", not Almanac's "${x.name}"`)
+  }
+  console.log(`${what}: ${added} added from Almanac`)
 }
-for (const [k, m] of Object.entries(EXTRA_MATERIALS)) materials[k] ??= m
+// Materials EDCD lacks are Guardian or Thargoid ones, which traders don't take, so they get no category.
+fillFromAlmanac('materials', materials, ALL_MATERIALS, (m) => ({ name: m.name, type: capital(m.category), grade: m.grade }))
 await save('materials', materials)
 
 // Engineering recipes from EDCD/coriolis-data, keyed by the journal's BlueprintName / ExperimentalEffect.
@@ -222,10 +230,12 @@ await save('ships', ships)
 
 const commodities = {}
 for (const r of await table('commodity')) commodities[r.symbol.toLowerCase()] = { name: r.name, cat: r.category }
+fillFromAlmanac('commodities', commodities, ALL_COMMODITIES, (c) => ({ name: c.name, cat: c.category }))
+// rare: sold at one station only, worth more the farther from it you sell.
+for (const c of ALL_COMMODITIES) if (c.rare) commodities[c.symbol.toLowerCase()].rare = true
 await save('commodities', commodities)
 
 const micro = {}
 for (const r of await table('microresources')) micro[r.symbol.toLowerCase()] = { name: r['English name'], cat: r.category }
-// Powerplay data the game writes that EDCD doesn't list yet (name and category from the journal).
-micro.powerspyware ??= { name: 'Power Tracker Malware', cat: 'Data' }
+fillFromAlmanac('microresources', micro, ALL_MICRO_RESOURCES, (m) => ({ name: m.name, cat: capital(m.category) }))
 await save('microresources', micro)

@@ -21,7 +21,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Route** (under Map) | A route you imported from Spansh or EDGalaxy, with the next target and rows that tick themselves off from your journals (see below) |
 | **Waypoints** (under Map) | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
 | **Engineers** (under Ships) | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
-| **Inventory** | Materials by type and grade against their caps, cargo, ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
+| **Inventory** | Materials by type and grade against their caps, cargo (rare goods marked), ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
 | **Career** | Earnings by activity, logbook totals and your most visited systems. **Sessions** keeps every play session with what it earned and what you did (see below) |
 
 While the game is running, the panel updates live as the game writes to the journal, `Status.json`, `Cargo.json`, `ShipLocker.json`, `Backpack.json` and `NavRoute.json`.
@@ -208,7 +208,7 @@ ED Commander collects nothing about you. It has no server and no account to send
 | `npm run dist` | Installer and portable exe to `dist/` |
 | `npm run release -- <patch\|minor\|major>` | Checks, version bump, changelog and installer in one go (see below) |
 | `npm run icon` | Re-render `resources/icon.ico` and `icon.png` from `resources/icon.svg` |
-| `npm run data` | Refresh the ship, module, material and commodity name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), the engineering recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data), and the experimental recipes and the blueprints coriolis-data lacks from the installed Almanac-Core package. It prints each recipe that Almanac-Core changes or adds |
+| `npm run data` | Refresh the ship, module, material, commodity and micro resource name tables from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), the engineering recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data), and from the installed Almanac-Core package the experimental recipes, the blueprints coriolis-data lacks, the names FDevIDs lacks and the rare-goods flag. It prints each recipe that Almanac-Core changes or adds, and each name where the two disagree (FDevIDs' name stays) |
 
 To have the tests also replay your own journal folder end to end:
 
@@ -302,6 +302,7 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
+- Names for what EDCD's tables don't list yet, from Almanac-Core: all 142 rare goods, 29 Powerplay and Operations goods and data, and 5 Thargoid materials. Cargo marks rare goods **Rare**. Where the two sources name something differently (4 Guardian materials), the name stays as it was.
 - 30 more blueprints to pin in the Material trader, from Almanac-Core: the Operations recipes for Mercenary modules, Fuel Scoop's Scoop Rate Enhanced, the lasers' Plasma Conversion, and Anti-Guardian Zone Resistance. Pins say how many Merc Coins they need, against your balance at your last login. Blueprints without a hand-kept name now use the table's name, so some read as in game: *Lightweight*, *Ammo Capacity*, *Expanded Capture Arc*, *Expanded Probe Scanning Radius*.
 - Fixed 11 experimental recipes in the Engineer planner and the Material trader pins, so pins count the right materials. Examples: Thermo Block, Force Block, Double Braced and Fast Charge on a shield generator; Reflective Plating on a hull reinforcement; Thermal Vent; Drag Munitions. The recipes now come from Almanac-Core.
 - Ship planner, under the new **Ships** tab: plan a refit of one of your ships or a build on a new hull, and see its cost, rebuy, power per priority, mass, jump range, shields, armour and speed as you fit modules. Modules you own count as free, builds can be saved, and the hull drawing lights up the slot you point at. Each ship page has a **Plan a refit** button.
@@ -420,7 +421,7 @@ The app also contains:
 - React, electron-updater and their dependencies, under their own permissive licences
 - Electron and Chromium
 - ship, module, material and commodity names from [EDCD/FDevIDs](https://github.com/EDCD/FDevIDs), and engineering blueprint recipes from [EDCD/coriolis-data](https://github.com/EDCD/coriolis-data); this game data is Frontier's, used under Frontier's terms
-- [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core) for the ship planner, the experimental recipes and 30 blueprints: its code under the MIT licence, and ship and module data and hull drawings that are Frontier's, with parts derived from [EDSY](https://github.com/taleden/EDSY) under CC BY-NC 4.0. Its `THIRD_PARTY_NOTICES.md` lists every source and its terms
+- [Almanac-Core](https://github.com/Elite-Dangerous-Almanac/Almanac-Core) for the ship planner, the experimental recipes, 30 blueprints, and the names of rare goods, Powerplay goods and Thargoid materials: its code under the MIT licence, and ship and module data and hull drawings that are Frontier's, with parts derived from [EDSY](https://github.com/taleden/EDSY) under CC BY-NC 4.0. Its `THIRD_PARTY_NOTICES.md` lists every source and its terms
 
 The MIT licence above covers this app's own code. It doesn't cover the game data and drawings the app contains, which stay under the terms listed here, some of them non-commercial.
 
