@@ -302,6 +302,10 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.18.0 (2026-12-16)
+
 - Names for what EDCD's tables don't list yet, from Almanac-Core: all 142 rare goods, 29 Powerplay and Operations goods and data, and 5 Thargoid materials. Cargo marks rare goods **Rare**. Where the two sources name something differently (4 Guardian materials), the name stays as it was.
 - 30 more blueprints to pin in the Material trader, from Almanac-Core: the Operations recipes for Mercenary modules, Fuel Scoop's Scoop Rate Enhanced, the lasers' Plasma Conversion, and Anti-Guardian Zone Resistance. Pins say how many Merc Coins they need, against your balance at your last login. Blueprints without a hand-kept name now use the table's name, so some read as in game: *Lightweight*, *Ammo Capacity*, *Expanded Capture Arc*, *Expanded Probe Scanning Radius*.
 - Fixed 11 experimental recipes in the Engineer planner and the Material trader pins, so pins count the right materials. Examples: Thermo Block, Force Block, Double Braced and Fast Charge on a shield generator; Reflective Plating on a hull reinforcement; Thermal Vent; Drag Munitions. The recipes now come from Almanac-Core.
