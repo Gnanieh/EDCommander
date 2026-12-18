@@ -10,7 +10,7 @@ Only the latest release gets fixes.
 
 ED Commander is a Windows desktop app with no server, accounts, database, payments or API keys. It:
 
-- reads your Elite Dangerous journal folder (read-only) and writes two files of its own in `%APPDATA%\ed-commander`: `settings.json` and `quests.json`
+- reads your Elite Dangerous journal folder (read-only) and writes seven files of its own in `%APPDATA%\ed-commander`: `settings.json`, `quests.json`, `route.json`, `pins.json`, `waypoints.json`, `builds.json` and `replay-cache.json` (README [Privacy](README.md#privacy) says what each holds)
 - makes one kind of web request: the update check against this repository's GitHub Releases
 - opens Inara, Spansh and GitHub links, and the sources the Tips tab cites, in your browser when you click them
 
@@ -24,7 +24,7 @@ ED Commander is a Windows desktop app with no server, accounts, database, paymen
 | Links | Only `https` links to inara.cz, spansh.co.uk, github.com and the Tips sources listed in `EXTERNAL_HOSTS` go to the browser. No other scheme (`file:`, `ms-settings:`, `javascript:`), host, port or credentials | `isExternalAllowed`, `test/security.test.ts` |
 | Permissions | Camera, microphone, location, notifications and the rest are refused. Only clipboard write (Copy prompt) is allowed | `setPermissionRequestHandler` |
 | Content Security Policy | Scripts and connections from the app only, no plugins (`object-src 'none'`), no `<base>`, no form posts | `src/renderer/index.html` |
-| Journal text | Journal values and imported AI replies are untrusted strings: rendered as text by React, never as HTML (no `dangerouslySetInnerHTML`). Imported quests are re-checked and capped on every load and save | `sanitizeQuests` in `src/shared/quests.ts` |
+| Journal text | Journal values and imported AI replies are untrusted strings: rendered as text by React, never as HTML (no `dangerouslySetInnerHTML`). Saved quests, pins, builds and waypoints are re-checked and capped on every load and save, and the saved route on every load | `sanitizeQuests`, `sanitizePins`, `sanitizeBuilds`, `sanitizeWaypoints`, `sanitizeRoute` in `src/shared/` |
 | Electron fuses | Run-as-Node, `NODE_OPTIONS` and `--inspect` are off. The app only loads from its `app.asar`, which is checked against a hash built into the exe | `build.electronFuses` in `package.json` |
 | No CDN code | React and the fonts are bundled at build time; nothing loads from a third-party server at run time. No source maps ship | `electron.vite.config.ts` |
 | Release pipeline | Actions pinned to commit SHAs. The tag must match `package.json`, typecheck and tests must pass, and the token's only write access is to releases | `.github/workflows/release.yml` |
@@ -58,5 +58,5 @@ From the list "20 ways someone hacks your vibecoded app" (Dec 2026). Most items 
 | 16 | Reset poisoning | No emails |
 | 17 | Source maps | None in the build |
 | 18 | Clickjacking | No web pages to frame. The desktop equivalent, a foreign page inside the app's window, is blocked by the navigation lock |
-| 19 | Open redirect | The desktop equivalent is `shell.openExternal` with an arbitrary URL. It now takes https links to three known hosts only |
+| 19 | Open redirect | The desktop equivalent is `shell.openExternal` with an arbitrary URL. It now takes https links only to the hosts in `EXTERNAL_HOSTS`: Inara, Spansh, GitHub and the sources the Tips tab cites |
 | 20 | User enumeration | No accounts |
