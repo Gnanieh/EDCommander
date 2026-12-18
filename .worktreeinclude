@@ -1,0 +1,2 @@
+# Gitignored files the Claude desktop app copies into each new worktree (gitignore syntax).
+CLAUDE.md
