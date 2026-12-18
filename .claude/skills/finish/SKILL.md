@@ -50,7 +50,7 @@ The changelog lines become the GitHub release notes and the app's update popup. 
 
 - On any other branch, stop here. The version bump and `dist/` happen on `main` after the merge, so parallel branches do not conflict on the version.
 - On `main`, if `### Unreleased` has no lines, stop: there is nothing to release.
-- Bump level: use `$ARGUMENTS` if it is `patch`, `minor` or `major`. If not, propose one from the Unreleased lines (patch = fix or small change, minor = new feature, major = breaking change), ask the user and wait.
+- Bump level: use the one from the arguments at the top if it is `patch`, `minor` or `major`. If not, propose one from the Unreleased lines (patch = fix or small change, minor = new feature, major = breaking change), ask the user and wait.
 - Run `npm run release -- <level>`. If step 3 used `ED_JOURNAL_DIR`, set it in the same command. The script runs the checks again, bumps `package.json` and `package-lock.json`, dates the changelog and builds `dist/`. It can take several minutes.
 - If the script warns that it left a file in `dist/` because a running app locks it, report that.
 
