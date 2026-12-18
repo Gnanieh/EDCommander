@@ -39,3 +39,5 @@ Report only what the change causes or touches. Do not invent findings. Mark a fi
 ```
 
 Severity: **high** when web content or the renderer could reach main-process power, files or the network; **medium** when a rule is broken without a known way to exploit it; **low** when it is documentation drift. With no findings, write "No findings" and keep the Checked list.
+
+Before you rate a finding, read the protections around it: the CSP in `src/renderer/index.html`, `handle(...)` and `isExternalAllowed`. If one of them blocks the harm, lower the severity and name that protection. A missing type in `src/preload/index.d.ts` is low.
