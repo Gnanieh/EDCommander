@@ -36,7 +36,18 @@ A compact HUD can float over the game: system, fuel, cargo, legal state, the nex
 | `Ctrl+Shift+M` | Unlock it to move, resize and fade it; press again to lock it in place |
 | `Ctrl+Shift+W` | Mark a waypoint where you are and follow it (see [Surface waypoints](#surface-waypoints-and-compass)) |
 
-The **Show overlay** and **Move overlay** buttons in the panel do the same. If another program already uses a shortcut, the app falls back to `Ctrl+Alt+Shift+O` / `M` / `W`; hover the buttons to see which one is active. Position, size and opacity are remembered.
+The **Show overlay** and **Move overlay** buttons in the panel do the same. If another program already uses a shortcut, the app falls back to `Ctrl+Alt+Shift+O` / `M` / `W`; hover the buttons to see which one is active. Position, size, opacity and layout are remembered.
+
+**Layout**, next to **Move overlay**, picks which blocks the overlay shows and in what order: tick a block to show it, and move it with **Up** and **Down**. The overlay changes at once. Presets set the whole list in one click:
+
+| Preset | Shows |
+| --- | --- |
+| **Default** | Warnings, compass, fuel, cargo, legal state, next jump, route, mission, sample, bio, unbanked |
+| **Exploring** | Warnings, compass, fuel, next jump, route, sample, bio, unbanked |
+| **Combat** | Warnings, fuel, legal state, mission, unbanked |
+| **Mining** | Warnings, cargo, fuel, mission, legal state |
+
+The popup names the preset your list matches, or says **Custom**. The system name always stays at the top, and a block with nothing to show (no route, no samples, nothing unbanked) stays hidden.
 
 The overlay works when the game runs in **borderless** or **windowed** mode. Nothing can draw over exclusive fullscreen.
 
@@ -191,7 +202,7 @@ The first start reads every journal, which takes a while with years of them. The
 
 ED Commander collects nothing about you. It has no server and no account to send anything to.
 
-- **On your PC:** it reads your journal folder and writes seven files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh or EDGalaxy route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints), `builds.json` (your saved ship builds) and `replay-cache.json` (what the app read from your journals, so it starts faster).
+- **On your PC:** it reads your journal folder and writes seven files of its own in `%APPDATA%\ed-commander`: `settings.json` (journal folder, window and overlay position, overlay layout, update setting, the last version whose notes you closed, the update you chose Later on), `quests.json` (your personal quests), `route.json` (the Spansh or EDGalaxy route you imported, with its ticks), `pins.json` (your pinned engineering blueprints), `waypoints.json` (your surface waypoints), `builds.json` (your saved ship builds) and `replay-cache.json` (what the app read from your journals, so it starts faster).
 - **Update check:** at start-up, every 6 hours and when you click **Check for updates**, the app asks GitHub for the latest release and its notes. GitHub sees your IP address and the app version, as with any download, and [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies. To turn the check off, see [Updates](#updates).
 - **Personal quests:** the prompt goes only where you paste it. It holds your ranks, ships, engineering, engineers and materials, but not your commander name or account ID. The AI assistant you paste it into handles it under its own terms.
 - **Links:** Inara, Spansh and GitHub links, and the sources linked from Tips, open in your browser, where those sites' own policies apply.
@@ -281,20 +292,18 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 **Next**
 
 1. **Windows notifications:** a mission about to expire, low fuel, a carrier jump done, a quest step met.
-2. **Overlay layouts:** pick which HUD blocks show and in what order, with presets for exploring, combat and mining.
-3. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
+2. **Fleet carrier panel:** tritium, jump countdown, balance and upkeep, from `CarrierStats`, `CarrierJumpRequest` and `CarrierFinance`.
 
 **Then**
 
-4. **Several commanders:** a separate state for each commander (`FID`) in the journal folder, instead of one merged state.
-5. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
+3. **Inara and EDSM sync**, with API keys kept in the OS keychain, sending the events read since the last sync.
 
 **Later**
 
-6. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
-7. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
-8. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
-9. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
+4. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
+5. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
+6. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
+7. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
 Searches for where to buy something (market, outfitting, shipyard) stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them. The ship planner plans a build; it doesn't search where to buy it.
 
@@ -302,7 +311,7 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
-_Nothing yet._
+- **Layout**, next to **Move overlay**, picks which blocks the in-game overlay shows and in what order, with **Exploring**, **Combat** and **Mining** presets. The overlay changes at once. Until you pick a layout, it looks as before.
 
 ### 0.18.0 (2026-12-16)
 

@@ -11,6 +11,7 @@ import { sanitizePins, type Pin } from '../shared/engineering'
 import { sanitizeBuilds, type SavedBuild } from '../shared/builds'
 import { sanitizeWaypoints, waypointHere, type Waypoints } from '../shared/waypoints'
 import { notesOnStart, type NotesState } from '../shared/changelog'
+import { sanitizeLayout, type BlockId } from '../shared/overlay'
 import icon from '../../resources/icon.ico?asset'
 import { checkForUpdate, installUpdate, skipUpdate, startUpdater, updateState } from './updater'
 import { isAppUrl, isExternalAllowed } from './security'
@@ -18,7 +19,7 @@ import { isAppUrl, isExternalAllowed } from './security'
 // Must match build.appId so the taskbar groups the window with the installed shortcut.
 const APP_ID = 'dev.sigis.edcommander'
 
-interface OverlaySettings { bounds?: Electron.Rectangle; opacity?: number; visible?: boolean }
+interface OverlaySettings { bounds?: Electron.Rectangle; opacity?: number; visible?: boolean; blocks?: BlockId[] }
 interface Settings {
   journalDir?: string
   bounds?: Electron.Rectangle
@@ -292,6 +293,7 @@ function overlayState(): OverlayState {
     visible: !!overlay && !overlay.isDestroyed() && overlay.isVisible(),
     editing,
     opacity: clampOpacity(settings.overlay?.opacity),
+    blocks: sanitizeLayout(settings.overlay?.blocks),
     keys: { ...keys }
   }
 }
@@ -551,6 +553,11 @@ if (!app.requestSingleInstanceLock()) {
       const v = clampOpacity(o)
       settings.overlay = { ...settings.overlay, opacity: v }
       overlay?.setOpacity(v)
+      saveSettings(settings)
+      pushOverlayState()
+    })
+    handle('overlay:layout', (_e, blocks: unknown) => {
+      settings.overlay = { ...settings.overlay, blocks: sanitizeLayout(blocks) }
       saveSettings(settings)
       pushOverlayState()
     })

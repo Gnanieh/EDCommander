@@ -571,6 +571,12 @@ table.wps td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rn li { margin: 6px 0; line-height: 1.5; }
 .rn code { font: 13px Consolas, ui-monospace, monospace; background: #07090c; border: 1px solid var(--line); padding: 0 4px; }
 
+/* Overlay layout popup (components/OverlayLayout.tsx) */
+.qdialog.olay { width: min(480px, calc(100vw - 32px)); }
+.olay-list { list-style: none; margin: 0; padding: 0; }
+.olay-list li { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.olay-list .qcheck { flex: 1; }
+
 /* Engineer planner popup (views/Engineers.tsx) */
 .qdialog.eplan { width: min(860px, calc(100vw - 32px)); }
 .etypes { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 16px; }

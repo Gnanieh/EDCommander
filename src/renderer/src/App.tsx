@@ -18,6 +18,7 @@ import Tips from './views/Tips'
 const Planner = lazy(() => import('./views/Planner'))
 import { SubNav } from './components/ui'
 import { UpdateNotes } from './components/UpdateNotes'
+import { OverlayLayout } from './components/OverlayLayout'
 import { UpdateCheckButton, UpdatePopup, useUpdatePrompt } from './components/UpdatePrompt'
 import { keyLabel, useNow, useOverlayState, useRoute, useSnapshot, useUpdateState, useWaypoints } from './hooks'
 
@@ -68,6 +69,7 @@ export default function App() {
   const waypoints = useWaypoints()
   const [notes, setNotes] = useState<NotesState>()
   const [notesOpen, setNotesOpen] = useState<'update' | 'all'>()
+  const [layoutOpen, setLayoutOpen] = useState(false)
 
   // The first start after an update opens the notes once.
   useEffect(() => {
@@ -202,6 +204,9 @@ export default function App() {
                 <button className="btn sm" aria-pressed={ov.editing} onClick={() => void window.ed.overlay.edit(!ov.editing)} title={`Unlocks the overlay so you can move, resize and fade it. Shortcut: ${keyLabel(ov.keys.edit)}`}>
                   {ov.editing ? 'Lock overlay' : 'Move overlay'}
                 </button>
+                <button className="btn sm" aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} title="Choose which blocks the overlay shows, and in what order">
+                  Layout
+                </button>
               </>
             ) : null}
             <button className="btn sm" aria-haspopup="dialog" onClick={() => setNotesOpen('all')}>Update notes</button>
@@ -213,6 +218,7 @@ export default function App() {
       </footer>
       {notesOpen && notes ? <UpdateNotes mode={notesOpen} current={notes.current} updatedFrom={notes.updatedFrom} onClose={closeNotes} /> : null}
       {prompt.open && up?.version ? <UpdatePopup up={{ ...up, version: up.version }} onClose={prompt.close} /> : null}
+      {layoutOpen && ov ? <OverlayLayout blocks={ov.blocks} onClose={() => setLayoutOpen(false)} /> : null}
     </>
   )
 }

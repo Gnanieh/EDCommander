@@ -5,6 +5,7 @@ import type { Pin } from '../shared/engineering'
 import type { SavedBuild } from '../shared/builds'
 import type { Waypoints } from '../shared/waypoints'
 import type { NotesState } from '../shared/changelog'
+import type { BlockId } from '../shared/overlay'
 
 declare global {
   interface Window {
@@ -56,6 +57,7 @@ declare global {
         show(show: boolean): Promise<void>
         edit(on: boolean): Promise<void>
         opacity(o: number): Promise<void>
+        layout(blocks: readonly BlockId[]): Promise<void>
         size(w: number, h: number): Promise<void>
       }
     }

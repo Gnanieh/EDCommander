@@ -1,3 +1,5 @@
+import type { BlockId } from './overlay'
+
 export type Vec3 = [number, number, number]
 
 export interface Rank {
@@ -424,6 +426,8 @@ export interface OverlayState {
   visible: boolean
   editing: boolean
   opacity: number
+  /** The blocks the overlay shows, top to bottom (Layout popup). */
+  blocks: BlockId[]
   /** The global shortcuts that registered; undefined when another app already holds one. */
   keys: { toggle?: string; edit?: string; mark?: string }
 }

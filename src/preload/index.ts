@@ -6,6 +6,7 @@ import type { Pin } from '../shared/engineering'
 import type { SavedBuild } from '../shared/builds'
 import type { Waypoints } from '../shared/waypoints'
 import type { NotesState } from '../shared/changelog'
+import type { BlockId } from '../shared/overlay'
 
 const api = {
   getState: (): Promise<Snapshot | undefined> => ipcRenderer.invoke('state:get'),
@@ -89,6 +90,8 @@ const api = {
     show: (show: boolean): Promise<void> => ipcRenderer.invoke('overlay:show', show),
     edit: (on: boolean): Promise<void> => ipcRenderer.invoke('overlay:edit', on),
     opacity: (o: number): Promise<void> => ipcRenderer.invoke('overlay:opacity', o),
+    /** The blocks to show, top to bottom. */
+    layout: (blocks: readonly BlockId[]): Promise<void> => ipcRenderer.invoke('overlay:layout', blocks),
     size: (w: number, h: number): Promise<void> => ipcRenderer.invoke('overlay:size', w, h)
   }
 }

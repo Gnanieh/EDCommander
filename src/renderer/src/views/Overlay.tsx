@@ -1,5 +1,6 @@
-import { useEffect, useRef, type PointerEvent as RPointerEvent } from 'react'
+import { Fragment, useEffect, useRef, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import type { CommanderState, OverlayState } from '@shared/types'
+import { BLOCK_IDS, type BlockId } from '@shared/overlay'
 import { FLAG, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
 import { nextRow, type Route } from '@shared/route'
@@ -28,7 +29,7 @@ export default function OverlayRoot() {
   if (!snap) body = <p className="ov-min">Starting…</p>
   else if (snap.meta.error) body = <p className="ov-min">Journal folder not found</p>
   else if (snap.meta.loading && !snap.state.commander.name) body = <p className="ov-min">Reading journals…</p>
-  else body = <OverlayHud s={snap.state} now={now} route={route} wp={wp} />
+  else body = <OverlayHud s={snap.state} now={now} route={route} wp={wp} blocks={ov?.blocks ?? BLOCK_IDS} />
 
   return (
     <div className={`ov-root${editing ? ' editing' : ''}`}>
@@ -38,7 +39,10 @@ export default function OverlayRoot() {
   )
 }
 
-function OverlayHud({ s, now, route, wp }: { s: CommanderState; now: number; route?: Route; wp?: Waypoint }) {
+/** Blocks that are one line in the `<dl>`; the others (chips, compass, gauges) stand alone. */
+const ROWS = new Set<BlockId>(['legal', 'jump', 'route', 'mission', 'sample', 'bio', 'unbanked'])
+
+function OverlayHud({ s, now, route, wp, blocks }: { s: CommanderState; now: number; route?: Route; wp?: Waypoint; blocks: readonly BlockId[] }) {
   const st = s.status
   const fresh = !!st && now - Date.parse(st.timestamp) < 6 * 3600_000 && st.flags !== 0
   if (!fresh) {
@@ -78,94 +82,117 @@ function OverlayHud({ s, now, route, wp }: { s: CommanderState; now: number; rou
     if (!mission || left < mission.left) mission = { name: m.name, left, dest: [m.system, m.station].filter(Boolean).join(' · ') || undefined }
   }
 
+  // null: the block has nothing to show right now.
+  const parts: Record<BlockId, ReactNode> = {
+    warnings: chips.length ? <div className="ov-chips">{chips.map((c) => <span key={c.label} className={`chip ${c.tone}`}>{c.label}</span>)}</div> : null,
+    compass: wp ? <OverlayCompass s={s} wp={wp} /> : null,
+    fuel: fuelCap > 0 || st.fuelMain != null ? (
+      <div className="ov-g">
+        <div className="ov-gl"><span>Fuel</span><b>{st.fuelMain != null ? `${st.fuelMain.toFixed(1)} / ${fuelCap} t` : '–'}</b></div>
+        <Bar value={st.fuelMain != null ? pct(st.fuelMain, fuelCap) : 0} tone={has(flags, FLAG.LowFuel) ? 'red' : 'orange'} label="Fuel" />
+      </div>
+    ) : null,
+    cargo: cargoCap > 0 ? (
+      <div className="ov-g">
+        <div className="ov-gl"><span>Cargo</span><b>{num(cargo)} / {cargoCap} t</b></div>
+        <Bar value={pct(cargo, cargoCap)} tone="blue" label="Cargo" />
+      </div>
+    ) : null,
+    legal: <div><dt>Legal</dt><dd className={legal && legal !== 'Clean' ? 'warn' : ''}>{legal ?? '–'}</dd></div>,
+    jump: (
+      <div>
+        <dt>Next jump</dt>
+        <dd>
+          {next ? (
+            <>
+              {next.system}
+              <span className={`star ${scoop ? 'scoop' : ''}`} title={scoop ? 'Scoopable' : 'Not scoopable'}>{next.starClass}</span>
+              {scoop ? <span className="ov-scoop">scoop</span> : null}
+              {s.navRoute.length > 1 ? <span className="dim"> · {s.navRoute.length} left</span> : null}
+            </>
+          ) : <span className="dim">No route</span>}
+        </dd>
+      </div>
+    ),
+    route: target ? (
+      <div>
+        <dt>Route</dt>
+        <dd title={[target.system, target.body, target.species].filter(Boolean).join(' · ')}>
+          {target.body ?? target.system}
+          {/* The row is one line wide: the species matters more than the count. */}
+          <span className="dim"> · {target.species ?? `${num(targetsLeft)} left`}</span>
+        </dd>
+      </div>
+    ) : null,
+    mission: (
+      <div>
+        <dt>Mission</dt>
+        <dd>
+          {mission ? (
+            <>
+              <span className={mission.left < 2 * 3600_000 ? 'soon' : ''}>{timeLeft(mission.left)}</span> · {mission.name}
+              {mission.dest ? <span className="dim"> → {mission.dest}</span> : null}
+            </>
+          ) : <span className="dim">None active</span>}
+        </dd>
+      </div>
+    ),
+    sample: sampling ? (
+      <div>
+        <dt>Sample</dt>
+        <dd title={sampling.body}>
+          <b>{sampling.samples} of 3</b>
+          {sampling.samples >= 3 ? <span className="dim"> · analysing</span> : null}
+          {sp ? <span className={sp.clear ? 'ov-go' : 'soon'}> · {spacingVerdict(sp, sampling)}</span> : null}
+          <span className="dim"> · {sampling.name}</span>
+        </dd>
+      </div>
+    ) : null,
+    bio: bio && bioLeft ? (
+      <div>
+        <dt>Bio</dt>
+        <dd>
+          <b>{bioLeft} of {bio.signals} left</b>
+          {generaLeft(bio).length ? <span className="dim"> · {generaLeft(bio).map((g) => g.name).join(', ')}</span> : null}
+        </dd>
+      </div>
+    ) : null,
+    unbanked: unb.total ? (
+      <div>
+        <dt>Unbanked</dt>
+        <dd>
+          <span className={atRisk ? 'warn' : ''}>{credits(unb.total)}</span>
+          {cur?.rebuy ? <span className="dim"> · rebuy {credits(cur.rebuy)}</span> : null}
+        </dd>
+      </div>
+    ) : null
+  }
+
+  // Rows next to each other share one list, so they look as they did before layouts.
+  const out: ReactNode[] = []
+  let rows: BlockId[] = []
+  const endRows = () => {
+    // Keyed by its first row, so a block coming and going above it doesn't remount the list.
+    if (rows.length) out.push(<dl key={`rows-${rows[0]}`} className="ov-rows">{rows.map((id) => <Fragment key={id}>{parts[id]}</Fragment>)}</dl>)
+    rows = []
+  }
+  for (const id of blocks) {
+    if (!parts[id]) continue
+    if (ROWS.has(id)) rows.push(id)
+    else {
+      endRows()
+      out.push(<Fragment key={id}>{parts[id]}</Fragment>)
+    }
+  }
+  endRows()
+
   return (
     <section className="ov-hud" aria-label="HUD overlay">
       <div className="ov-head">
         <h1 className="ov-sys">{L.system ?? 'Unknown system'}</h1>
         <span className="ov-mode">{modeLabel(flags, st.flags2)}</span>
       </div>
-      {chips.length ? <div className="ov-chips">{chips.map((c) => <span key={c.label} className={`chip ${c.tone}`}>{c.label}</span>)}</div> : null}
-      {wp ? <OverlayCompass s={s} wp={wp} /> : null}
-
-      {fuelCap > 0 || st.fuelMain != null ? (
-        <div className="ov-g">
-          <div className="ov-gl"><span>Fuel</span><b>{st.fuelMain != null ? `${st.fuelMain.toFixed(1)} / ${fuelCap} t` : '–'}</b></div>
-          <Bar value={st.fuelMain != null ? pct(st.fuelMain, fuelCap) : 0} tone={has(flags, FLAG.LowFuel) ? 'red' : 'orange'} label="Fuel" />
-        </div>
-      ) : null}
-      {cargoCap > 0 ? (
-        <div className="ov-g">
-          <div className="ov-gl"><span>Cargo</span><b>{num(cargo)} / {cargoCap} t</b></div>
-          <Bar value={pct(cargo, cargoCap)} tone="blue" label="Cargo" />
-        </div>
-      ) : null}
-
-      <dl className="ov-rows">
-        <div><dt>Legal</dt><dd className={legal && legal !== 'Clean' ? 'warn' : ''}>{legal ?? '–'}</dd></div>
-        <div>
-          <dt>Next jump</dt>
-          <dd>
-            {next ? (
-              <>
-                {next.system}
-                <span className={`star ${scoop ? 'scoop' : ''}`} title={scoop ? 'Scoopable' : 'Not scoopable'}>{next.starClass}</span>
-                {scoop ? <span className="ov-scoop">scoop</span> : null}
-                {s.navRoute.length > 1 ? <span className="dim"> · {s.navRoute.length} left</span> : null}
-              </>
-            ) : <span className="dim">No route</span>}
-          </dd>
-        </div>
-        {target ? (
-          <div>
-            <dt>Route</dt>
-            <dd title={[target.system, target.body, target.species].filter(Boolean).join(' · ')}>
-              {target.body ?? target.system}
-              {/* The row is one line wide: the species matters more than the count. */}
-              <span className="dim"> · {target.species ?? `${num(targetsLeft)} left`}</span>
-            </dd>
-          </div>
-        ) : null}
-        <div>
-          <dt>Mission</dt>
-          <dd>
-            {mission ? (
-              <>
-                <span className={mission.left < 2 * 3600_000 ? 'soon' : ''}>{timeLeft(mission.left)}</span> · {mission.name}
-                {mission.dest ? <span className="dim"> → {mission.dest}</span> : null}
-              </>
-            ) : <span className="dim">None active</span>}
-          </dd>
-        </div>
-        {sampling ? (
-          <div>
-            <dt>Sample</dt>
-            <dd title={sampling.body}>
-              <b>{sampling.samples} of 3</b>
-              {sampling.samples >= 3 ? <span className="dim"> · analysing</span> : null}
-              {sp ? <span className={sp.clear ? 'ov-go' : 'soon'}> · {spacingVerdict(sp, sampling)}</span> : null}
-              <span className="dim"> · {sampling.name}</span>
-            </dd>
-          </div>
-        ) : null}
-        {bio && bioLeft ? (
-          <div>
-            <dt>Bio</dt>
-            <dd>
-              <b>{bioLeft} of {bio.signals} left</b>
-              {generaLeft(bio).length ? <span className="dim"> · {generaLeft(bio).map((g) => g.name).join(', ')}</span> : null}
-            </dd>
-          </div>
-        ) : null}
-        {unb.total ? (
-          <div>
-            <dt>Unbanked</dt>
-            <dd>
-              <span className={atRisk ? 'warn' : ''}>{credits(unb.total)}</span>
-              {cur?.rebuy ? <span className="dim"> · rebuy {credits(cur.rebuy)}</span> : null}
-            </dd>
-          </div>
-        ) : null}
-      </dl>
+      {out}
     </section>
   )
 }
