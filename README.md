@@ -310,6 +310,10 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.19.0 (2026-12-20)
+
 - **Layout**, next to **Move overlay**, picks which blocks the in-game overlay shows and in what order, with **Exploring**, **Combat** and **Mining** presets. The overlay changes at once. Until you pick a layout, it looks as before.
 - **Career → Overview** starts with a net worth timeline: a chart of your total assets and credits on each day you played, built from your journals, with how much your total assets changed since the first day. Hover a point to see that day's figures.
 
