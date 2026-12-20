@@ -25,6 +25,10 @@ export function ago(iso: string | undefined, now = Date.now()): string {
 export const clock = (iso: string): string =>
   new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
+/** "2026-06-04" or a journal timestamp -> "4 Jun 2026", the UTC date. */
+export const day = (d?: string): string | undefined =>
+  d ? new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : undefined
+
 export const dateTime = (iso: string | undefined): string =>
   iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–'
 

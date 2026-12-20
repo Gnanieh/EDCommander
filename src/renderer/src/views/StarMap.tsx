@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { Body, CommanderState } from '@shared/types'
 import { Empty, ExtLinks, Panel } from '../components/ui'
 import { num } from '../format'
+import { useSize } from '../hooks'
 
 type Filter = 'all' | 'scanned' | 'mapped' | 'landed'
 const FILTERS: [Filter, string][] = [['all', 'All visited'], ['scanned', 'Scanned'], ['mapped', 'Mapped'], ['landed', 'Landed']]
@@ -13,18 +14,6 @@ type View = { cx: number; cz: number; k: number }
 type Sys = [string, [number, number, number, number]]
 const STEPS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000]
 const plural = (n: number, w: string) => `${num(n)} ${w}${n === 1 ? '' : 's'}`
-
-function useSize(ref: RefObject<HTMLDivElement | null>) {
-  const [size, setSize] = useState({ w: 0, h: 0 })
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [ref])
-  return size
-}
 
 function fitView(sys: Sys[], W: number, H: number): View {
   const xs = sys.map(([, v]) => v[0]), zs = sys.map(([, v]) => v[2])

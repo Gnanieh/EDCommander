@@ -1,6 +1,7 @@
 import type { CommanderState } from '@shared/types'
 import { Empty, Fig, Panel, SubNav } from '../components/ui'
-import { credits, duration, num } from '../format'
+import WealthChart from '../components/WealthChart'
+import { credits, day, duration, num } from '../format'
 import Ranks from './Ranks'
 import Sessions from './Sessions'
 
@@ -45,6 +46,7 @@ function Overview({ s }: { s: CommanderState }) {
   return (
     <>
       <h2 className="title">{title}</h2>
+      <NetWorth points={s.wealth} />
       <div className="grid2">
         <Panel title="Earnings by activity">
           {earn.map(([k, v], i) => (
@@ -77,5 +79,38 @@ function Overview({ s }: { s: CommanderState }) {
         <p className="cap">{visits.length} systems in these journals. Most visited: {visits.slice(0, 3).map(([n, v]) => `${n} (${v[3]})`).join(', ')}.</p>
       </Panel>
     </>
+  )
+}
+
+function NetWorth({ points }: { points: CommanderState['wealth'] }) {
+  const first = points[0]
+  const last = points[points.length - 1]
+  if (!first) return null
+  if (points.length === 1) {
+    return (
+      <Panel className="mb" title={`Your net worth timeline starts on ${day(first.t)}`}>
+        <div className="tiles">
+          <Fig value={credits(first.assets)} label="Total assets" />
+          <Fig value={credits(first.credits)} label="Credits" />
+        </div>
+        <p className="cap">The timeline grows with each day you play.</p>
+      </Panel>
+    )
+  }
+  const diff = last.assets - first.assets
+  const title = diff ? `Total assets ${diff > 0 ? 'up' : 'down'} ${credits(Math.abs(diff))} since ${day(first.t)}` : `Total assets unchanged since ${day(first.t)}`
+  const legend = (
+    <span className="legend">
+      <span><i />Total assets</span>
+      <span><i className="bl" />Credits</span>
+    </span>
+  )
+  return (
+    <Panel className="mb" title={title} aside={legend}>
+      <WealthChart points={points} label={`Chart of total assets and credits by day. ${title}.`} />
+      <p className="cap">
+        {day(first.t)}: total assets {credits(first.assets)}, credits {credits(first.credits)}. {day(last.t)}: total assets {credits(last.assets)}, credits {credits(last.credits)}.
+      </p>
+    </Panel>
   )
 }

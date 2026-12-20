@@ -403,6 +403,11 @@ export interface CommanderState {
   navRoute: RouteHop[]
   status?: LiveStatus
   statistics?: Record<string, Record<string, number | string>>
+  /**
+   * Net worth timeline, oldest first: one point per UTC day with a `Statistics` event (the last one that day).
+   * `assets` is the game's Current_Wealth, `credits` the balance when it was written. Never cleared.
+   */
+  wealth: { t: string; assets: number; credits: number }[]
   systems: Record<string, [number, number, number, number]>
   /** Your own bodies, by system name. Nav beacon data and belt clusters are left out. */
   bodies: Record<string, Body[]>

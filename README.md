@@ -22,7 +22,7 @@ It works offline. It needs no account or key, and everything it shows comes from
 | **Waypoints** (under Map) | Spots on a planet's surface, with a compass that points you to the one you follow, in the app and on the overlay (see below) |
 | **Engineers** (under Ships) | Unlock status, grade and progress to the next grade for each engineer. Click a ship engineer to plan a run: the module types they engineer, their blueprints and grades, materials and experimentals (see below) |
 | **Inventory** | Materials by type and grade against their caps, cargo (rare goods marked), ship locker (Odyssey goods, assets, consumables, data) and stored modules. **Material trader** shows the trader grid with your counts and pinned engineering blueprints (see below) |
-| **Career** | Earnings by activity, logbook totals and your most visited systems. **Sessions** keeps every play session with what it earned and what you did (see below) |
+| **Career** | A net worth timeline: your total assets and credits on each day you played, as the game wrote them at login, with the change since the first day. Hover a point for its figures. Then earnings by activity, logbook totals and your most visited systems. **Sessions** keeps every play session with what it earned and what you did (see below) |
 
 While the game is running, the panel updates live as the game writes to the journal, `Status.json`, `Cargo.json`, `ShipLocker.json`, `Backpack.json` and `NavRoute.json`.
 
@@ -302,8 +302,7 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 
 4. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
 5. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
-6. **Net worth timeline:** credits and assets over time, from `LoadGame` and `Statistics`.
-7. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
+6. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
 Searches for where to buy something (market, outfitting, shipyard) stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them. The ship planner plans a build; it doesn't search where to buy it.
 
@@ -312,6 +311,7 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 ### Unreleased
 
 - **Layout**, next to **Move overlay**, picks which blocks the in-game overlay shows and in what order, with **Exploring**, **Combat** and **Mining** presets. The overlay changes at once. Until you pick a layout, it looks as before.
+- **Career → Overview** starts with a net worth timeline: a chart of your total assets and credits on each day you played, built from your journals, with how much your total assets changed since the first day. Hover a point to see that day's figures.
 
 ### 0.18.0 (2026-12-16)
 

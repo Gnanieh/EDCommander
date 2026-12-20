@@ -463,6 +463,44 @@ describe('reducer', () => {
     expect(s.wing).toBeUndefined()
   })
 
+  it('keeps one net worth point per UTC day, with the balance from the login before it', () => {
+    const s = createState()
+    const stats = (t: string, wealth: unknown) => ev('Statistics', { timestamp: t, Bank_Account: { Current_Wealth: wealth, Owned_Ship_Count: 2 } })
+    applyEvent(s, ev('LoadGame', { timestamp: '2026-06-04T17:52:07Z', Commander: 'X', Credits: 1_000_000 }))
+    applyEvent(s, stats('2026-06-04T17:52:11Z', 50_000_000))
+    expect(s.wealth).toEqual([{ t: '2026-06-04T17:52:11Z', assets: 50_000_000, credits: 1_000_000 }])
+
+    // A later login the same UTC day replaces that day's point.
+    applyEvent(s, ev('LoadGame', { timestamp: '2026-06-04T23:10:00Z', Commander: 'X', Credits: 3_000_000 }))
+    applyEvent(s, stats('2026-06-04T23:10:04Z', 52_000_000))
+    expect(s.wealth).toEqual([{ t: '2026-06-04T23:10:04Z', assets: 52_000_000, credits: 3_000_000 }])
+
+    // A new day adds one; dying and logging in again clear nothing.
+    applyEvent(s, ev('Died', { timestamp: '2026-06-05T00:20:00Z' }))
+    applyEvent(s, ev('LoadGame', { timestamp: '2026-06-05T00:30:00Z', Commander: 'X', Credits: 2_500_000 }))
+    applyEvent(s, stats('2026-06-05T00:30:04Z', 51_000_000))
+    expect(s.wealth.map((p) => [p.t.slice(0, 10), p.assets, p.credits])).toEqual([
+      ['2026-06-04', 52_000_000, 3_000_000],
+      ['2026-06-05', 51_000_000, 2_500_000]
+    ])
+  })
+
+  it('adds no net worth point without a numeric Current_Wealth or a known balance', () => {
+    const s = createState()
+    // No LoadGame yet: the balance is unknown.
+    applyEvent(s, ev('Statistics', { Bank_Account: { Current_Wealth: 50_000_000 } }))
+    expect(s.wealth).toEqual([])
+    applyEvent(s, ev('LoadGame', { Commander: 'X', Credits: 1_000_000 }))
+    applyEvent(s, ev('Statistics', { Combat: { Bounties_Claimed: 3 } }))
+    applyEvent(s, ev('Statistics', { Bank_Account: {} }))
+    applyEvent(s, ev('Statistics', { Bank_Account: { Current_Wealth: '50000000' } }))
+    applyEvent(s, ev('Statistics', { timestamp: 'bad', Bank_Account: { Current_Wealth: 1 } }))
+    applyEvent(s, ev('Statistics', { Bank_Account: { Current_Wealth: null } }))
+    expect(s.wealth).toEqual([])
+    // The other statistics are still kept.
+    expect(s.statistics?.Bank_Account).toEqual({ Current_Wealth: null })
+  })
+
   it('names modules and blueprints', () => {
     expect(moduleName('hpt_railgun_fixed_medium')).toBe('Rail Gun (fixed, medium)')
     expect(moduleName('$int_hyperdrive_size5_class5_name;')).toBe('5A Frame Shift Drive')
@@ -521,6 +559,7 @@ describe.skipIf(!existsSync(REAL))('real journals', () => {
       location: s.location, feed: s.feed.slice(0, 5), session: s.session, events: s.eventsProcessed,
       missions: Object.values(s.missions).map((m) => [m.id, m.name, m.state, m.system, m.expiry]),
       wing: s.wing,
+      wealth: { points: s.wealth.length, first: s.wealth[0], last: s.wealth.at(-1) },
       unbanked: { ...unbankedTotals(s.unbanked), bounties: s.unbanked.bounties, bonds: s.unbanked.bonds, systems: Object.keys(s.unbanked.exploration) }
     }, null, 1))
   })

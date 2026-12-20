@@ -35,6 +35,7 @@ export function createState(): CommanderState {
     locker: emptyLocker(),
     backpack: emptyLocker(),
     navRoute: [],
+    wealth: [],
     systems: {},
     bodies: {},
     recentJumps: [],
@@ -214,6 +215,7 @@ export function missionKindName(sym: unknown): string {
 }
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v : undefined)
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
 function acceptMission(s: CommanderState, e: JEvent) {
   if (e.MissionID == null) return
@@ -478,6 +480,15 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     case 'Statistics': {
       const { event: _ev, timestamp: _t, ...rest } = e
       s.statistics = rest
+      // One point per UTC day: a later login that day replaces it. Credits are the LoadGame balance just before.
+      const assets: unknown = e.Bank_Account?.Current_Wealth
+      const cr: unknown = s.commander.credits
+      if (finite(assets) && finite(cr) && typeof e.timestamp === 'string' && finite(Date.parse(e.timestamp))) {
+        const point = { t: e.timestamp, assets, credits: cr }
+        const last = s.wealth.length - 1
+        if (last >= 0 && s.wealth[last].t.slice(0, 10) === e.timestamp.slice(0, 10)) s.wealth[last] = point
+        else s.wealth.push(point)
+      }
       break
     }
 

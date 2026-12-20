@@ -1,7 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type RefObject } from 'react'
 import type { OverlayState, Snapshot, UpdateState } from '@shared/types'
 import type { Route } from '@shared/route'
 import type { Waypoints } from '@shared/waypoints'
+
+/** An element's inner size in pixels, kept up to date as it resizes. 0 until the first measure. */
+export function useSize(ref: RefObject<HTMLDivElement | null>) {
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
+  return size
+}
 
 /**
  * The journal state from the main process. A whole snapshot arrives when anything changes;

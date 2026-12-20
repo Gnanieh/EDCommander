@@ -284,6 +284,19 @@ table.tneeds td.short b { color: var(--or); }
 .hbar .t i { display: block; height: 100%; background: var(--or); }
 .hbar .t i.q { background: #4a5260; }
 .hbar b { text-align: right; font: 700 18px Rajdhani, sans-serif; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--dim); font-size: 13px; }
+.legend i { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; background: var(--or); }
+.legend i.bl { background: var(--bl); }
+.wchart svg { display: block; }
+.wchart .grid line { stroke: var(--line); }
+.wchart .ax { font: 600 13px Rajdhani, sans-serif; fill: var(--dim); }
+.wchart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.wchart .ln.or { stroke: var(--or); }
+.wchart .ln.bl { stroke: var(--bl); }
+/* A panel-coloured ring keeps overlapping dots apart. */
+.wchart .pt { stroke: var(--panel); stroke-width: 1.5; }
+.wchart .pt.or { fill: var(--or); }
+.wchart .pt.bl { fill: var(--bl); }
 .map { position: relative; height: 600px; background: radial-gradient(ellipse at 50% 40%, #151b24, var(--panel) 70%); }
 .map svg { position: absolute; inset: 0; cursor: grab; touch-action: none; }
 .map .grid line { stroke: #1d242d; }

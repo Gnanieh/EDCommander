@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import readme from '../../../../README.md?raw'
 import { notesSince, parseChangelog, type Release } from '@shared/changelog'
+import { day } from '../format'
 import { Panel } from './ui'
 
 // The README's changelog, bundled at build time: the release script dates the notes before it builds.
@@ -16,9 +17,6 @@ function inline(text: string): ReactNode {
     return <Fragment key={i}>{part}</Fragment>
   })
 }
-
-const day = (d?: string) =>
-  d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : undefined
 
 export function ReleaseNotes({ r, current }: { r: Release; current: string }) {
   const label = r.version === 'Unreleased' ? 'Not released yet' : `v${r.version}`
