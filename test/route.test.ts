@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { JournalService } from '../src/main/journal/service'
-import { nextRow, parseEdGalaxy, parseSpanshCsv, routeName, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../src/shared/route'
+import { nextRow, parseEdGalaxy, parseSpanshCsv, routeName, sanitizeRoute, setRowDone, tickRoute, tickStart, type Route, type RouteCursor, type RouteEvent } from '../src/shared/route'
 
 const IMPORTED = '2026-12-08T12:00:00Z'
 const ev = (event: string, rest: Record<string, unknown> = {}, timestamp = '2026-12-08T20:00:00Z'): RouteEvent => ({ timestamp, event, ...rest })
@@ -73,6 +73,20 @@ describe('Spansh routes', () => {
     expect(nextRow(r)).toBe(1)
   })
 
+  it('ticks the body the samples came from when the analysis lands after you left', () => {
+    const csv = '"System Name","Body Name","Landmark Subtype"\n"S1","S1 1","Bacterium Cerbrus"\n"S2","S2 1","Bacterium Cerbrus"'
+    const r = replay(parse(csv), [
+      ev('ApproachBody', { Body: 'S1 1' }),
+      organic('Bacterium Cerbrus', 'Log'),
+      organic('Bacterium Cerbrus', 'Sample'),
+      ev('LeaveBody', { Body: 'S1 1' }),
+      ev('FSDJump', { StarSystem: 'S2' }),
+      ev('ApproachBody', { Body: 'S2 1' }),
+      organic('Bacterium Cerbrus')
+    ])
+    expect(r.rows.map((x) => !!x.done)).toEqual([true, false])
+  })
+
   it('needs the right species and the right body', () => {
     const r = replay(parse(EXO), [
       ev('ApproachBody', { Body: 'Psi Capricorni 4 a' }),
@@ -96,6 +110,38 @@ describe('Spansh routes', () => {
       ev('CarrierJump', { StarSystem: 'Shinrarta Dezhra' }, '2026-12-09T11:00:00Z')
     ])
     expect(r.rows.map((x) => !!x.done)).toEqual([true, false, true])
+  })
+
+  it('ticks the start system on import only when you are in it', () => {
+    const csv = '"System Name","Jumps"\n"Sol","0"\n"Achenar","3"'
+    const here = parse(csv)
+    tickStart(here, 'Sol')
+    expect(here.rows.map((x) => x.done)).toEqual([IMPORTED, undefined])
+    const away = parse(csv)
+    tickStart(away, 'Achenar')
+    tickStart(away, undefined)
+    expect(away.rows.some((x) => x.done)).toBe(false)
+    // A body still has to be scanned, even when you're in its system.
+    const bodies = parse('"System Name","Body Name"\n"Sol","Mars"')
+    tickStart(bodies, 'Sol')
+    expect(bodies.rows[0].done).toBeUndefined()
+  })
+
+  it('ticks one row per jump when a route visits a system twice', () => {
+    const route = parse('"System Name","Jumps"\n"Sol","0"\n"Achenar","3"\n"Sol","3"\n"Lave","2"')
+    tickStart(route, 'Sol')
+    replay(route, [ev('FSDJump', { StarSystem: 'Achenar' }, '2026-12-09T10:00:00Z')])
+    expect(nextRow(route)).toBe(2)
+    replay(route, [ev('FSDJump', { StarSystem: 'Sol' }, '2026-12-09T11:00:00Z')])
+    expect(nextRow(route)).toBe(3)
+  })
+
+  it('does not count a jump again when a restart replays the newest journal', () => {
+    const route = parse('"System Name","Jumps"\n"Sol","0"\n"Achenar","3"\n"Sol","3"')
+    const jumps = [ev('FSDJump', { StarSystem: 'Sol' }, '2026-12-09T10:00:00Z')]
+    replay(route, jumps)
+    replay(route, jumps)
+    expect(route.rows.map((x) => !!x.done)).toEqual([true, false, false])
   })
 
   it('lets a manual tick or untick win over the journal', () => {

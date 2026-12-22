@@ -1,3 +1,5 @@
+import type { Ship } from './types'
+
 // Bit meanings for Status.json "Flags" and "Flags2" (Frontier journal manual).
 export const FLAG = {
   Docked: 0,
@@ -106,4 +108,8 @@ export function modeLabel(flags = 0, flags2 = 0): string {
   return 'Offline'
 }
 
-export const SCOOPABLE = new Set(['K', 'G', 'B', 'F', 'O', 'A', 'M'])
+/** A transferred ship is under way until its arrival time: the game writes no event when it arrives. */
+export const isInTransit = (sh: Ship, now = Date.now()): boolean => !!sh.inTransit && !(sh.arrivesAt && Date.parse(sh.arrivesAt) <= now)
+
+/** K, G, B, F, O, A, M and their giants ("M_RedGiant"), but not "MS" or "AeBe". */
+export const isScoopable = (starClass: string | undefined): boolean => /^[KGBFOAM](_|$)/.test(starClass ?? '')

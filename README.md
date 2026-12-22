@@ -73,7 +73,7 @@ Rows tick themselves off from your journals. The CSV's columns decide how:
 | --- | --- | --- |
 | Body Name and Landmark Subtype | that species is analysed on that body | Exobiology |
 | Body Name | that body is scanned | Road to riches |
-| neither | you arrive in that system after the import | Neutron, fleet carrier |
+| neither | you arrive in that system after the import (the first row also when you're already there) | Neutron, fleet carrier |
 
 From [EDGalaxy.net](https://edgalaxy.net), select a results table (System, Dist., Jumps, Bodies), copy it, then use **Paste EDGalaxy table** on **Map → Route**. Each body listed becomes a row, named after its system (`Body  B 3` in `Synuefe VT-F b44-2` is `Synuefe VT-F b44-2 B 3`), with its distance to arrival, the leg's distance and jumps, and it ticks when that body is scanned. A table with no bodies becomes a system route. **Import Spansh CSV** also opens an EDGalaxy page you saved as `.html`.
 
@@ -310,7 +310,13 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
-_Nothing yet._
+- Fixed the plotted route on the **Live HUD** and the overlay's **Next jump** going back to the start of the route when you restart the app part-way.
+- Fixed an imported system route on the **Route** tab staying stuck on the system you started from, and ticking both rows at once when it visits a system twice.
+- Fixed your ship moving with you when you take a taxi or dropship. **Fleet** now shows it where you left it.
+- Fixed ships in **Fleet** that stayed "In transit" after they arrived, or showed "In transit to ?".
+- Fixed an exobiology route ticking the wrong body, or none, when the analysis finished after you left the body.
+- Fixed MS and Herbig Ae/Be stars being marked as scoopable on the **Live HUD** and the overlay.
+- Fixed the main window opening off-screen when the monitor it was on is no longer connected.
 
 ### 0.19.0 (2026-12-20)
 

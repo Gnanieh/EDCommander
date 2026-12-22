@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import type { CommanderState, OverlayState } from '@shared/types'
 import { BLOCK_IDS, type BlockId } from '@shared/overlay'
-import { FLAG, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
+import { FLAG, has, isScoopable, modeLabel, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
 import { nextRow, type Route } from '@shared/route'
 import { guide, sameBody, type Waypoint } from '@shared/waypoints'
@@ -69,7 +69,7 @@ function OverlayHud({ s, now, route, wp, blocks }: { s: CommanderState; now: num
   const bioLeft = bio ? speciesLeft(bio) : undefined
   const atRisk = !!cur?.rebuy && unb.total > cur.rebuy
   const next = s.navRoute[0]
-  const scoop = next ? SCOOPABLE.has(next.starClass?.[0]) : false
+  const scoop = next ? isScoopable(next.starClass) : false
   const ri = route ? nextRow(route) : -1
   const target = route && ri >= 0 ? route.rows[ri] : undefined
   const targetsLeft = route ? route.rows.filter((r) => !r.done).length : 0

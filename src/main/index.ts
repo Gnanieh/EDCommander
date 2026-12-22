@@ -6,7 +6,7 @@ import { defaultJournalDir } from './journal/folder'
 import { JournalService } from './journal/service'
 import type { OverlayState, Snapshot } from '../shared/types'
 import { latchQuests, sanitizeQuests, type Quest } from '../shared/quests'
-import { parseEdGalaxy, parseSpanshCsv, sanitizeRoute, setRowDone, tickRoute, type Route, type RouteCursor, type RouteEvent } from '../shared/route'
+import { parseEdGalaxy, parseSpanshCsv, sanitizeRoute, setRowDone, tickRoute, tickStart, type Route, type RouteCursor, type RouteEvent } from '../shared/route'
 import { sanitizePins, type Pin } from '../shared/engineering'
 import { sanitizeBuilds, type SavedBuild } from '../shared/builds'
 import { sanitizeWaypoints, waypointHere, type Waypoints } from '../shared/waypoints'
@@ -303,14 +303,16 @@ function pushOverlayState(): void {
   for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('overlay:push', st)
 }
 
+/** False when the display that saved bounds were on is gone. */
+function onDisplay(b: Electron.Rectangle): boolean {
+  const area = screen.getDisplayMatching(b).workArea
+  return b.x < area.x + area.width && b.x + b.width > area.x && b.y < area.y + area.height && b.y + b.height > area.y
+}
+
 /** Keep saved bounds on a connected display, else fall back to the top-right of the primary one. */
 function overlayBounds(): Electron.Rectangle {
   const b = settings.overlay?.bounds
-  if (b) {
-    const area = screen.getDisplayMatching(b).workArea
-    const visible = b.x < area.x + area.width && b.x + b.width > area.x && b.y < area.y + area.height && b.y + b.height > area.y
-    if (visible) return b
-  }
+  if (b && onDisplay(b)) return b
   const area = screen.getPrimaryDisplay().workArea
   return { ...OVERLAY_SIZE, x: area.x + area.width - OVERLAY_SIZE.width - 24, y: area.y + 120 }
 }
@@ -402,11 +404,12 @@ function registerShortcuts(): void {
 }
 
 function createWindow(): void {
+  const b = settings.bounds
   win = new BrowserWindow({
-    width: settings.bounds?.width ?? 1320,
-    height: settings.bounds?.height ?? 880,
-    x: settings.bounds?.x,
-    y: settings.bounds?.y,
+    width: b?.width ?? 1320,
+    height: b?.height ?? 880,
+    // Without a position, Electron centres the window on the primary display.
+    ...(b && onDisplay(b) ? { x: b.x, y: b.y } : {}),
     minWidth: 760,
     minHeight: 560,
     backgroundColor: '#07090c',
@@ -482,6 +485,7 @@ if (!app.requestSingleInstanceLock()) {
     const takeRoute = (parsed: { route: Route } | { error: string }) => {
       if ('error' in parsed) return parsed
       route = parsed.route
+      tickStart(route, service?.snapshot().state.location.system)
       saveRoute()
       pushRoute()
       if (service) startService(service.dir, true)

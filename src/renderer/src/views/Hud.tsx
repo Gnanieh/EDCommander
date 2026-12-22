@@ -1,6 +1,6 @@
 import type { BioScan, Body, CommanderState, Vec3 } from '@shared/types'
 import { shipName } from '@shared/names'
-import { FLAG, FLAG2, has, modeLabel, SCOOPABLE, statusChips } from '@shared/status'
+import { FLAG, FLAG2, has, isScoopable, modeLabel, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
 import { generaLeft, spacing, spacingVerdict, speciesLeft } from '@shared/exobio'
 import { formatBearing, formatDistance, sameBody } from '@shared/waypoints'
@@ -113,7 +113,7 @@ export default function Hud({ s, now }: { s: CommanderState; now: number }) {
               <li key={h.system + i}>
                 <span className="n">{i + 1}</span>
                 <span className="sysn">{h.system}</span>
-                <span className={`star ${SCOOPABLE.has(h.starClass?.[0]) ? 'scoop' : ''}`} title={SCOOPABLE.has(h.starClass?.[0]) ? 'Scoopable' : 'Not scoopable'}>{h.starClass}</span>
+                <span className={`star ${isScoopable(h.starClass) ? 'scoop' : ''}`} title={isScoopable(h.starClass) ? 'Scoopable' : 'Not scoopable'}>{h.starClass}</span>
                 <span className="d">{h.d.toFixed(1)} LY</span>
               </li>
             ))}

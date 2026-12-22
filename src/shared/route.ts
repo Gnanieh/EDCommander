@@ -34,6 +34,8 @@ export interface RouteEvent {
 /** The body you're at, followed from the events themselves so a replay needs no reducer state. */
 export interface RouteCursor {
   body?: string
+  /** Where the organism being sampled was first scanned. */
+  sampled?: string
 }
 
 const MAX = { bytes: 5_000_000, rows: 5000, columns: 40, cell: 200, name: 120 }
@@ -123,9 +125,15 @@ export function tickRoute(route: Route, e: RouteEvent, cur: RouteCursor): boolea
   followBody(cur, e)
   let match: (r: RouteRow) => boolean
   if (route.kind === 'bio') {
-    if (e.event !== 'ScanOrganic' || e.ScanType !== 'Analyse' || !cur.body) return false
+    if (e.event !== 'ScanOrganic') return false
+    if (e.ScanType === 'Log') cur.sampled = cur.body
+    if (e.ScanType !== 'Analyse') return false
+    // Analyse can be written after you left, even from the next system.
+    const from = cur.sampled ?? cur.body
+    cur.sampled = undefined
+    if (!from) return false
     const species = key(String(e.Species_Localised ?? ''))
-    const body = key(cur.body)
+    const body = key(from)
     match = (r) => key(r.body) === body && key(r.species) === species
   } else if (route.kind === 'body') {
     if (e.event !== 'Scan' || typeof e.BodyName !== 'string') return false
@@ -134,6 +142,8 @@ export function tickRoute(route: Route, e: RouteEvent, cur: RouteCursor): boolea
   } else {
     if ((e.event !== 'FSDJump' && e.event !== 'CarrierJump') || typeof e.StarSystem !== 'string') return false
     if (!(Date.parse(e.timestamp) >= Date.parse(route.importedAt))) return false
+    // Every start replays the newest journal: a jump that already ticked a row must not tick the next visit.
+    if (route.rows.some((r) => r.done === e.timestamp)) return false
     const system = key(e.StarSystem)
     match = (r) => key(r.system) === system
   }
@@ -142,8 +152,15 @@ export function tickRoute(route: Route, e: RouteEvent, cur: RouteCursor): boolea
     if (r.done || r.manual || !match(r)) continue
     r.done = e.timestamp
     changed = true
+    // One jump is one stop: a route can visit a system twice.
+    if (route.kind === 'system') break
   }
   return changed
+}
+
+/** Ticks the first row of a new system route when you're already there: no jump will ever tick it. */
+export function tickStart(route: Route, system: string | undefined): void {
+  if (route.kind === 'system' && system && key(route.rows[0].system) === key(system)) route.rows[0].done = route.importedAt
 }
 
 /** A manual tick or untick. The journal leaves the row alone after this. */

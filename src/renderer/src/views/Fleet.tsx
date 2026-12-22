@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react'
 import type { CommanderState, Ship, ShipModule } from '@shared/types'
 import { isCosmetic, moduleName, prettify, shipName, slotInfo, type SlotGroup } from '@shared/names'
+import { isInTransit } from '@shared/status'
 import { Bar, EngTag, Empty, Fig, Panel } from '../components/ui'
 import { ago, credits, dateTime, num } from '../format'
 
 const realModules = (sh: Ship) => sh.modules.filter((m) => !isCosmetic(m.item))
 const shipLabel = (sh: Ship) => sh.name || shipName(sh.type)
 const where = (s: CommanderState, sh: Ship) =>
-  sh.id === s.currentShipId ? `With you${s.location.system ? `, ${s.location.station ?? s.location.system}` : ''}`
-    : sh.inTransit ? `In transit to ${sh.system ?? '?'}`
+  sh.id === s.currentShipId && !s.location.taxi ? `With you${s.location.system ? `, ${s.location.station ?? s.location.system}` : ''}`
+    : isInTransit(sh) ? `In transit to ${sh.system ?? '?'}`
       : [sh.station, sh.system].filter(Boolean).join(', ') || 'Location unknown'
 
 export default function Fleet({ s }: { s: CommanderState }) {

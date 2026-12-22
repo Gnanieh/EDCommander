@@ -7,10 +7,17 @@ import { applyCargoFile, applyEvent, applyNavRouteFile, applyStatusFile, createS
 import { journalKey } from '../src/main/journal/folder'
 import { JournalService } from '../src/main/journal/service'
 import { moduleName, blueprintName, commodityName, isRareCommodity, materialInfo, microName } from '../src/shared/names'
-import { has, FLAG, modeLabel } from '../src/shared/status'
+import { has, FLAG, isInTransit, isScoopable, modeLabel } from '../src/shared/status'
 import { unbankedTotals } from '../src/shared/unbanked'
 
 const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
+
+describe('star classes', () => {
+  it('counts main sequence stars and their giants as scoopable, and nothing that only starts with the same letter', () => {
+    for (const c of ['K', 'G', 'B', 'F', 'O', 'A', 'M', 'M_RedGiant', 'K_OrangeGiant', 'A_BlueWhiteSuperGiant']) expect(isScoopable(c), c).toBe(true)
+    for (const c of ['AeBe', 'MS', 'S', 'TTS', 'L', 'T', 'Y', 'N', 'DA', 'H', '', undefined]) expect(isScoopable(c), c).toBe(false)
+  })
+})
 
 describe('reducer', () => {
   it('tracks materials and respects grade caps', () => {
@@ -23,6 +30,79 @@ describe('reducer', () => {
     applyEvent(s, ev('MaterialTrade', { Paid: { Material: 'iron', Category: 'Raw', Quantity: 6 }, Received: { Material: 'nickel', Category: 'Raw', Quantity: 2 } }))
     expect(s.materials.Raw.iron).toBe(274)
     expect(s.materials.Raw.nickel).toBe(2)
+  })
+
+  it('leaves out the hops already flown when NavRoute.json is read mid-route', () => {
+    const file = ev('NavRoute', { Route: ['A', 'B', 'C', 'D'].map((n) => ({ StarSystem: n, StarClass: 'K', StarPos: [0, 0, 0] })) })
+    const hopsFrom = (system: string) => {
+      const s = createState()
+      applyEvent(s, ev('Location', { StarSystem: system, StarPos: [0, 0, 0] }))
+      applyNavRouteFile(s, file)
+      return s.navRoute.map((h) => h.system)
+    }
+    expect(hopsFrom('A')).toEqual(['B', 'C', 'D'])
+    expect(hopsFrom('C')).toEqual(['D'])
+    expect(hopsFrom('D')).toEqual([])
+    // Off the route: nothing is known to be flown, so it shows whole.
+    expect(hopsFrom('X')).toEqual(['A', 'B', 'C', 'D'])
+  })
+
+  it('leaves your ship where it is while you ride a taxi', () => {
+    // The order of the owner's real journal, 2026-12-08.
+    const s = createState()
+    applyEvent(s, ev('Docked', { StarSystem: 'Diaguandri', StationName: 'Ray Gateway', MarketID: 1, Taxi: false }))
+    applyEvent(s, ev('Loadout', { ShipID: 14, Ship: 'anaconda', Modules: [] }))
+    applyEvent(s, ev('Embark', { StarSystem: 'Diaguandri', StationName: 'Ray Gateway', Taxi: true }))
+    applyEvent(s, ev('Undocked', { StationName: 'Ray Gateway', Taxi: true }))
+    applyEvent(s, ev('FSDJump', { StarSystem: 'Sol', StarPos: [0, 0, 0], Taxi: true }))
+    applyEvent(s, ev('Docked', { StarSystem: 'Sol', StationName: 'M.Gorbachev', MarketID: 2, Taxi: true }))
+    applyEvent(s, ev('Disembark', { StarSystem: 'Sol', StationName: 'M.Gorbachev', Taxi: true }))
+    expect(s.location.station).toBe('M.Gorbachev')
+    expect(s.ships['14']).toMatchObject({ system: 'Diaguandri', station: 'Ray Gateway', marketId: 1 })
+    // Logging in on foot says Taxi: false, but the ship is still where you left it.
+    applyEvent(s, ev('Location', { StarSystem: 'Sol', StarPos: [0, 0, 0], Docked: true, StationName: 'M.Gorbachev', MarketID: 2, Taxi: false, OnFoot: true }))
+    expect(s.ships['14'].system).toBe('Diaguandri')
+    // Taking another ship here: that one is with you, the old one stays.
+    applyEvent(s, ev('ShipyardSwap', { ShipID: 6, ShipType: 'asp', StoreShipID: 14, StoreOldShip: 'Anaconda' }))
+    expect(s.ships['14'].station).toBe('Ray Gateway')
+    expect(s.ships['6']).toMatchObject({ system: 'Sol', station: 'M.Gorbachev' })
+  })
+
+  it('leaves the old ship behind when you buy one where the taxi took you', () => {
+    const s = createState()
+    applyEvent(s, ev('Docked', { StarSystem: 'Diaguandri', StationName: 'Ray Gateway', MarketID: 1, Taxi: false }))
+    applyEvent(s, ev('Loadout', { ShipID: 14, Ship: 'anaconda', Modules: [] }))
+    applyEvent(s, ev('Embark', { Taxi: true }))
+    applyEvent(s, ev('Docked', { StarSystem: 'Sol', StationName: 'M.Gorbachev', MarketID: 2, Taxi: true }))
+    applyEvent(s, ev('ShipyardBuy', { ShipType: 'asp', ShipPrice: 1, StoreShipID: 14, StoreOldShip: 'Anaconda' }))
+    applyEvent(s, ev('ShipyardNew', { NewShipID: 20, ShipType: 'asp' }))
+    expect(s.ships['14']).toMatchObject({ system: 'Diaguandri', station: 'Ray Gateway' })
+    expect(s.ships['20']).toMatchObject({ system: 'Sol', station: 'M.Gorbachev' })
+  })
+
+  it('follows your ship again once you board it after a taxi', () => {
+    const s = createState()
+    applyEvent(s, ev('Docked', { StarSystem: 'Diaguandri', StationName: 'Ray Gateway', MarketID: 1, Taxi: false }))
+    applyEvent(s, ev('Loadout', { ShipID: 14, Ship: 'anaconda', Modules: [] }))
+    applyEvent(s, ev('Embark', { Taxi: true }))
+    applyEvent(s, ev('Docked', { StarSystem: 'Diaguandri', StationName: 'Ray Gateway', MarketID: 1, Taxi: true }))
+    applyEvent(s, ev('Embark', { Taxi: false, ID: 14 }))
+    applyEvent(s, ev('FSDJump', { StarSystem: 'Sol', StarPos: [0, 0, 0], Taxi: false }))
+    expect(s.ships['14'].system).toBe('Sol')
+  })
+
+  it('keeps the destination of a ship in transit and shows it there once it arrives', () => {
+    const s = createState()
+    applyEvent(s, ev('Docked', { StarSystem: 'Sol', StationName: 'M.Gorbachev', MarketID: 2 }))
+    applyEvent(s, ev('ShipyardTransfer', { ShipID: 14, ShipType: 'Anaconda', System: 'Diaguandri', TransferTime: 1573 }))
+    // The game leaves the system out while a ship is on its way.
+    applyEvent(s, ev('StoredShips', { StarSystem: 'Sol', StationName: 'M.Gorbachev', MarketID: 2, ShipsHere: [], ShipsRemote: [{ ShipID: 14, ShipType: 'Anaconda', InTransit: true, Value: 5, Hot: false }] }))
+    const sh = s.ships['14']
+    expect(sh).toMatchObject({ system: 'Sol', station: 'M.Gorbachev', marketId: 2, inTransit: true, value: 5 })
+    expect(isInTransit(sh, Date.parse('2026-12-01T10:26:12Z'))).toBe(true)
+    expect(isInTransit(sh, Date.parse('2026-12-01T10:26:13Z'))).toBe(false)
+    applyEvent(s, ev('StoredShips', { StarSystem: 'Lave', StationName: 'Lave Station', MarketID: 3, ShipsHere: [], ShipsRemote: [{ ShipID: 14, ShipType: 'Anaconda', StarSystem: 'Sol', ShipMarketID: 2, Value: 5, Hot: false }] }))
+    expect(sh).toMatchObject({ system: 'Sol', inTransit: false })
   })
 
   it('follows ships through swaps, transfers and sales', () => {

@@ -1,5 +1,5 @@
 import type {
-  Body, BodyBio, Build, CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, Ship, Station, ShipModule, StoredModule, Vec3
+  Body, BodyBio, Build, CommanderState, FeedItem, Unbanked, InvItem, Locker, MaterialType, Mission, MissionState, ModuleEng, RouteHop, Ship, Station, ShipModule, StoredModule, Vec3
 } from '../../shared/types'
 import { MATERIAL_CAP, cleanSymbol, commodityName, materialInfo, microName, moduleName, shipName } from '../../shared/names'
 import { rankName, RANK_LABELS } from '../../shared/ranks'
@@ -416,6 +416,9 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
   const before = s.lastEventAt
   s.lastEventAt = e.timestamp
   const L = s.location
+  // Only travel events carry Taxi. On foot it says false even when your ship is still elsewhere.
+  if (e.Taxi === true) L.taxi = true
+  else if (e.Taxi === false && !e.OnFoot) L.taxi = false
 
   switch (e.event) {
     case 'Fileheader':
@@ -609,7 +612,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
         value: m.Value, ammoClip: m.AmmoInClip, ammoHopper: m.AmmoInHopper, eng: readEng(m.Engineering)
       }))
       s.currentShipId = e.ShipID
-      placeAtCurrentStation(s, sh)
+      if (!L.taxi) placeAtCurrentStation(s, sh)
       break
     }
     case 'SetUserShipName': {
@@ -620,11 +623,12 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     }
     case 'ShipyardNew':
       s.currentShipId = e.NewShipID
+      L.taxi = false
       ship(s, e.NewShipID, e.ShipType)
       feed(s, e, 'ship', `New ship: ${shipName(e.ShipType)}`)
       break
     case 'ShipyardBuy':
-      if (e.StoreShipID != null) placeAtCurrentStation(s, ship(s, e.StoreShipID, e.StoreOldShip))
+      if (e.StoreShipID != null && !L.taxi) placeAtCurrentStation(s, ship(s, e.StoreShipID, e.StoreOldShip))
       if (e.SellShipID != null) sellShip(s, e.SellShipID, e.SellOldShip, e.timestamp)
       break
     case 'ShipyardSell':
@@ -632,8 +636,9 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       feed(s, e, 'ship', `Sold ${shipName(e.ShipType)} for ${cr(e.ShipPrice ?? 0)}`)
       break
     case 'ShipyardSwap':
-      if (e.StoreShipID != null) placeAtCurrentStation(s, ship(s, e.StoreShipID, e.StoreOldShip))
+      if (e.StoreShipID != null && !L.taxi) placeAtCurrentStation(s, ship(s, e.StoreShipID, e.StoreOldShip))
       s.currentShipId = e.ShipID
+      L.taxi = false
       ship(s, e.ShipID, e.ShipType)
       feed(s, e, 'ship', `Switched to ${shipName(e.ShipType)}`)
       break
@@ -650,12 +655,14 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     case 'StoredShips':
       for (const h of e.ShipsHere ?? []) {
         const sh = ship(s, h.ShipID, h.ShipType)
-        Object.assign(sh, { system: e.StarSystem, station: e.StationName, marketId: e.MarketID, inTransit: false, value: h.Value, hot: !!h.Hot })
+        Object.assign(sh, { system: e.StarSystem, station: e.StationName, marketId: e.MarketID, inTransit: false, arrivesAt: undefined, value: h.Value, hot: !!h.Hot })
         if (h.Name) sh.name = String(h.Name).trim()
       }
       for (const r of e.ShipsRemote ?? []) {
         const sh = ship(s, r.ShipID, r.ShipType)
-        Object.assign(sh, { system: r.StarSystem, station: undefined, marketId: r.ShipMarketID, inTransit: !!r.InTransit, value: r.Value, hot: !!r.Hot })
+        // A ship in transit is listed without a system: keep the destination and arrival time from its transfer.
+        if (!r.InTransit) Object.assign(sh, { system: r.StarSystem, station: undefined, marketId: r.ShipMarketID, arrivesAt: undefined })
+        Object.assign(sh, { inTransit: !!r.InTransit, value: r.Value, hot: !!r.Hot })
         if (r.Name) sh.name = String(r.Name).trim()
       }
       break
@@ -932,8 +939,8 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       break
   }
 
-  // The ship you're flying is wherever you are.
-  if (s.currentShipId != null) {
+  // The ship you're flying is wherever you are, unless you left it to take a taxi or dropship.
+  if (s.currentShipId != null && !L.taxi) {
     const cur = s.ships[String(s.currentShipId)]
     if (cur && L.system) {
       cur.system = L.system
@@ -1005,6 +1012,6 @@ export function applyNavRouteFile(s: CommanderState, j: JEvent): void {
     return
   }
   const route = j.Route.map((h: JEvent) => ({ system: h.StarSystem, starClass: h.StarClass, starPos: h.StarPos as Vec3 }))
-  // First hop is the system you're in.
-  s.navRoute = route.length && route[0].system === s.location.system ? route.slice(1) : route
+  // The game writes the file when you plot, not as you jump: drop the system you're in and the hops before it.
+  s.navRoute = route.slice(route.findIndex((h: RouteHop) => h.system === s.location.system) + 1)
 }

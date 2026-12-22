@@ -97,6 +97,8 @@ export interface Location {
   docked: boolean
   supercruise: boolean
   onFoot: boolean
+  /** You left your ship behind by taxi or dropship, and haven't boarded one since. */
+  taxi?: boolean
   allegiance?: string
   economy?: string
   government?: string
