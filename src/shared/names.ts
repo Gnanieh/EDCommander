@@ -27,7 +27,7 @@ export const GRADE_NAMES: Record<MaterialType, string[]> = {
 }
 
 // Journal symbols are untrusted: "constructor" must not find Object.prototype.
-const own = <T,>(table: Record<string, T>, sym: string): T | undefined => (Object.hasOwn(table, sym) ? table[sym] : undefined)
+export const own = <T,>(table: Record<string, T>, sym: string): T | undefined => (Object.hasOwn(table, sym) ? table[sym] : undefined)
 
 export function materialInfo(sym: string): MaterialInfo | undefined {
   return own(MATERIALS, sym.toLowerCase())

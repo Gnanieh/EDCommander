@@ -2,6 +2,7 @@ import type { BioScan, Body, CommanderState, Vec3 } from '@shared/types'
 import { shipName } from '@shared/names'
 import { FLAG, FLAG2, has, isScoopable, modeLabel, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
+import { miningTotals } from '@shared/mining'
 import { generaLeft, spacing, spacingVerdict, speciesLeft } from '@shared/exobio'
 import { formatBearing, formatDistance, sameBody } from '@shared/waypoints'
 import { Bar, Empty, ExtLinks, Fig, Panel } from '../components/ui'
@@ -135,6 +136,7 @@ export default function Hud({ s, now }: { s: CommanderState; now: number }) {
             [ss.organic, 'Organic data sold'],
             [ss.trade, 'Trade profit']
           ] as [number, string][]).filter(([v]) => v !== 0).map(([v, l]) => <Fig key={l} value={credits(v)} label={l} />)}
+          {ss.mining ? <Fig value={`${num(miningTotals(ss.mining, s.sellPrices).tonnes)} t`} label="Mined" /> : null}
           {ss.materials ? <Fig value={num(ss.materials)} label="Materials picked up" /> : null}
           {s.powerplay && ss.merits ? <Fig value={num(ss.merits)} label="Merits" /> : null}
         </div>

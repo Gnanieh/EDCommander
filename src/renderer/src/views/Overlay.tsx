@@ -3,6 +3,7 @@ import type { CommanderState, OverlayState } from '@shared/types'
 import { BLOCK_IDS, type BlockId } from '@shared/overlay'
 import { FLAG, has, isScoopable, modeLabel, statusChips } from '@shared/status'
 import { unbankedTotals } from '@shared/unbanked'
+import { miningTotals } from '@shared/mining'
 import { nextRow, type Route } from '@shared/route'
 import { guide, sameBody, type Waypoint } from '@shared/waypoints'
 import { generaLeft, spacing, spacingVerdict, speciesLeft } from '@shared/exobio'
@@ -40,7 +41,7 @@ export default function OverlayRoot() {
 }
 
 /** Blocks that are one line in the `<dl>`; the others (chips, compass, gauges) stand alone. */
-const ROWS = new Set<BlockId>(['legal', 'jump', 'route', 'mission', 'sample', 'bio', 'unbanked'])
+const ROWS = new Set<BlockId>(['mining', 'legal', 'jump', 'route', 'mission', 'sample', 'bio', 'unbanked'])
 
 function OverlayHud({ s, now, route, wp, blocks }: { s: CommanderState; now: number; route?: Route; wp?: Waypoint; blocks: readonly BlockId[] }) {
   const st = s.status
@@ -63,6 +64,8 @@ function OverlayHud({ s, now, route, wp, blocks }: { s: CommanderState; now: num
   const legal = st.legalState ? st.legalState.replace(/([a-z])([A-Z])/g, '$1 $2') : undefined
 
   const unb = unbankedTotals(s.unbanked)
+  const mining = s.session.mining
+  const mined = mining ? miningTotals(mining, s.sellPrices) : undefined
   const sp = spacing(s.bioScan, st)
   const sampling = s.bioScan && !s.bioScan.analysed ? s.bioScan : undefined
   const bio = !sampling && L.system && st.bodyName ? s.bodies[L.system]?.find((b) => sameBody(b.name, st.bodyName))?.bio : undefined
@@ -96,6 +99,12 @@ function OverlayHud({ s, now, route, wp, blocks }: { s: CommanderState; now: num
       <div className="ov-g">
         <div className="ov-gl"><span>Cargo</span><b>{num(cargo)} / {cargoCap} t</b></div>
         <Bar value={pct(cargo, cargoCap)} tone="blue" label="Cargo" />
+      </div>
+    ) : null,
+    mining: mining && mined ? (
+      <div>
+        <dt>Mining</dt>
+        <dd>{num(mined.tonnes)} t{mined.rate != null ? ` · ${num(mined.rate, 1)} t/h` : ''} · {num(mining.limpets)} limpet{mining.limpets === 1 ? '' : 's'}</dd>
       </div>
     ) : null,
     legal: <div><dt>Legal</dt><dd className={legal && legal !== 'Clean' ? 'warn' : ''}>{legal ?? '–'}</dd></div>,

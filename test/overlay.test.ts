@@ -4,16 +4,17 @@ import { BLOCK_IDS, BLOCKS, PRESETS, presetOf, sanitizeLayout } from '../src/sha
 const preset = (name: string) => PRESETS.find((p) => p.name === name)!.blocks
 
 describe('overlay blocks and presets', () => {
-  it('lists the blocks in the overlay’s order before layouts', () => {
-    expect(BLOCK_IDS).toEqual(['warnings', 'compass', 'fuel', 'cargo', 'legal', 'jump', 'route', 'mission', 'sample', 'bio', 'unbanked'])
+  it('lists the blocks in the default order', () => {
+    expect(BLOCK_IDS).toEqual(['warnings', 'compass', 'fuel', 'cargo', 'mining', 'legal', 'jump', 'route', 'mission', 'sample', 'bio', 'unbanked'])
     expect(BLOCKS.jump).toBe('Next jump')
+    expect(BLOCKS.mining).toBe('Mining')
   })
 
   it('has Default with every block, and the other presets as agreed', () => {
     expect(preset('Default')).toEqual(BLOCK_IDS)
     expect(preset('Exploring')).toEqual(['warnings', 'compass', 'fuel', 'jump', 'route', 'sample', 'bio', 'unbanked'])
     expect(preset('Combat')).toEqual(['warnings', 'fuel', 'legal', 'mission', 'unbanked'])
-    expect(preset('Mining')).toEqual(['warnings', 'cargo', 'fuel', 'mission', 'legal'])
+    expect(preset('Mining')).toEqual(['warnings', 'cargo', 'mining', 'fuel', 'mission', 'legal'])
   })
 
   it('keeps every preset valid: known blocks, each once', () => {
@@ -29,8 +30,16 @@ describe('sanitizeLayout', () => {
   it('returns a copy, so changing it leaves the default alone', () => {
     const a = sanitizeLayout(undefined)
     a.pop()
-    expect(sanitizeLayout(undefined)).toHaveLength(11)
-    expect(preset('Default')).toHaveLength(11)
+    expect(sanitizeLayout(undefined)).toHaveLength(12)
+    expect(preset('Default')).toHaveLength(12)
+  })
+
+  it('leaves a layout saved before the mining block as it was', () => {
+    const saved = [
+      ['warnings', 'compass', 'fuel', 'cargo', 'legal', 'jump', 'route', 'mission', 'sample', 'bio', 'unbanked'],
+      ['warnings', 'cargo', 'fuel', 'mission', 'legal']
+    ]
+    for (const x of saved) expect(sanitizeLayout(x)).toEqual(x)
   })
 
   it('keeps the order and drops unknown ids, non-strings and repeats', () => {

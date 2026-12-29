@@ -29,6 +29,7 @@ export function createState(): CommanderState {
     stations: {},
     builds: {},
     unbanked: emptyUnbanked(),
+    sellPrices: {},
     materials: { Raw: {}, Manufactured: {}, Encoded: {} },
     materialLabels: {},
     cargo: { items: [], count: 0 },
@@ -158,6 +159,30 @@ function recordBioScan(s: CommanderState, e: JEvent) {
   }
 }
 
+/** Dropping into a planetary ring starts a mining mark; arriving anywhere else clears it. */
+function markRing(s: CommanderState, e: JEvent) {
+  s.miningMark = e.BodyType === 'PlanetaryRing' ? { at: e.timestamp, limpets: 0 } : undefined
+}
+
+/** One refined tonne. The time and limpets since the mark count only now, so a ring visit without a tonne adds nothing. */
+function recordRefined(s: CommanderState, e: JEvent) {
+  const type = str(e.Type)
+  if (!type) return
+  // MiningRefined says "$indite_name;", MarketSell says "indite".
+  const name = cleanSymbol(type)
+  const m = (s.session.mining ??= { refined: [], seconds: 0, limpets: 0 })
+  const g = m.refined.find((x) => x.name === name)
+  if (g) g.tonnes++
+  else m.refined.push({ name, tonnes: 1 })
+  const mark = s.miningMark
+  if (!mark) return
+  const sec = (Date.parse(e.timestamp) - Date.parse(mark.at)) / 1000
+  // False for a backwards timestamp, and for NaN from an invalid one.
+  if (sec > 0) m.seconds += sec
+  m.limpets += mark.limpets
+  s.miningMark = { at: e.timestamp, limpets: 0 }
+}
+
 function sellExploration(s: CommanderState, systems: string[], credits: number) {
   const u = s.unbanked
   for (const n of systems) delete u.exploration[n]
@@ -172,7 +197,7 @@ function endSession(s: CommanderState, end: string | undefined) {
   const ss = s.session
   if (!ss.start || ss.end) return
   ss.end = end ?? ss.start
-  s.sessions.unshift({ ...ss })
+  s.sessions.unshift(structuredClone(ss))
   if (s.sessions.length > SESSIONS_MAX) s.sessions.length = SESSIONS_MAX
 }
 
@@ -524,6 +549,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       L.supercruise = false
       if (e.Docked && e.StationFaction?.Name) L.faction = e.StationFaction.Name
       visit(s, e, false)
+      markRing(s, e)
       break
     case 'FSDJump':
     case 'CarrierJump':
@@ -568,6 +594,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       L.supercruise = false
       L.body = e.Body
       L.bodyType = e.BodyType
+      markRing(s, e)
       break
     case 'ApproachBody':
       L.body = e.Body
@@ -748,6 +775,14 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
       if (Array.isArray(e.Items)) applyLockerFile(s, e, 'backpack')
       break
 
+    // ---- mining ----
+    case 'LaunchDrone':
+      if (s.miningMark) s.miningMark.limpets++
+      break
+    case 'MiningRefined':
+      recordRefined(s, e)
+      break
+
     // ---- money, combat, missions ----
     case 'Bounty': {
       const v = e.TotalReward ?? e.Reward ?? 0
@@ -866,6 +901,7 @@ export function applyEvent(s: CommanderState, e: JEvent): void {
     case 'MarketSell': {
       const profit = (e.TotalSale ?? 0) - (e.AvgPricePaid ?? 0) * (e.Count ?? 0)
       s.session.trade += profit
+      if (str(e.Type) && finite(e.SellPrice) && e.SellPrice > 0) s.sellPrices[cleanSymbol(e.Type)] = e.SellPrice
       feed(s, e, 'money', `Sold ${e.Count} t ${e.Type_Localised ?? commodityName(e.Type)} for ${cr(e.TotalSale ?? 0)}`)
       break
     }

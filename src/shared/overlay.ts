@@ -7,6 +7,7 @@ export const BLOCKS = {
   compass: 'Compass',
   fuel: 'Fuel',
   cargo: 'Cargo',
+  mining: 'Mining',
   legal: 'Legal',
   jump: 'Next jump',
   route: 'Route',
@@ -20,12 +21,12 @@ export type BlockId = keyof typeof BLOCKS
 
 export const BLOCK_IDS = Object.keys(BLOCKS) as readonly BlockId[]
 
-/** Default is every block in the default order: a player with nothing saved sees no change. */
+/** Default is every block in the default order. */
 export const PRESETS: readonly { name: string; blocks: readonly BlockId[] }[] = [
   { name: 'Default', blocks: BLOCK_IDS },
   { name: 'Exploring', blocks: ['warnings', 'compass', 'fuel', 'jump', 'route', 'sample', 'bio', 'unbanked'] },
   { name: 'Combat', blocks: ['warnings', 'fuel', 'legal', 'mission', 'unbanked'] },
-  { name: 'Mining', blocks: ['warnings', 'cargo', 'fuel', 'mission', 'legal'] }
+  { name: 'Mining', blocks: ['warnings', 'cargo', 'mining', 'fuel', 'mission', 'legal'] }
 ]
 
 const isBlock = (x: unknown): x is BlockId => typeof x === 'string' && (BLOCK_IDS as readonly string[]).includes(x)

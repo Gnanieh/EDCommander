@@ -28,7 +28,7 @@ While the game is running, the panel updates live as the game writes to the jour
 
 ### In-game overlay
 
-A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked), the next target of your Spansh route, the mission that expires soonest, your unbanked total when you have one, a compass to the waypoint you follow, and your exobiology samples: the count of 3 and whether you're far enough for the next one, or the species left on the body you're near. It's click-through, so it never takes the mouse or focus from the game.
+A compact HUD can float over the game: system, fuel, cargo, legal state, the next jump on your route (scoopable stars marked), the next target of your Spansh route, the mission that expires soonest, your unbanked total when you have one, what you mined this session, a compass to the waypoint you follow, and your exobiology samples: the count of 3 and whether you're far enough for the next one, or the species left on the body you're near. It's click-through, so it never takes the mouse or focus from the game.
 
 | Shortcut | Does |
 | --- | --- |
@@ -42,12 +42,12 @@ The **Show overlay** and **Move overlay** buttons in the panel do the same. If a
 
 | Preset | Shows |
 | --- | --- |
-| **Default** | Warnings, compass, fuel, cargo, legal state, next jump, route, mission, sample, bio, unbanked |
+| **Default** | Warnings, compass, fuel, cargo, mining, legal state, next jump, route, mission, sample, bio, unbanked |
 | **Exploring** | Warnings, compass, fuel, next jump, route, sample, bio, unbanked |
 | **Combat** | Warnings, fuel, legal state, mission, unbanked |
-| **Mining** | Warnings, cargo, fuel, mission, legal state |
+| **Mining** | Warnings, cargo, mining, fuel, mission, legal state |
 
-The popup names the preset your list matches, or says **Custom**. The system name always stays at the top, and a block with nothing to show (no route, no samples, nothing unbanked) stays hidden.
+The popup names the preset your list matches, or says **Custom**. The system name always stays at the top, and a block with nothing to show (no route, no samples, nothing unbanked, nothing mined) stays hidden.
 
 The overlay works when the game runs in **borderless** or **windowed** mode. Nothing can draw over exclusive fullscreen.
 
@@ -155,10 +155,20 @@ The app reads these events in the shapes the community schemas give ([jixxed/ed-
 
 **Career → Sessions** keeps a record of every play session in your journals, so it starts with your history on the first run.
 
-- **The card** shows the last session, or any one you click in the table: credits by source (bounties, combat bonds, missions, exploration data, organic data and trade profit), time played, jumps, distance, bodies scanned and mapped, species analysed and missions.
+- **The card** shows the last session, or any one you click in the table: credits by source (bounties, combat bonds, missions, exploration data, organic data and trade profit), time played, jumps, distance, bodies scanned and mapped, species analysed and missions, and what you mined (see below).
 - **The table** lists every session, newest first, 15 to a page, with its length and what it earned.
 
 A session runs from login to quitting the game, going back to the main menu, or the last event before a crash. The journal gives your balance only when you log in, so a session's closing balance shows after your next login. The session you're in shows on the HUD, where organic data sales now have their own figure. Up to 500 sessions are kept.
+
+## Mining session
+
+Once you refine something, the app keeps count for that session:
+
+- **On the overlay:** the **Mining** block shows tonnes, tonnes per hour and limpets used, for example "32 t · 31.6 t/h · 7 limpets". If you saved your own overlay layout, tick it in **Layout**.
+- **On the Live HUD:** **This session** shows the tonnes mined.
+- **In Career → Sessions:** a session with mining has a panel with the tonnes and worth of each commodity, the total worth, the mining time and the limpets used.
+
+Time and limpets count from dropping into a planetary ring to the last tonne refined there, so travel between rings and a visit where you refine nothing are left out. Worth uses the price you last sold each commodity for, so older sessions are revalued when you sell at a new price. A commodity you've never sold says "no price yet" and isn't in the total.
 
 ## Material trader and pinned blueprints
 
@@ -292,7 +302,7 @@ A dev build can't update. To try the footer and the popup anyway, set `ED_UPDATE
 - **`src/preload`** exposes a small typed `window.ed` API. The renderer runs with context isolation and sandboxing on, and Node integration off. Windows can't navigate away from the app's page, IPC only answers that page, and links open in your browser only for Inara, Spansh, GitHub and the sites the Tips tab cites (`src/main/security.ts`). [SECURITY.md](SECURITY.md) has the full list and how to report a problem.
 - **`src/renderer`** is a React app with one file per view under `views/`. The overlay is a second, transparent, click-through window showing the same page at `#overlay`, fed by the same journal reader.
 - **Link-outs** to Inara and Spansh (`src/renderer/src/links.ts`) are plain search URLs that the main window opens in your browser. The app makes no web requests of its own.
-- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left), the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius), the exobiology sample spacing (`exobio.ts`), the notification rules (`notify.ts`, shown by the main process), the Tips text (`tips.ts`, reading `data/tips.json`) and the ship planner's link to Almanac-Core (`shipbuild.ts`, the only file that imports it; the Planner tab loads it on first open, so the overlay doesn't carry it). `builds.ts` checks saved builds, so the main process never loads Almanac-Core.
+- **`src/shared`** holds the state types, rank tables, Status.json flag decoding, the name lookups, the colonisation sums (`colony.ts`: goods left and trips left), the waypoint maths (`waypoints.ts`: great-circle distance and bearing on the body's radius), the exobiology sample spacing (`exobio.ts`), the notification rules (`notify.ts`, shown by the main process), the mining sums (`mining.ts`), the Tips text (`tips.ts`, reading `data/tips.json`) and the ship planner's link to Almanac-Core (`shipbuild.ts`, the only file that imports it; the Planner tab loads it on first open, so the overlay doesn't carry it). `builds.ts` checks saved builds, so the main process never loads Almanac-Core.
 - **Motion** is CSS only (no animation library), in `styles.css`: entrances ease out over 200 ms, bars glide between values, buttons dip to 97% while pressed, table pages stagger in 30 ms a row, and a confirmation pulses once. Only `transform` and `opacity` animate, and Windows' *Show animations* setting (reduced motion) turns movement off.
 
 Stack: Electron, electron-vite, React, TypeScript (strict), Vitest. Fonts (Rajdhani, Saira) are bundled so the UI looks right offline.
@@ -311,9 +321,8 @@ In rough order. Where an item needs journal events the app doesn't read yet, it 
 
 **Later**
 
-3. **Mining session:** tons per hour, limpets used and value refined, from `ProspectedAsteroid`, `MiningRefined` and `LaunchDrone`.
-4. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
-5. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
+3. **Odyssey engineering pins:** suit and weapon upgrades in Material trader pins, counted against your locker.
+4. **Journal search:** find when you were last in a system, or where you sold something, filtered by event type.
 
 Searches for where to buy something (market, outfitting, shipyard) stay on Inara and Spansh; the Stations view and the HUD link to them instead of rebuilding them. The ship planner plans a build; it doesn't search where to buy it.
 
@@ -321,7 +330,7 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
-_Nothing yet._
+- **Mining session:** the overlay's new **Mining** block shows the tonnes you refined this session, tonnes per hour and limpets used. **Career → Sessions** shows what each mining session gave: tonnes and worth per commodity, time and limpets. The **Live HUD** shows the tonnes mined this session. If you saved your own overlay layout, tick **Mining** in **Layout** to see it.
 
 ### 0.20.0 (2026-12-29)
 

@@ -190,6 +190,18 @@ export interface Session {
   mapped: number
   /** Organic species analysed (3 samples each). */
   samples: number
+  /** Absent when nothing was refined. */
+  mining?: MiningRun
+}
+
+/** What a session's mining gave. Worth isn't kept: `miningTotals` works it out from the latest prices. */
+export interface MiningRun {
+  /** Tonnes per commodity symbol, as Cargo.json names it. */
+  refined: { name: string; tonnes: number }[]
+  /** From each drop into a ring to the last tonne refined there. A tonne refined with no drop before it adds none. */
+  seconds: number
+  /** Limpets launched in that time. */
+  limpets: number
 }
 
 export type MaterialType = 'Raw' | 'Manufactured' | 'Encoded'
@@ -397,6 +409,10 @@ export interface CommanderState {
   unbanked: Unbanked
   /** Undefined until your first organic scan; cleared when the ship is destroyed. */
   bioScan?: BioScan
+  /** While you're in a planetary ring: when you dropped in or last refined a tonne, and the limpets launched since. */
+  miningMark?: { at: string; limpets: number }
+  /** Unit price you last sold each commodity for, by symbol. */
+  sellPrices: Record<string, number>
   materials: Record<MaterialType, Record<string, number>>
   materialLabels: Record<string, string>
   cargo: { items: InvItem[]; count: number; at?: string }

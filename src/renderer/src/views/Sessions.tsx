@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import type { CommanderState, Session } from '@shared/types'
+import type { CommanderState, MiningRun, Session } from '@shared/types'
+import { miningTotals } from '@shared/mining'
 import { Empty, Fig, Panel } from '../components/ui'
 import { credits, dateTime, duration, num, signed } from '../format'
 
@@ -32,7 +33,7 @@ export default function Sessions({ s }: { s: CommanderState }) {
 
   return (
     <>
-      <SessionCard x={list[i]} latest={i === 0} />
+      <SessionCard x={list[i]} latest={i === 0} prices={s.sellPrices} />
       <div className="sh">
         <h3>{num(list.length)} sessions, {duration(total)} in all</h3>
       </div>
@@ -86,7 +87,7 @@ export default function Sessions({ s }: { s: CommanderState }) {
   )
 }
 
-function SessionCard({ x, latest }: { x: Session; latest: boolean }) {
+function SessionCard({ x, latest, prices }: { x: Session; latest: boolean; prices: CommanderState['sellPrices'] }) {
   const e = earned(x)
   const len = duration(seconds(x))
   const when = latest ? 'Your last session' : `The session on ${dateTime(x.start)}`
@@ -124,6 +125,42 @@ function SessionCard({ x, latest }: { x: Session; latest: boolean }) {
           </div>
         </Panel>
       </div>
+      {x.mining ? <MiningPanel m={x.mining} prices={prices} /> : null}
     </>
+  )
+}
+
+function MiningPanel({ m, prices }: { m: MiningRun; prices: CommanderState['sellPrices'] }) {
+  const t = miningTotals(m, prices)
+  return (
+    <Panel className="mt mb scroll" title={`Mined ${num(t.tonnes)} t${t.rate != null ? ` at ${num(t.rate, 1)} t/h` : ''}`}>
+      <div className="tiles mb">
+        <Fig value={t.worth != null ? credits(t.worth) : 'No price yet'} label="Worth" />
+        <Fig value={duration(m.seconds)} label="Mining time" />
+        <Fig value={num(m.limpets)} label="Limpets used" />
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Commodity</th>
+            <th className="r">Tonnes</th>
+            <th className="r">Worth</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.goods.map((g) => (
+            <tr key={g.name}>
+              <td>{g.label}</td>
+              <td className="r">{num(g.tonnes)}</td>
+              <td className="r nowrap">{g.worth != null ? credits(g.worth) : <span className="dim">no price yet</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="cap">
+        Worth uses the price you last sold each commodity for; one you've never sold isn't in the total.
+        Time and limpets count from dropping into a ring to the last tonne refined there.
+      </p>
+    </Panel>
   )
 }

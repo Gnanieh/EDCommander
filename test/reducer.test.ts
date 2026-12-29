@@ -9,6 +9,7 @@ import { JournalService } from '../src/main/journal/service'
 import { moduleName, blueprintName, commodityName, isRareCommodity, materialInfo, microName } from '../src/shared/names'
 import { has, FLAG, isInTransit, isScoopable, modeLabel } from '../src/shared/status'
 import { unbankedTotals } from '../src/shared/unbanked'
+import { miningTotals } from '../src/shared/mining'
 
 const ev = (event: string, rest: Record<string, unknown> = {}): JEvent => ({ timestamp: '2026-12-01T10:00:00Z', event, ...rest })
 
@@ -509,6 +510,146 @@ describe('reducer', () => {
     expect(s.sessions).toHaveLength(5)
     s.session.jumps = 99
     expect(s.sessions[0].jumps).toBe(0)
+  })
+
+  describe('mining', () => {
+    const start = () => {
+      const s = createState()
+      const at = (time: string, event: string, rest: Record<string, unknown> = {}) => applyEvent(s, ev(event, { timestamp: `2026-12-01T${time}Z`, ...rest }))
+      const refine = (time: string, name = 'gold') => at(time, 'MiningRefined', { Type: `$${name}_name;`, Type_Localised: name })
+      const ring = (time: string) => at(time, 'SupercruiseExit', { StarSystem: 'A', Body: 'A 1 A Ring', BodyID: 3, BodyType: 'PlanetaryRing' })
+      const limpet = (time: string) => at(time, 'LaunchDrone', { Type: 'Collection' })
+      at('10:00:00', 'LoadGame', { Credits: 1 })
+      return { s, at, refine, ring, limpet }
+    }
+
+    it('counts time and limpets from the drop into a ring to the last refined tonne', () => {
+      const { s, ring, limpet, refine } = start()
+      ring('10:10:00')
+      limpet('10:11:00')
+      limpet('10:12:00')
+      expect(s.session.mining).toBeUndefined()
+      refine('10:20:00')
+      expect(s.session.mining).toEqual({ refined: [{ name: 'gold', tonnes: 1 }], seconds: 600, limpets: 2 })
+      limpet('10:25:00')
+      refine('10:30:00', 'indite')
+      refine('10:40:00')
+      // Launched after the last tonne: it counts only if another one follows.
+      limpet('10:50:00')
+      expect(s.session.mining).toEqual({ refined: [{ name: 'gold', tonnes: 2 }, { name: 'indite', tonnes: 1 }], seconds: 1800, limpets: 3 })
+      expect(miningTotals(s.session.mining!, {})).toMatchObject({ tonnes: 3, rate: 6 })
+    })
+
+    it('starts the clock at a login inside a ring', () => {
+      const { s, at, refine } = start()
+      at('10:01:00', 'Location', { StarSystem: 'A', StarPos: [0, 0, 0], Body: 'A 1 A Ring', BodyType: 'PlanetaryRing' })
+      refine('10:06:00')
+      expect(s.session.mining).toMatchObject({ seconds: 300, limpets: 0 })
+    })
+
+    it('leaves out limpets launched outside a ring', () => {
+      const { s, at, ring, limpet, refine } = start()
+      limpet('10:01:00')
+      ring('10:10:00')
+      limpet('10:11:00')
+      at('10:15:00', 'SupercruiseExit', { StarSystem: 'A', Body: 'A', BodyType: 'Star' })
+      limpet('10:16:00')
+      ring('10:20:00')
+      limpet('10:21:00')
+      refine('10:22:00')
+      expect(s.session.mining).toMatchObject({ seconds: 120, limpets: 1 })
+    })
+
+    it('leaves out the travel between ring visits, and a visit where nothing was refined', () => {
+      const { s, at, ring, limpet, refine } = start()
+      ring('10:10:00')
+      refine('10:15:00')
+      limpet('10:16:00')
+      at('10:20:00', 'SupercruiseEntry', { StarSystem: 'A' })
+      ring('10:30:00')
+      limpet('10:31:00')
+      at('10:40:00', 'SupercruiseEntry', { StarSystem: 'A' })
+      ring('11:00:00')
+      refine('11:01:00')
+      expect(s.session.mining).toEqual({ refined: [{ name: 'gold', tonnes: 2 }], seconds: 360, limpets: 0 })
+    })
+
+    it('counts a tonne refined without a mark, with no time', () => {
+      const { s, at, ring, refine } = start()
+      refine('10:05:00')
+      ring('10:10:00')
+      // No BodyType: not known to be a ring, so the mark goes.
+      at('10:12:00', 'Location', { StarSystem: 'A', StarPos: [0, 0, 0] })
+      refine('10:20:00')
+      expect(s.session.mining).toEqual({ refined: [{ name: 'gold', tonnes: 2 }], seconds: 0, limpets: 0 })
+      expect(miningTotals(s.session.mining!, {}).rate).toBeUndefined()
+      // No Type: nothing to count.
+      at('10:21:00', 'MiningRefined')
+      expect(miningTotals(s.session.mining!, {}).tonnes).toBe(2)
+    })
+
+    it('adds no time for an invalid or backwards timestamp', () => {
+      const { s, ring, limpet, refine } = start()
+      ring('10:10:00')
+      limpet('10:11:00')
+      refine('10:05:00')
+      expect(s.session.mining).toMatchObject({ seconds: 0, limpets: 1 })
+      refine('10:06:00')
+      expect(s.session.mining!.seconds).toBe(60)
+      for (const timestamp of ['not a time', undefined]) applyEvent(s, ev('MiningRefined', { Type: '$gold_name;', timestamp }))
+      refine('10:08:00')
+      expect(s.session.mining!.seconds).toBe(60)
+      // The clock runs again from the first good timestamp.
+      refine('10:09:00')
+      expect(s.session.mining).toEqual({ refined: [{ name: 'gold', tonnes: 6 }], seconds: 120, limpets: 1 })
+    })
+
+    it('starts each session empty and leaves the finished one alone', () => {
+      const { s, at, ring, refine } = start()
+      ring('10:10:00')
+      refine('10:20:00')
+      at('10:30:00', 'Shutdown')
+      const done = { refined: [{ name: 'gold', tonnes: 1 }], seconds: 600, limpets: 0 }
+      // Even a tonne before the next login doesn't reach the finished session.
+      refine('10:31:00')
+      expect(s.sessions[0].mining).toEqual(done)
+      at('11:00:00', 'LoadGame', { Credits: 1 })
+      expect(s.session.mining).toBeUndefined()
+      ring('11:10:00')
+      refine('11:11:00')
+      expect(s.session.mining).toEqual({ refined: [{ name: 'gold', tonnes: 1 }], seconds: 60, limpets: 0 })
+      expect(s.sessions[0].mining).toEqual(done)
+    })
+
+    it('values the tonnes at the price you last sold for, also when you sell later', () => {
+      const { s, at, refine } = start()
+      refine('10:10:00', 'indite')
+      refine('10:11:00')
+      refine('10:12:00')
+      const totals = () => miningTotals(s.session.mining!, s.sellPrices)
+      expect(totals().worth).toBeUndefined()
+      at('10:20:00', 'MarketSell', { Type: 'gold', Count: 2, SellPrice: 9000, TotalSale: 18000, AvgPricePaid: 0 })
+      expect(totals().worth).toBe(18000)
+      expect(totals().goods).toEqual([
+        { name: 'gold', label: 'Gold', tonnes: 2, worth: 18000 },
+        { name: 'indite', label: 'Indite', tonnes: 1, worth: undefined }
+      ])
+      at('10:30:00', 'MarketSell', { Type: 'gold', Count: 1, SellPrice: 10000, TotalSale: 10000, AvgPricePaid: 0 })
+      expect(totals().worth).toBe(20000)
+      // No usable price or commodity: the last price stays.
+      for (const SellPrice of [undefined, null, 'x', NaN, -5]) at('10:40:00', 'MarketSell', { Type: 'gold', Count: 1, SellPrice })
+      at('10:41:00', 'MarketSell', { Type: '', Count: 1, SellPrice: 7 })
+      expect(s.sellPrices).toEqual({ gold: 10000 })
+    })
+
+    it('takes commodity names that match object keys', () => {
+      const { s, at, refine } = start()
+      for (const name of ['constructor', '__proto__', 'constructor']) refine('10:10:00', name)
+      expect(miningTotals(s.session.mining!, s.sellPrices)).toMatchObject({ tonnes: 3, worth: undefined })
+      for (const Type of ['constructor', '__proto__']) at('10:20:00', 'MarketSell', { Type, Count: 1, SellPrice: 5 })
+      expect(miningTotals(s.session.mining!, s.sellPrices).goods[0]).toMatchObject({ name: 'constructor', tonnes: 2, worth: 10 })
+      expect(Object.getPrototypeOf(s.sellPrices)).toBe(Object.prototype)
+    })
   })
 
   it('loses everything unbanked when the ship is destroyed, but keeps what it learned', () => {
