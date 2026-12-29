@@ -573,6 +573,10 @@ table.wps td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Update notes: the quest popup's frame, with one section per release. */
 .qdialog.notes { width: min(720px, calc(100vw - 32px)); }
 .qdialog.upop { width: min(620px, calc(100vw - 32px)); }
+.qdialog.nset { width: min(560px, calc(100vw - 32px)); }
+.nset-list { list-style: none; margin: 8px 0 14px; padding: 0; }
+.nset-list li { display: flex; flex-direction: column; padding: 4px 0 10px; border-bottom: 1px solid var(--line); }
+.nset-list .sm { padding-left: 28px; }
 .upop-lead { margin: 0 0 6px; font-size: 17px; }
 .upop-lead b { color: var(--or); }
 .upop-dl .bar { margin: 10px 0 8px; }

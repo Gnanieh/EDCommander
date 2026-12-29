@@ -7,6 +7,7 @@ import type { SavedBuild } from '../shared/builds'
 import type { Waypoints } from '../shared/waypoints'
 import type { NotesState } from '../shared/changelog'
 import type { BlockId } from '../shared/overlay'
+import type { AlertPrefs } from '../shared/notify'
 
 const api = {
   getState: (): Promise<Snapshot | undefined> => ipcRenderer.invoke('state:get'),
@@ -79,6 +80,19 @@ const api = {
       ipcRenderer.on('waypoints:push', listener)
       return () => ipcRenderer.removeListener('waypoints:push', listener)
     }
+  },
+  notify: {
+    /** null in the portable version, which shows none. */
+    get: (): Promise<AlertPrefs | null> => ipcRenderer.invoke('notify:get'),
+    set: (p: AlertPrefs): Promise<AlertPrefs> => ipcRenderer.invoke('notify:set', p),
+    /** Shows a sample notification whatever the settings; false if Windows can't show one. */
+    test: (): Promise<boolean> => ipcRenderer.invoke('notify:test')
+  },
+  /** A click on a notification: the tab (hash) to open. */
+  onNavigate: (cb: (hash: string) => void): (() => void) => {
+    const listener = (_e: IpcRendererEvent, hash: string) => cb(hash)
+    ipcRenderer.on('nav:go', listener)
+    return () => ipcRenderer.removeListener('nav:go', listener)
   },
   overlay: {
     get: (): Promise<OverlayState> => ipcRenderer.invoke('overlay:get'),

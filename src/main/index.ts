@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Notification, screen, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,6 +12,7 @@ import { sanitizeBuilds, type SavedBuild } from '../shared/builds'
 import { sanitizeWaypoints, waypointHere, type Waypoints } from '../shared/waypoints'
 import { notesOnStart, type NotesState } from '../shared/changelog'
 import { sanitizeLayout, type BlockId } from '../shared/overlay'
+import { Alerts, playing, questAlert, sanitizePrefs, type Alert } from '../shared/notify'
 import icon from '../../resources/icon.ico?asset'
 import { checkForUpdate, installUpdate, skipUpdate, startUpdater, updateState } from './updater'
 import { isAppUrl, isExternalAllowed } from './security'
@@ -31,6 +32,8 @@ interface Settings {
   skippedUpdate?: string
   /** The version whose update notes the player last closed: newer ones show once at start-up. */
   lastSeenVersion?: string
+  /** Windows notifications, by kind (shared/notify.ts). A kind is on unless it is false here. */
+  notifications?: Record<string, boolean>
 }
 
 // Global, so they work while the game has focus. The first free one in each list wins:
@@ -172,6 +175,51 @@ function markHere(): void {
   saveWaypoints({ list: [wp, ...waypoints.list], active: wp.id })
 }
 
+// ---- Windows notifications ----
+
+const alerts = new Alerts()
+/** Held until clicked: once garbage-collected, a notification still in the Action Center ignores its click. */
+const shown = new Set<Notification>()
+/**
+ * No notifications here: with the first one, even isSupported(), Electron points the Start Menu shortcut
+ * at the running exe, and the portable version's folder is deleted when it closes.
+ */
+const portable = !!process.env.PORTABLE_EXECUTABLE_DIR
+
+function notify(a: Alert, test = false): boolean {
+  if (portable) return false
+  if (!test && !sanitizePrefs(settings.notifications)[a.kind]) return false
+  if (!Notification.isSupported()) return false
+  const n = new Notification({ title: a.title, body: a.body, icon })
+  shown.add(n)
+  n.on('click', () => {
+    shown.delete(n)
+    if (!win || win.isDestroyed()) return
+    if (win.isMinimized()) win.restore()
+    win.show()
+    win.focus()
+    win.webContents.send('nav:go', a.hash)
+  })
+  n.show()
+  return true
+}
+
+/** Mission time runs out with no journal event, so this also runs on a timer. */
+function checkAlerts(): void {
+  if (!service || service.loading) return
+  for (const a of alerts.check(service.state, Date.now())) notify(a)
+}
+
+/** Marks the steps the state meets as done, and returns the notification for them. */
+function latchSteps(state: Snapshot['state']): Alert | undefined {
+  const latched = latchQuests(quests, state)
+  if (!latched) return
+  const done = questAlert(quests, latched)
+  saveQuests(latched)
+  if (win && !win.isDestroyed()) win.webContents.send('quests:push', quests)
+  return done
+}
+
 function loadSettings(): Settings {
   try {
     return JSON.parse(readFileSync(settingsPath(), 'utf8')) as Settings
@@ -230,6 +278,8 @@ function startService(dir: string, rebuild = false): void {
     for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('status:push', st)
   })
   service.setFastStatus(!!waypoints.active)
+  // The first snapshot holds everything the replay read: a step met there isn't news.
+  let replayed = true
   service.on('snapshot', (snap: Snapshot) => {
     for (const w of [win, overlay]) if (w && !w.isDestroyed()) w.webContents.send('state:push', snap)
     if (routeTicked) {
@@ -237,11 +287,11 @@ function startService(dir: string, rebuild = false): void {
       saveRoute()
       pushRoute()
     }
+    checkAlerts()
     // Checked here, not in the Quests view, so a step met while that view is closed still stays done.
-    const latched = latchQuests(quests, snap.state)
-    if (!latched) return
-    saveQuests(latched)
-    if (win && !win.isDestroyed()) win.webContents.send('quests:push', quests)
+    const done = latchSteps(snap.state)
+    if (done && !replayed && playing(snap.state, Date.now())) notify(done)
+    replayed = false
   })
   void service.start()
 }
@@ -461,7 +511,8 @@ if (!app.requestSingleInstanceLock()) {
     quests = loadQuests()
     route = loadRouteFile()
     waypoints = loadWaypoints()
-    // The app needs no camera, microphone, location, notifications or the like: refuse them all.
+    // The page needs no camera, microphone, location, notifications or the like: refuse them all.
+    // Windows notifications come from the main process (notify), which needs no page permission.
     // Copy prompt (Personal quests) writes to the clipboard, so that one is allowed.
     session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => cb(permission === 'clipboard-sanitized-write'))
     session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'clipboard-sanitized-write')
@@ -479,7 +530,12 @@ if (!app.requestSingleInstanceLock()) {
       return true
     })
     handle('quests:get', () => quests)
-    handle('quests:save', (_e, list: unknown) => saveQuests(list))
+    handle('quests:save', (_e, list: unknown) => {
+      saveQuests(list)
+      // A step a new quest already meets is done without a notification: nothing just happened.
+      if (service && !service.loading) latchSteps(service.state)
+      return quests
+    })
     handle('route:get', () => route)
     /** Keeps a parsed import, then replays every journal so scans made before it tick their rows too. */
     const takeRoute = (parsed: { route: Route } | { error: string }) => {
@@ -543,6 +599,13 @@ if (!app.requestSingleInstanceLock()) {
       saveSettings(settings)
       notes = { ...notes, show: false }
     })
+    handle('notify:get', () => (portable ? null : sanitizePrefs(settings.notifications)))
+    handle('notify:set', (_e, v: unknown) => {
+      settings.notifications = sanitizePrefs(v)
+      saveSettings(settings)
+      return settings.notifications
+    })
+    handle('notify:test', () => notify({ kind: 'missions', title: 'ED Commander', body: 'Notifications work. This is how alerts will look.', hash: 'hud' }, true))
     handle('waypoints:get', () => waypoints)
     handle('waypoints:save', (_e, v: unknown) => saveWaypoints(v))
     handle('folder:open', () => (service ? shell.openPath(service.dir) : ''))
@@ -572,6 +635,7 @@ if (!app.requestSingleInstanceLock()) {
       overlay.setBounds({ x, y, width: Math.round(Math.min(1600, Math.max(220, w))), height: Math.round(Math.min(1200, Math.max(120, h))) })
     })
     startService(settings.journalDir ?? defaultJournalDir())
+    setInterval(checkAlerts, 30_000)
     createWindow()
     registerShortcuts()
     if (settings.overlay?.visible) setOverlayVisible(true)

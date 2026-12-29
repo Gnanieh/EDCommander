@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { NotesState } from '@shared/changelog'
 import { shipName } from '@shared/names'
+import { playing } from '@shared/notify'
 import { ago, credits, num, signed } from './format'
 import Hud from './views/Hud'
 import Fleet, { ShipDetail } from './views/Fleet'
@@ -17,6 +18,7 @@ import Tips from './views/Tips'
 // The planner carries Almanac-Core's ship data (about 1 MB), so it loads only when opened, not with the overlay.
 const Planner = lazy(() => import('./views/Planner'))
 import { SubNav } from './components/ui'
+import { NotifySettings } from './components/NotifySettings'
 import { UpdateNotes } from './components/UpdateNotes'
 import { OverlayLayout } from './components/OverlayLayout'
 import { UpdateCheckButton, UpdatePopup, useUpdatePrompt } from './components/UpdatePrompt'
@@ -70,6 +72,10 @@ export default function App() {
   const [notes, setNotes] = useState<NotesState>()
   const [notesOpen, setNotesOpen] = useState<'update' | 'all'>()
   const [layoutOpen, setLayoutOpen] = useState(false)
+  const [notifyOpen, setNotifyOpen] = useState(false)
+
+  // A click on a Windows notification opens its tab.
+  useEffect(() => window.ed.onNavigate((h) => (location.hash = h)), [])
 
   // The first start after an update opens the notes once.
   useEffect(() => {
@@ -110,7 +116,7 @@ export default function App() {
   const cur = s.currentShipId != null ? s.ships[String(s.currentShipId)] : undefined
   const tab = hash.startsWith('ship-') ? 'ships' : hash.split('-')[0]
   const sub = hash.startsWith('ship-') ? 'fleet' : hash.split('-')[1]
-  const live = s.gameRunning && s.lastEventAt != null && now - Date.parse(s.lastEventAt) < 3 * 3600_000
+  const live = playing(s, now)
   const delta = s.commander.credits != null && s.session.startCredits != null ? s.commander.credits - s.session.startCredits : 0
 
   let view
@@ -209,6 +215,7 @@ export default function App() {
                 </button>
               </>
             ) : null}
+            <button className="btn sm" aria-haspopup="dialog" onClick={() => setNotifyOpen(true)} title="Choose which Windows notifications to show">Notifications</button>
             <button className="btn sm" aria-haspopup="dialog" onClick={() => setNotesOpen('all')}>Update notes</button>
             <UpdateCheckButton up={up} checking={prompt.checking} result={prompt.result} onCheck={() => void prompt.check()} />
             <button className="btn sm" onClick={() => void window.ed.openFolder()}>Open folder</button>
@@ -217,6 +224,7 @@ export default function App() {
         </div>
       </footer>
       {notesOpen && notes ? <UpdateNotes mode={notesOpen} current={notes.current} updatedFrom={notes.updatedFrom} onClose={closeNotes} /> : null}
+      {notifyOpen ? <NotifySettings onClose={() => setNotifyOpen(false)} /> : null}
       {prompt.open && up?.version ? <UpdatePopup up={{ ...up, version: up.version }} onClose={prompt.close} /> : null}
       {layoutOpen && ov ? <OverlayLayout blocks={ov.blocks} onClose={() => setLayoutOpen(false)} /> : null}
     </>
