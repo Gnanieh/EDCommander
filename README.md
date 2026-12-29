@@ -330,6 +330,10 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.21.0 (2026-12-29)
+
 - **Mining session:** the overlay's new **Mining** block shows the tonnes you refined this session, tonnes per hour and limpets used. **Career → Sessions** shows what each mining session gave: tonnes and worth per commodity, time and limpets. The **Live HUD** shows the tonnes mined this session. If you saved your own overlay layout, tick **Mining** in **Layout** to see it.
 
 ### 0.20.0 (2026-12-29)
