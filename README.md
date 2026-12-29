@@ -321,6 +321,10 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.20.0 (2026-12-29)
+
 - **Windows notifications** while you play: a mission with 30 minutes or less left, low fuel, and a personal quest step done. Click one to open its tab. **Notifications** at the bottom of the window turns each kind on or off and sends a test. They need the installed version: the portable exe doesn't show them.
 
 ### 0.19.1 (2026-12-29)
