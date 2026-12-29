@@ -310,6 +310,10 @@ Searches for where to buy something (market, outfitting, shipyard) stay on Inara
 
 ### Unreleased
 
+_Nothing yet._
+
+### 0.19.1 (2026-12-29)
+
 - Fixed the plotted route on the **Live HUD** and the overlay's **Next jump** going back to the start of the route when you restart the app part-way.
 - Fixed an imported system route on the **Route** tab staying stuck on the system you started from, and ticking both rows at once when it visits a system twice.
 - Fixed your ship moving with you when you take a taxi or dropship. **Fleet** now shows it where you left it.
